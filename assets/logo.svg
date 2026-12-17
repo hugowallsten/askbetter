@@ -1,17 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AskBetter logo: a chat bubble with an @ sign">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#9a7dff"/><stop offset="1" stop-color="#4326d1"/>
-    </linearGradient>
-    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9cfff"/>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="470" y2="500">
+      <stop offset="0" stop-color="#b5832a"/><stop offset="1" stop-color="#5e3d08"/>
     </linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#g)"/>
-  <rect x="16" y="16" width="480" height="240" rx="112" fill="#fff" opacity=".07"/>
-  <g fill="none" stroke="url(#s)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="250" cy="262" r="50"/>
-    <path d="M300 222 V292 C300 336 372 338 372 268 A118 118 0 1 0 318 366"/>
+  <!-- chat bubble with tail -->
+  <path d="M136 28 H376 C440 28 484 72 484 136 V320 C484 384 440 428 376 428 H212 L96 492 L124 418 C68 402 28 366 28 312 V136 C28 72 72 28 136 28 Z" fill="url(#b)"/>
+  <!-- @ sign -->
+  <g transform="translate(0 -34)" fill="none" stroke="#fbf5da" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="250" cy="262" r="46"/>
+    <path d="M296 224 V290 C296 332 364 334 364 268 A114 114 0 1 0 312 362"/>
   </g>
-  <path d="M410 86 L422 122 L458 134 L422 146 L410 182 L398 146 L362 134 L398 122 Z" fill="#fff"/>
+  <!-- small "better" spark -->
+  <path d="M414 78 L424 108 L454 118 L424 128 L414 158 L404 128 L374 118 L404 108 Z" fill="#f6d366"/>
 </svg>

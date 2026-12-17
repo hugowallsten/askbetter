@@ -18,7 +18,7 @@ INIT_JS = r"""
   css.textContent = `
   #pm-cur{position:fixed;z-index:100000;width:20px;height:20px;border-radius:50%;background:rgba(123,83,17,.85);border:2px solid #fff;pointer-events:none;transform:translate(-50%,-50%);transition:transform .08s;left:-50px;top:-50px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
   #pm-cur.down{transform:translate(-50%,-50%) scale(.6)}
-  #pm-cap{position:fixed;z-index:100001;top:9px;left:50%;transform:translateX(-50%);background:#7b5311;color:#fff;padding:7px 18px;border-radius:99px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);max-width:80vw;text-align:center;opacity:0;transition:opacity .25s}
+  #pm-cap{position:fixed;z-index:100001;bottom:14px;pointer-events:none;left:50%;transform:translateX(-50%);background:#7b5311;color:#fff;padding:7px 18px;border-radius:99px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);max-width:80vw;text-align:center;opacity:0;transition:opacity .25s}
   #pm-cap.on{opacity:1}
   #pm-ret{position:fixed;z-index:100002;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,86vw);background:#0b0d12;border:2px solid #2fd18a;border-radius:14px;padding:16px 20px;color:#e8eaf0;font:13px/1.5 ui-monospace,Consolas,monospace;box-shadow:0 10px 50px rgba(0,0,0,.7);white-space:pre-wrap;display:none}
   #pm-ret b{display:block;color:#2fd18a;font:700 14px system-ui,sans-serif;margin-bottom:8px}`;
