@@ -50,12 +50,12 @@
     "chatgpt",
     "mcp-client"
   ],
-  "homepage": "https://github.com/hugowallsten/promptmeister#readme",
+  "homepage": "https://github.com/hugowallsten/askbetter#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hugowallsten/promptmeister.git"
+    "url": "git+https://github.com/hugowallsten/askbetter.git"
   },
   "bugs": {
-    "url": "https://github.com/hugowallsten/promptmeister/issues"
+    "url": "https://github.com/hugowallsten/askbetter/issues"
   }
 }

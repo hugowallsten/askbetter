@@ -5,8 +5,8 @@ AskBetter turns a rough message into a clear prompt **before** it reaches your A
 ## 1. Install (once, about 2 minutes)
 
 ```bash
-git clone https://github.com/hugowallsten/promptmeister
-cd promptmeister
+git clone https://github.com/hugowallsten/askbetter
+cd askbetter
 node setup.js
 ```
 

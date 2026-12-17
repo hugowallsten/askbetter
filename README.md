@@ -29,7 +29,7 @@ That is the whole thing. It takes about ten seconds, it is free, it needs no acc
 
 ## Set it up in 3 steps
 
-**Step 1. Get the files.** Click the green **Code** button on this page, then **Download ZIP**, and unzip it anywhere. (Or run `git clone https://github.com/hugowallsten/promptmeister.git`.)
+**Step 1. Get the files.** Click the green **Code** button on this page, then **Download ZIP**, and unzip it anywhere. (Or run `git clone https://github.com/hugowallsten/askbetter.git`.)
 
 **Step 2. Install Node.js** (a free helper program) from [nodejs.org](https://nodejs.org): click the big **LTS** button and run the installer. Version 18 or newer. Nothing else to install.
 
@@ -54,10 +54,10 @@ Open AskBetter, click **Connect**, pick your app (Claude Desktop, Claude Code, C
 Copy this and paste it into **Claude Code**, Cursor, or any AI agent that can run commands on your computer:
 
 ```text
-Please install "@ AskBetter" for me from https://github.com/hugowallsten/promptmeister
+Please install "@ AskBetter" for me from https://github.com/hugowallsten/askbetter
 
 1. Check that Node.js 18 or newer is installed (run `node --version`). If not, tell me how to install it.
-2. Clone the repo: git clone https://github.com/hugowallsten/promptmeister.git
+2. Clone the repo: git clone https://github.com/hugowallsten/askbetter.git
 3. Inside the folder, run: node setup.js
    (It registers the MCP server "at" with Claude Desktop and Claude Code.)
 4. Run `npm test` and tell me if everything passes.
@@ -75,7 +75,7 @@ Run `npm run pack` in the folder to build `AskBetter.mcpb`, then open that file 
 <details><summary><b>Claude Code (one command)</b></summary>
 
 ```sh
-claude mcp add --scope user at -- node /full/path/to/promptmeister/server.js --mcp
+claude mcp add --scope user at -- node /full/path/to/askbetter/server.js --mcp
 ```
 </details>
 
@@ -84,7 +84,7 @@ claude mcp add --scope user at -- node /full/path/to/promptmeister/server.js --m
 Add this to `claude_desktop_config.json`, then restart Claude:
 
 ```json
-{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/promptmeister/server.js", "--mcp"] } } }
+{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/askbetter/server.js", "--mcp"] } } }
 ```
 </details>
 

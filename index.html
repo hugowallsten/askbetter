@@ -149,7 +149,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
     <h3 data-i18n="howto.title"></h3>
     <ol class="steps"><li data-i18n="howto.s1"></li><li data-i18n="howto.s2"></li><li data-i18n="howto.s3"></li><li data-i18n="howto.s4"></li><li data-i18n="howto.s5"></li></ol>
     <div class="hint" data-i18n="howto.tip"></div>
-    <p><a href="https://github.com/hugowallsten/promptmeister/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="howto.guide"></a></p>
+    <p><a href="https://github.com/hugowallsten/askbetter/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="howto.guide"></a></p>
   </div>
 
   <div class="panel" data-panel="line">
@@ -614,7 +614,7 @@ const APPS = [
   { id: 'codex', name: 'Codex CLI', kind: 'agent' }, { id: 'lmstudio', name: 'LM Studio', kind: 'config' },
   { id: 'other', name: null, kind: 'link' }, { id: 'chat', name: null, kind: 'chat' },
 ];
-let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/promptmeister/server.js', dir: '/path/to/promptmeister', url: location.origin + '/mcp', platform: '' };
+let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/askbetter/server.js', dir: '/path/to/askbetter', url: location.origin + '/mcp', platform: '' };
 const appName = (a) => a.name || T('connect.app.' + a.id);
 function configFile(id) {
   const win = connInfo.platform === 'win32', mac = connInfo.platform === 'darwin';

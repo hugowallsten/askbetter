@@ -26,7 +26,7 @@ The tool `at` opens the window. A second tool, `at_report`, lets the AI tell Ask
 **A. Command (stdio), the most common.** The app starts AskBetter itself:
 
 ```json
-{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/promptmeister/server.js", "--mcp"] } } }
+{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/askbetter/server.js", "--mcp"] } } }
 ```
 
 **B. Link (Streamable HTTP).** For apps that only take a URL. Start AskBetter first (`npm run app`, or the desktop shortcut), then give the app this address:
