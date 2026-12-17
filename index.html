@@ -132,6 +132,11 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 @keyframes msyfly{0%{right:-260px;transform:rotate(8deg)}38%{right:calc(50% - 110px + 150px);transform:rotate(0)}48%{right:calc(50% - 110px + 150px);transform:scale(1.18,.9)}58%{right:calc(50% - 110px + 150px);transform:scale(1.28,1.2)}68%{right:calc(50% - 110px + 150px);transform:scale(1)}100%{right:calc(100% + 260px);transform:rotate(-14deg) scale(1)}}
 @keyframes lbl{0%,25%{opacity:0;transform:translateY(10px)}45%,75%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#eatFx.on,#eatFx .letter,#eatFx .msy,#eatFx .lbl{animation-duration:.01s}}
+#styleAC{position:absolute;z-index:70;display:none;min-width:280px;max-width:420px;max-height:260px;overflow-y:auto;background:#fffbe9;border:2px solid #e0a419;border-radius:10px;box-shadow:0 10px 30px rgba(120,80,0,.3);padding:4px}
+#styleAC.on{display:block}
+#styleAC button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;color:var(--text)}
+#styleAC button.sel,#styleAC button:hover{background:#f6e3a0}
+#styleAC b{white-space:nowrap}#styleAC span{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -299,6 +304,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
   <button class="btn pri" id="send" style="display:none"></button>
 </footer>
 <div class="toast" id="toast"></div>
+<div id="styleAC" role="listbox"></div>
 <div id="messyDock">
   <div id="messyPanel" role="dialog" aria-labelledby="messyTitle">
     <div class="mhead"><img src="/logo.svg" width="24" height="24" alt=""><span id="messyTitle" data-i18n="nav.howto"></span><span class="sp"></span><button class="mini" id="messyClose" aria-label="Close">&#9660;</button></div>
@@ -706,6 +712,44 @@ $('messyClose').onclick = () => messyToggle(false);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('messyDock').classList.contains('open')) messyToggle(false); });
 $('chatForm').onsubmit = (e) => { e.preventDefault(); const v = $('chatIn').value; $('chatIn').value = ''; chatAsk(v); };
 
+
+/* ---------- @messy-<style> suggestions while typing ---------- */
+const acEl = () => $('styleAC');
+let acSel = 0, acItems = [], acRange = null;
+function allStyles() { return (window.__builtinStyles || []).map((b) => ({ name: b.name, desc: b.desc })).concat(customStyles.map((c) => ({ name: c.id, desc: c.desc || c.name }))); }
+function acUpdate() {
+  const ta = $('in'), pos = ta.selectionStart, before = ta.value.slice(0, pos);
+  const m = before.match(/(^|[\s(])(@\s?m(?:e(?:s(?:s(?:y(?:-([A-Za-z0-9_-]*))?)?)?)?)?)$/i);
+  if (!m) return acHide();
+  const q = (m[3] || '').toLowerCase();
+  acItems = m[3] === undefined && !/^@\s?messy$/i.test(m[2]) && m[2].length < 2 ? [] : allStyles().filter((x) => x.name.toLowerCase().startsWith(q));
+  if (!acItems.length) return acHide();
+  acRange = [pos - m[2].length, pos]; acSel = 0;
+  const box = acEl();
+  box.innerHTML = acItems.map((x, i) => `<button type="button" data-i="${i}" class="${i === 0 ? 'sel' : ''}" role="option"><b>@messy-${esc(x.name)}</b><span>${esc(x.desc)}</span></button>`).join('');
+  box.querySelectorAll('button').forEach((b) => { b.onmousedown = (e) => { e.preventDefault(); acPick(+b.dataset.i); }; });
+  const r = ta.getBoundingClientRect();
+  box.style.left = Math.max(8, r.left + 12) + 'px'; box.style.top = (r.top + 56 + window.scrollY) + 'px';
+  box.classList.add('on');
+}
+function acHide() { acEl().classList.remove('on'); acItems = []; }
+function acPick(i) {
+  const x = acItems[i]; if (!x) return;
+  const ta = $('in'), ins = '@messy-' + x.name + ' ';
+  ta.value = ta.value.slice(0, acRange[0]) + ins + ta.value.slice(acRange[1]);
+  ta.selectionStart = ta.selectionEnd = acRange[0] + ins.length; acHide(); ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+$('in').addEventListener('input', acUpdate);
+$('in').addEventListener('click', acUpdate);
+$('in').addEventListener('blur', () => setTimeout(acHide, 120));
+$('in').addEventListener('keydown', (e) => {
+  if (!acEl().classList.contains('on')) return;
+  const btns = acEl().querySelectorAll('button');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); acSel = (acSel + (e.key === 'ArrowDown' ? 1 : btns.length - 1)) % btns.length; btns.forEach((b, i) => b.classList.toggle('sel', i === acSel)); btns[acSel].scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); acPick(acSel); }
+  else if (e.key === 'Escape') { e.preventDefault(); acHide(); }
+}, true);
+
 /* ---------- your own styles ---------- */
 async function loadStyles() {
   try { const j = await (await fetch('/api/styles')).json(); customStyles = j.styles || []; window.__builtinStyles = j.builtin || []; } catch (e) {}
@@ -713,8 +757,8 @@ async function loadStyles() {
 }
 function renderStyles() {
   $('styleIntro').textContent = T('styles.intro');
-  $('styleBuiltin').innerHTML = '<b>' + esc(T('styles.builtin')) + '</b><br>' + (window.__builtinStyles || []).map((b) => `<code>@messy ${esc(b.name)}</code> <span>${esc(b.desc)}</span>`).join('<br>');
-  $('styleList').innerHTML = customStyles.length ? customStyles.map((c) => `<div class="hint"><b>${esc(c.name)}</b> &nbsp; <code>@messy ${esc(c.id)}</code> <button class="mini" data-del="${esc(c.id)}">${esc(T('styles.delete'))}</button></div>`).join('') : `<div class="hint">${esc(T('styles.empty'))}</div>`;
+  $('styleBuiltin').innerHTML = '<b>' + esc(T('styles.builtin')) + '</b><br>' + (window.__builtinStyles || []).map((b) => `<code>@messy-${esc(b.name)}</code> <span>${esc(b.desc)}</span>`).join('<br>');
+  $('styleList').innerHTML = customStyles.length ? customStyles.map((c) => `<div class="hint"><b>${esc(c.name)}</b> &nbsp; <code>@messy-${esc(c.id)}</code> <button class="mini" data-del="${esc(c.id)}">${esc(T('styles.delete'))}</button></div>`).join('') : `<div class="hint">${esc(T('styles.empty'))}</div>`;
   document.querySelectorAll('#styleList [data-del]').forEach((b) => { b.onclick = async () => { await fetch('/api/styles', { method: 'POST', body: JSON.stringify({ delete: b.dataset.del }) }); loadStyles(); }; });
 }
 $('stSave').onclick = async () => {

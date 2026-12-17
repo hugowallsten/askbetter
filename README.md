@@ -23,7 +23,7 @@ This is Messy. You write messy, and Messy does not mind. **Messy reads what you 
 
 Connect ASKmessy to your AI once. After that, **you never leave your AI chat**:
 
-1. **Write there.** Type `@messy` in front of a rough message, like *"@messy fix login bug it crashes"*, and send it. Add a style word to steer it, like `@messy bug ...` or `@messy research ...`.
+1. **Write there.** Type `@messy` in front of a rough message, like *"@messy fix login bug it crashes"*, and send it. Add a style word anywhere in the message to steer it, like `@messy-bug` or `@messy-research`.
 2. **Finish it here.** A small window opens with a clear, well-organized version. Change anything you like. Your AI **waits and uses no tokens** while you do.
 3. **It goes straight back.** Press Send (or let the countdown run). Your finished prompt flies off as a letter, Messy eats it, and your AI gets it and starts working. No copy and paste.
 
@@ -105,16 +105,18 @@ Stuck? Click **Messy** in the bottom right corner of the app (click again to clo
 
 ## Pick a style with @
 
-Type `@messy`, then a style, then your message:
+Write your whole message, and put `@messy-` plus a style word **anywhere** in it, with no spaces:
 
 ```
-@messy research best CRM for a small coffee shop
-@messy bug login crashes on mobile
-@messy write email to Anna
-@messy clean   (only tidies the wording)
+best CRM for a small coffee shop @messy-research
+login crashes on mobile @messy-bug
+@messy-write email to Anna, the delivery is two days late
+@messy-clean   (only tidies the wording)
 ```
 
-No style? `@messy your message` lets Messy choose. Once ASKmessy is installed, your AI sees the full list of styles (yours included) and can tell you what exists.
+In the ASKmessy window, type `@messy-` and **every option pops up as a list** you can pick from (arrow keys and Enter, or click).
+
+No style? Just write `@messy` and Messy chooses. Once ASKmessy is installed, your AI sees the full list of styles (yours included) and can tell you what exists.
 
 | Style | What it does |
 |---|---|
@@ -129,7 +131,7 @@ No style? `@messy your message` lets Messy choose. Once ASKmessy is installed, y
 | `think` | Reason step by step |
 | `clean` | Only tidy the wording |
 
-**Make your own style with your AI.** Tell your AI: *"Make an ASKmessy style called weekly report"*. It writes the template and saves it with the `at_style` tool. Then type `@messy weekly-report shipped login, fixed bug 12`. You can also add and delete styles in the **Styles** tab, or write them there by hand: put `{{text}}` where your message should go.
+**Make your own style with your AI.** Tell your AI: *"Make an ASKmessy style called weekly report"*. It writes the template and saves it with the `at_style` tool. Then add `@messy-weekly-report` to a message, like `shipped login, fixed bug 12 @messy-weekly-report`. You can also add and delete styles in the **Styles** tab, or write them there by hand: put `{{text}}` where your message should go.
 
 ## Review before it pops up
 
@@ -237,7 +239,7 @@ The whole flow: write `@messy` and a rough message in your AI chat, polish it in
 
 ### 14. Pick a style with `@messy`
 ![Demo 14](docs/demos/14-pick-a-style-with-at.gif)
-Type `@messy`, a style word, then your message to choose how Messy rewrites it: `@messy research ...`, `@messy bug ...`, `@messy write ...`. [MP4](docs/demos/14-pick-a-style-with-at.mp4)
+Write `@messy-` and a style word anywhere in your message to choose how Messy rewrites it. Type `@messy-` to see every option: `@messy-research`, `@messy-bug`, `@messy-write`. [MP4](docs/demos/14-pick-a-style-with-at.mp4)
 
 ### 15. Ask Messy, the built-in help chat
 ![Demo 15](docs/demos/15-ask-messy-help-chat.gif)

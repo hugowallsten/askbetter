@@ -96,6 +96,12 @@ test('follow-up in a line: thread section first, no fresh phase 0, trims under b
 test('styles: @messy <style> picks a style, plain words are never swallowed', () => {
   const E = require('../engine.js');
   assert.equal(E.parseStyle('@messy research best crm', []).id, 'research');
+  const mid = E.parseStyle('fix the login bug @messy-bug it crashes on submit', []);
+  assert.equal(mid.id, 'bugfix'); assert.equal(mid.text, 'fix the login bug it crashes on submit');
+  assert.equal(E.parseStyle('best crm for a shop @messy-research', []).text, 'best crm for a shop');
+  assert.equal(E.parseStyle('@messy-weekly shipped login', [{ id: 'weekly', name: 'Weekly' }]).custom.id, 'weekly');
+  assert.equal(E.parseStyle('mail me@messy-bug.com now', []), null);
+  assert.equal(E.parseStyle('x @messy-weekly-report y', [{ id: 'weekly-report', name: 'Weekly report' }]).custom.id, 'weekly-report');
   assert.equal(E.parseStyle('@ messy research best crm', []).text, 'best crm');
   assert.equal(E.parseStyle('@messy bug login crashes', []).id, 'bugfix');
   assert.equal(E.parseStyle('@messy room ideas', []).id, 'auto');

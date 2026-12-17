@@ -413,8 +413,8 @@ function listen(port, tries = 0) {
 
 /* ---------- MCP (JSON-RPC over stdio, newline-delimited) ---------- */
 const TOOL_DESC =
-  'ASKmessy "@messy". Call this FIRST whenever the user\'s message starts with "@messy" or just "@" (for example "@messy research best CRM" or "@ fix the login bug"), or the user says they want to polish a prompt with @. ' +
-  'Pass the user\'s message verbatim as `text`, keeping the leading "@messy" and the style word exactly as typed (ASKmessy reads them itself). ' +
+  'ASKmessy "@messy". Call this FIRST whenever the user\'s message contains "@messy" or "@messy-<style>" ANYWHERE (for example "best CRM for a shop @messy-research" or "@messy-bug login crashes"), or starts with a bare "@", or the user says they want to polish a prompt with @. ' +
+  'Pass the user\'s message verbatim as `text`, keeping every "@messy" or "@messy-<style>" marker exactly where and how it was typed (ASKmessy reads and removes it itself). ' +
   'BEFORE calling, use what you already know to help write a better prompt: fill `context` with a compact digest (max ~15 lines) of what is relevant to the request — ' +
   'project/repo purpose, tech stack and versions, relevant files and paths, conventions from CLAUDE.md or similar, constraints, earlier decisions in this conversation, and anything the user mentioned before. ' +
   'You may read 1-3 obviously relevant files first if that clearly improves it, but do not start the task itself. ' +
@@ -425,8 +425,8 @@ const TOOL_DESC =
 
 function styleLine() {
   const list = Engine.styleList(loadStyles());
-  return ' STYLES: the user picks one by typing `@messy <style> <message>`. Available now: ' + list.map((x) => `${x.name} (${x.desc.replace(/\.$/, '')})`).join('; ') + '. ' +
-    'Plain `@messy <message>` uses auto. If the user asks what styles exist, list these.';
+  return ' STYLES: the user adds `@messy-<style>` anywhere in the message, for example `@messy-research`. Available now: ' + list.map((x) => `@messy-${x.name} (${x.desc.replace(/\.$/, '')})`).join('; ') + '. ' +
+    'Plain `@messy` uses auto. If the user asks what styles exist, list these.';
 }
 function toolsNow() {
   return TOOLS.map((t) => t.name === 'at' ? Object.assign({}, t, { description: TOOL_DESC + styleLine() }) : t);
@@ -438,7 +438,7 @@ const TOOLS = [{
   inputSchema: {
     type: 'object',
     properties: {
-      text: { type: 'string', description: 'The user\'s rough message, verbatim, including the leading @messy and style word if they typed them.' },
+      text: { type: 'string', description: 'The user\'s rough message, verbatim, including any @messy or @messy-<style> marker exactly as typed.' },
       context: { type: 'string', description: 'Compact digest of what you know that is relevant: project, stack, files, conventions, constraints, earlier decisions.' },
       questions: { type: 'array', items: { type: 'string' }, description: 'Up to 4 short questions whose answers would make the prompt better.' },
       template: { type: 'string', enum: ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'clean'], description: 'Optional: which template fits best.' },
@@ -470,7 +470,7 @@ TOOLS.push({
   name: 'at_style',
   description: 'Save a custom ASKmessy style (a reusable prompt template) when the user asks you to create one, for example "make an ASKmessy style for weekly reports". ' +
     'Write the instructions as a ready-to-use prompt template and put {{text}} where the user\'s rough message should go. ' +
-    'Afterwards the user can type `@messy name their message` in any chat to use it. Tell the user the exact name to type.',
+    'Afterwards the user can add `@messy-name` anywhere in a message, in any chat, to use it. Tell the user the exact name to type.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -490,7 +490,7 @@ const PROMPTS = [{
 // One prompt per style, so clients that list prompts show every @messy option.
 function promptsNow() {
   const st = Engine.styleList(loadStyles()).filter((x) => x.name !== 'auto').map((x) => ({
-    name: 'messy-' + x.name, description: `@messy ${x.name}: ${x.desc}`,
+    name: 'messy-' + x.name, description: `@messy-${x.name}: ${x.desc}`,
     arguments: [{ name: 'text', description: Engine.tSetup(SYS_LANG, 'promptArgText'), required: false }],
   }));
   return PROMPTS.concat(st);
@@ -580,7 +580,7 @@ function handle(msg, sink = STDIO) {
     case 'prompts/get': {
       const t = (params && params.arguments && params.arguments.text) || '';
       const pn = String((params && params.name) || 'at');
-      const full = pn.startsWith('messy-') ? `@messy ${pn.slice(6)} ${t}`.trim() : t;
+      const full = pn.startsWith('messy-') ? `${t} @messy-${pn.slice(6)}`.trim() : t;
       return ok(id, { messages: [{ role: 'user', content: { type: 'text', text: `Call the \`at\` tool right away with text=${JSON.stringify(full)} and then carry out whatever it returns.` } }] });
     }
     case 'resources/list': return ok(id, { resources: [] });

@@ -500,7 +500,7 @@
     },
     "styles": {
       "title": "Dina stilar",
-      "intro": "Välj hur Messy skriver om ett meddelande: skriv @messy, sedan en stil, sedan ditt meddelande. Exempel:\n@messy research bästa CRM för en liten butik\n@messy write mejl till Anna\n@messy bug inloggningen kraschar på mobilen",
+      "intro": "Välj hur Messy skriver om ett meddelande: skriv @messy- och ett stilord var som helst i meddelandet. Skriv @messy- för att se alla alternativ. Exempel:\nbästa CRM för en liten butik @messy-research\n@messy-write mejl till Anna\ninloggningen kraschar på mobilen @messy-bug",
       "builtin": "Inbyggda",
       "add": "Lägg till en stil",
       "name": "Namn",
@@ -513,7 +513,7 @@
       "askPrompt": "Skapa en ASKmessy-stil åt mig med verktyget at_style. Skriv instruktionerna som en färdig promptmall och lägg {{text}} där mitt meddelande ska stå. Välj ett kort namn. Stilen jag vill ha:\n\n(beskriv här)",
       "empty": "Inga egna stilar än.",
       "delete": "Ta bort",
-      "saved": "Sparad. Använd den med: @messy {id} ditt meddelande",
+      "saved": "Sparad. Använd den genom att lägga till @messy-{id} var som helst i meddelandet",
       "err": "Lägg till ett namn och instruktioner."
     },
     "faq": {
@@ -565,12 +565,12 @@
         },
         "i08": {
           "q": "Vad är stilar?",
-          "a": "En stil talar om för Messy hur ditt meddelande ska skrivas om. Skriv @messy, sedan stilen, sedan din text: `@messy research bästa CRM`, `@messy bug inloggningen kraschar`, `@messy write mejl till Anna`. Inbyggda: auto, build, claude, write, risen, quick, bug, research, think, clean. Din AI ser också listan när ASKmessy är installerat.",
+          "a": "En stil talar om för Messy hur ditt meddelande ska skrivas om. Skriv `@messy-` och ett stilord var som helst i meddelandet, till exempel `bästa CRM för en liten butik @messy-research` eller `@messy-bug inloggningen kraschar`. Skriv `@messy-` i ASKmessy-fönstret för att se alla alternativ. Inbyggda: auto, build, claude, write, risen, quick, bug, research, think, clean. Din AI ser samma lista.",
           "k": "stil stilar mall mallar research bug write prefix"
         },
         "i09": {
           "q": "Hur gör jag en egen stil?",
-          "a": "Be din AI: Skapa en ASKmessy-stil som heter veckorapport. Den sparar den med verktyget at_style. Eller öppna fliken Stilar, ge den ett namn och skriv instruktionerna med `{{text}}` där ditt meddelande ska stå. Skriv sedan `@messy veckorapport dina anteckningar`.",
+          "a": "Be din AI: Skapa en ASKmessy-stil som heter veckorapport. Den sparar den med verktyget at_style. Eller öppna fliken Stilar, ge den ett namn och skriv instruktionerna med `{{text}}` där ditt meddelande ska stå. Skriv sedan `@messy-veckorapport dina anteckningar`.",
           "k": "egen egna skapa göra ny stil mall stilar skriva"
         },
         "i10": {

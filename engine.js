@@ -300,19 +300,33 @@
     if (STYLE_ALIASES[w]) return { id: STYLE_ALIASES[w] };
     return null;
   }
-  // The one and only trigger is `@messy`:  `@messy <style> your message`  (style is optional, `@messy your message` = auto).
-  // Without a leading @ (some AIs drop it) a style word or a colon after "messy" is required, so "messy room ideas" is never swallowed.
+  // The trigger is `@messy-<style>` (no spaces) ANYWHERE in the message: "fix the login bug @messy-bug it crashes on submit".
+  // `@messy` alone also works. The marker is removed from the text. At the very start, `@messy <style> text` still works too.
+  // Without any @, only `messy: text` or `messy <style> text` count, so "messy room ideas" is never swallowed.
   function parseStyle(raw, custom) {
     const full = String(raw || '').trim();
-    const hasAt = /^@/.test(full);
+    let style = null, found = false;
+    const re = /(^|[\s(])@\s?messy(?:-([A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*))?-?(?=$|[\s.,;:!?)])/gi;
+    let text = full.replace(re, (all, pre, word) => {
+      found = true;
+      if (word && !style) style = findStyle(word, custom);
+      return pre;
+    });
+    if (found) {
+      text = text.replace(/[ \t]{2,}/g, ' ').replace(/^[\s:,-]+/, '').trim();
+      if (!style) {
+        // legacy `@messy research text` at the start (the marker above was bare)
+        const w = text.match(/^([A-Za-z0-9_-]+)\b[ \t:,-]*([\s\S]*)$/);
+        if (w && /^@\s?messy(?![-\w])/i.test(full)) { const st = findStyle(w[1], custom); if (st) { style = st; text = w[2]; } }
+      }
+      return Object.assign(style || { id: 'auto' }, { text });
+    }
     const t = full.replace(/^@\s*/, '');
-    let m = t.match(/^messy\b[ \t]*:?[ \t]*([\s\S]*)$/i);
+    const m = t.match(/^messy\b[ \t]*:?[ \t]*([\s\S]*)$/i);
     if (!m) return null;
-    const rest = m[1], colon = /^messy\b[ \t]*:/i.test(t);
-    const w = rest.match(/^([A-Za-z0-9_-]+)\b[ \t:,-]*([\s\S]*)$/);
+    const colon = /^messy\b[ \t]*:/i.test(t), w = m[1].match(/^([A-Za-z0-9_-]+)\b[ \t:,-]*([\s\S]*)$/);
     if (w) { const st = findStyle(w[1], custom); if (st) return Object.assign(st, { text: w[2] }); }
-    if (hasAt || colon) return { id: 'auto', text: rest };
-    return null;
+    return colon ? { id: 'auto', text: m[1] } : null;
   }
   // What the user (and the AI) can pick after @messy. Custom styles are appended by the caller's list.
   const BUILTIN_STYLES = [

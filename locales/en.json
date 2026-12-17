@@ -491,7 +491,7 @@
     },
     "styles": {
       "title": "Your styles",
-      "intro": "Pick how Messy rewrites a message: type @messy, then a style, then your message. Examples:\n@messy research best CRM for a small shop\n@messy write email to Anna\n@messy bug login crashes on mobile",
+      "intro": "Pick how Messy rewrites a message: write @messy- and a style word anywhere in your message. Type @messy- to see every option. Examples:\nbest CRM for a small shop @messy-research\n@messy-write email to Anna\nlogin crashes on mobile @messy-bug",
       "builtin": "Built in",
       "add": "Add a style",
       "name": "Name",
@@ -504,7 +504,7 @@
       "askPrompt": "Please create an ASKmessy style for me with the at_style tool. Write the instructions as a ready-to-use prompt template and put {{text}} where my message goes. Pick a short name. The style I want:\n\n(describe it here)",
       "empty": "No styles of your own yet.",
       "delete": "Delete",
-      "saved": "Saved. Use it with: @messy {id} your message",
+      "saved": "Saved. Use it by adding @messy-{id} anywhere in your message",
       "err": "Add a name and instructions."
     },
     "faq": {
@@ -556,12 +556,12 @@
         },
         "i08": {
           "q": "What are styles?",
-          "a": "A style tells Messy how to rewrite your message. Type @messy, then the style, then your text: `@messy research best CRM`, `@messy bug login crashes`, `@messy write email to Anna`. Built in: auto, build, claude, write, risen, quick, bug, research, think, clean. Your AI also sees this list when ASKmessy is installed.",
+          "a": "A style tells Messy how to rewrite your message. Write `@messy-` and a style word anywhere in your message, for example `best CRM for a small shop @messy-research` or `@messy-bug login crashes`. Type `@messy-` in the ASKmessy window to see every option. Built in: auto, build, claude, write, risen, quick, bug, research, think, clean. Your AI sees the same list.",
           "k": "style styles template templates research bug write prefix"
         },
         "i09": {
           "q": "How do I make my own style?",
-          "a": "Ask your AI: Make an ASKmessy style called weekly report. It saves it with the at_style tool. Or open the Styles tab, give it a name and write the instructions with `{{text}}` where your message goes. Then type `@messy weekly-report your notes`.",
+          "a": "Ask your AI: Make an ASKmessy style called weekly report. It saves it with the at_style tool. Or open the Styles tab, give it a name and write the instructions with `{{text}}` where your message goes. Then type `@messy-weekly-report your notes`.",
           "k": "own custom create make new style template styles write"
         },
         "i10": {
