@@ -111,15 +111,16 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 
 #eatFx{position:fixed;inset:0;z-index:99;pointer-events:none;display:none;align-items:center;justify-content:center;background:rgba(255,248,220,.55)}
 #eatFx.on{display:flex;animation:fxbg 2.9s ease forwards}
-#eatFx .chk{position:absolute;width:150px;height:150px;border-radius:32px;background:#fff;border:6px solid #e0a419;box-shadow:0 12px 40px rgba(120,80,0,.3);display:flex;align-items:center;justify-content:center;font-size:96px;line-height:1;color:#2f9e44;transform:scale(0);animation:chkpop 2.9s cubic-bezier(.2,.9,.3,1.2) forwards}
+#eatFx .letter{position:absolute;width:260px;height:180px;border-radius:12px;background:#fffdf4;border:4px solid #e0a419;box-shadow:0 14px 40px rgba(120,80,0,.3);padding:26px 16px 10px;overflow:hidden;font:12px/1.35 ui-monospace,monospace;color:#5b4300;text-align:left;white-space:pre-wrap;transform:translateY(70vh) scale(.5) rotate(-8deg);opacity:0;animation:letterup 2.9s cubic-bezier(.2,.8,.3,1) forwards}
+#eatFx .letter:before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:#f3c64a;clip-path:polygon(0 0,100% 0,50% 100%)}
 #eatFx .msy{position:absolute;width:220px;height:220px;right:-260px;top:50%;margin-top:-110px;animation:msyfly 2.9s cubic-bezier(.5,0,.3,1) forwards}
 #eatFx .msy img{width:100%;height:100%}
 #eatFx .lbl{position:absolute;bottom:18%;font:700 22px system-ui,sans-serif;color:#7a5200;opacity:0;animation:lbl 2.9s ease forwards}
 @keyframes fxbg{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
-@keyframes chkpop{0%{transform:scale(0) rotate(-12deg)}22%{transform:scale(1.25) rotate(4deg)}32%{transform:scale(1) rotate(0)}52%{transform:scale(1);opacity:1}62%{transform:scale(.15) translateX(-90px);opacity:0}100%{transform:scale(0);opacity:0}}
-@keyframes msyfly{0%{right:-260px;transform:rotate(8deg)}30%{right:calc(50% - 110px + 150px);transform:rotate(0)}48%{right:calc(50% - 110px + 150px);transform:scale(1.18,.9)}58%{right:calc(50% - 110px + 150px);transform:scale(1.28,1.2)}68%{right:calc(50% - 110px + 150px);transform:scale(1)}100%{right:calc(100% + 260px);transform:rotate(-14deg) scale(1)}}
+@keyframes letterup{0%{transform:translateY(70vh) scale(.5) rotate(-8deg);opacity:0}6%{opacity:1}20%{transform:translateY(0) scale(1.35) rotate(3deg);opacity:1}30%{transform:translateY(-8px) scale(1.3) rotate(-2deg)}56%{transform:translateY(0) scale(1.3) rotate(0);opacity:1}64%{transform:translate(-30px,0) scale(.15) rotate(-10deg);opacity:0}100%{opacity:0;transform:scale(0)}}
+@keyframes msyfly{0%{right:-260px;transform:rotate(8deg)}38%{right:calc(50% - 110px + 150px);transform:rotate(0)}48%{right:calc(50% - 110px + 150px);transform:scale(1.18,.9)}58%{right:calc(50% - 110px + 150px);transform:scale(1.28,1.2)}68%{right:calc(50% - 110px + 150px);transform:scale(1)}100%{right:calc(100% + 260px);transform:rotate(-14deg) scale(1)}}
 @keyframes lbl{0%,25%{opacity:0;transform:translateY(10px)}45%,75%{opacity:1;transform:none}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){#eatFx.on,#eatFx .chk,#eatFx .msy,#eatFx .lbl{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){#eatFx.on,#eatFx .letter,#eatFx .msy,#eatFx .lbl{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -540,8 +541,8 @@ $('paste').onclick = async () => {
 };
 
 /* ---------- session / send ---------- */
-function eatFx() {
-  const el = $('eatFx'); $('eatLbl').textContent = T('toast.sent');
+function eatFx(txt) {
+  const el = $('eatFx'); $('eatLetter').textContent = String(txt || '').slice(0, 330); $('eatLbl').textContent = T('toast.sent');
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   setTimeout(() => el.classList.remove('on'), 3000);
 }
@@ -621,10 +622,10 @@ async function send() {
   if (!session || !$('out').value.trim()) return toast(T('toast.nothing'), true);
   if (settings.autoCopy) copyOut();
   addHistory($('in').value);
-  const id = session.id;
+  const id = session.id; const letterTxt = $('out').value;
   const sent = await (await fetch('/api/send', { method: 'POST', body: JSON.stringify({ id, text: $('out').value, replyBudget: cfg().replyBudget, line: lineBody(), raw: $('in').value }) })).json().catch(() => ({}));
   loadUsage(); if (sent.line) { line = { mode: sent.line.id, title: '', tag: '' }; } await loadThreads();
-  setSession(null); pillState = 'sent'; renderPill(); eatFx();
+  setSession(null); pillState = 'sent'; renderPill(); eatFx(letterTxt);
 }
 $('send').onclick = send;
 $('cancel').onclick = async () => { if (!session) return; await fetch('/api/cancel', { method: 'POST', body: JSON.stringify({ id: session.id }) }); setSession(null); toast(T('toast.cancelled')); };
@@ -771,6 +772,6 @@ function listen() {
   $('in').focus();
 })();
 </script>
-<div id="eatFx" aria-hidden="true"><div class="chk">&#10003;</div><div class="msy"><img src="/logo.svg" alt=""></div><div class="lbl" id="eatLbl"></div></div>
+<div id="eatFx" aria-hidden="true"><div class="letter" id="eatLetter"></div><div class="msy"><img src="/logo.svg" alt=""></div><div class="lbl" id="eatLbl"></div></div>
 </body>
 </html>
