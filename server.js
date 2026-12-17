@@ -149,8 +149,11 @@ function openWindow(url) {
       const c = spawn('cmd', ['/c', 'start', '""', 'msedge', `--app=${url}`, '--window-size=1200,820'], { detached: true, stdio: 'ignore', windowsHide: true });
       c.on('error', () => spawn('cmd', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore' }).unref());
       c.unref();
-    } else if (process.platform === 'darwin') spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
-    else spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+    } else {
+      const c = spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' });
+      c.on('error', () => log('Open this address in your browser:', url));
+      c.unref();
+    }
   } catch (e) { log('could not open window:', e.message); }
 }
 const uiUrl = (id) => `http://127.0.0.1:${PORT}/` + (id ? `?s=${id}` : '');
@@ -312,7 +315,7 @@ const server = http.createServer(async (req, res) => {
       req.on('close', () => sseClients.delete(res));
       return;
     }
-    if (u.pathname === '/api/pending') return json(res, 200, { pending: pendingList(), mcp: !UI_ONLY });
+    if (u.pathname === '/api/pending') return json(res, 200, { app: 'askbetter', pending: pendingList(), mcp: !UI_ONLY });
     if (u.pathname === '/api/settings') {
       if (req.method === 'POST') { const b = await readBody(req); saveSettings(Object.assign(loadSettings(), b)); return json(res, 200, { ok: true }); }
       return json(res, 200, loadSettings());
@@ -544,7 +547,7 @@ function handle(msg, sink = STDIO) {
 /* ---------- start ---------- */
 (async () => {
   if (APP_MODE) { // desktop shortcut: reuse a running AskBetter if there is one, else become it
-    try { const r = await fetchJson(`http://127.0.0.1:${BASE_PORT}/api/pending`, {}, 800); if (r.ok) { openWindow(`http://127.0.0.1:${BASE_PORT}/`); process.exit(0); } } catch {}
+    try { const r = await fetchJson(`http://127.0.0.1:${BASE_PORT}/api/pending`, {}, 800); if (r.ok && r.json && r.json.app === 'askbetter') { openWindow(`http://127.0.0.1:${BASE_PORT}/`); await new Promise((r) => setTimeout(r, 600)); process.exit(0); } } catch {}
   }
   await listen(BASE_PORT);
   log(`UI: http://127.0.0.1:${PORT}/  (${UI_ONLY ? 'standalone' : 'MCP mode'})`);

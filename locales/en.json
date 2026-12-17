@@ -474,7 +474,7 @@
       "step3": "Restart {app}, then type: @ say hello",
       "step2chat": "Paste it as custom instructions, or as the first message of a chat.",
       "step3chat": "Type @ before a rough message: the AI shows a finished prompt and waits for your \"go\".",
-      "alt": "Prefer to do it yourself? Windows: double-click setup.bat. Any system: node setup.js --client={id}",
+      "alt": "Prefer to do it yourself? Windows: double-click AskBetter.bat. Any system: node setup.js --client={id}",
       "altLink": "The link only works while AskBetter is running (this window).",
       "prompt": {
         "agent": "Please connect the free AskBetter MCP server to {app} for me.\n\nThe program is on this computer (needs Node.js 18 or newer): {dir}\n1. In that folder run: node setup.js --client={id}\n2. If the folder does not exist, first run: git clone https://github.com/hugowallsten/promptmeister.git and use that folder.\n3. If setup.js cannot do it, add an MCP server by hand in {app}: name \"at\", command \"{node}\", arguments [\"{server}\", \"--mcp\"].\n\nChange nothing else. When done, tell me to restart {app}. I will then test it by typing: @ say hello",

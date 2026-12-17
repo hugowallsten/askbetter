@@ -483,7 +483,7 @@
       "step3": "Starta om {app} och skriv sedan: @ säg hej",
       "step2chat": "Klistra in den som egna instruktioner, eller som första meddelandet i en chatt.",
       "step3chat": "Skriv @ före ett slarvigt meddelande: AI:n visar en färdig prompt och väntar på ditt \"kör\".",
-      "alt": "Vill du göra det själv? Windows: dubbelklicka på setup.bat. Alla system: node setup.js --client={id}",
+      "alt": "Vill du göra det själv? Windows: dubbelklicka på AskBetter.bat. Alla system: node setup.js --client={id}",
       "altLink": "Länken fungerar bara medan AskBetter körs (det här fönstret).",
       "prompt": {
         "agent": "Koppla den gratis MCP-servern AskBetter till {app} åt mig.\n\nProgrammet finns på den här datorn (kräver Node.js 18 eller nyare): {dir}\n1. Kör i den mappen: node setup.js --client={id}\n2. Om mappen inte finns, kör först: git clone https://github.com/hugowallsten/promptmeister.git och använd den mappen.\n3. Om setup.js inte klarar det, lägg till en MCP-server för hand i {app}: namn \"at\", kommando \"{node}\", argument [\"{server}\", \"--mcp\"].\n\nÄndra inget annat. Säg åt mig att starta om {app} när du är klar. Jag testar sedan genom att skriva: @ säg hej",

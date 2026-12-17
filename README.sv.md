@@ -38,7 +38,7 @@ Medan du redigerar **väntar din AI och förbrukar ingenting**. Det är gratis, 
 **Steg 2. Installera Node.js** (ett gratis hjälpprogram) från [nodejs.org](https://nodejs.org): klicka på den stora **LTS**-knappen och kör installationen. Version 18 eller nyare. Inget annat behöver installeras.
 
 **Steg 3. Kör installationen.**
-- **Windows:** dubbelklicka på **`setup.bat`**.
+- **Windows:** dubbelklicka på **`AskBetter.bat`**.
 - **Mac / Linux:** öppna en terminal i mappen och kör `node setup.js`.
 
 **Starta sedan om Claude.** Klart. Skriv detta i en chatt för att prova:
@@ -47,7 +47,7 @@ Medan du redigerar **väntar din AI och förbrukar ingenting**. Det är gratis, 
 @ skriv en landningssida för mitt kafé
 ```
 
-> `setup.bat` lägger till `@` i Claude Desktop och Claude Code (vilken du än har), öppnar appen och lägger på Windows även en **AskBetter**-genväg med logotypen på skrivbordet och i Startmenyn.
+> `AskBetter.bat` lägger till `@` i Claude Desktop och Claude Code (vilken du än har), öppnar appen och lägger på Windows även en **AskBetter**-genväg med logotypen på skrivbordet och i Startmenyn.
 
 ### Enklast: använd Koppla-fliken
 

@@ -38,7 +38,7 @@ While you edit, your AI **waits and uses nothing**. It is free, needs no account
 **Step 2. Install Node.js** (a free helper program) from [nodejs.org](https://nodejs.org): click the big **LTS** button and run the installer. Version 18 or newer. Nothing else to install.
 
 **Step 3. Run the setup.**
-- **Windows:** double-click **`setup.bat`**.
+- **Windows:** double-click **`AskBetter.bat`**.
 - **Mac / Linux:** open a terminal in the folder and run `node setup.js`.
 
 Then **restart Claude**. Done. Type this in a chat to try it:
@@ -47,7 +47,7 @@ Then **restart Claude**. Done. Type this in a chat to try it:
 @ write a landing page for my coffee shop
 ```
 
-> `setup.bat` adds `@` to Claude Desktop and Claude Code (whichever you have), opens the app, and on Windows also puts a **AskBetter** shortcut with the logo on your desktop and in the Start menu.
+> `AskBetter.bat` adds `@` to Claude Desktop and Claude Code (whichever you have), opens the app, and on Windows also puts a **AskBetter** shortcut with the logo on your desktop and in the Start menu.
 
 ### Easiest: use the Connect tab
 
