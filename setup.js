@@ -80,16 +80,7 @@ say('\n' + S('urlHint'));
 
 // --- App launcher (no console window) + desktop/start-menu shortcut with logo ---
 try {
-  const q = '"';
-  const vbs = [
-    "' Starts ASKmessy without a console window",
-    'Set fso = CreateObject("Scripting.FileSystemObject")',
-    'Set sh = CreateObject("WScript.Shell")',
-    'sh.CurrentDirectory = fso.GetParentFolderName(WScript.ScriptFullName)',
-    'sh.Run ' + q + q + q + process.execPath + q + q + ' ' + q + q + 'server.js' + q + q + ' --app' + q + ', 0, False',
-    '',
-  ].join('\r\n');
-  fs.writeFileSync(path.join(__dirname, 'launch.vbs'), vbs);
+  // launch.vbs ships with the app (checks for Node, logs errors to %TEMP%\askmessy-error.log)
   if (process.platform === 'win32') {
     const ps = [
       "$ErrorActionPreference='Stop'",

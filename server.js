@@ -159,9 +159,14 @@ function openWindow(url) {
   if (process.env.PM_NO_OPEN) return;
   try {
     if (process.platform === 'win32') {
-      // Prefer a clean app-style window (Edge ships with Windows); fall back to default browser.
-      const c = spawn('cmd', ['/c', 'start', '""', 'msedge', `--app=${url}`, '--window-size=1200,820'], { detached: true, stdio: 'ignore', windowsHide: true });
-      c.on('error', () => spawn('cmd', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore' }).unref());
+      // Prefer a clean app-style window (Edge or Chrome); otherwise the default browser, so something always opens.
+      const pf = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean);
+      const cand = [];
+      for (const b of pf) cand.push(path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe'), path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
+      const exe = cand.find((x) => { try { return fs.existsSync(x); } catch { return false; } });
+      const c = exe ? spawn(exe, [`--app=${url}`, '--window-size=1200,820'], { detached: true, stdio: 'ignore' })
+        : spawn('cmd', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true });
+      c.on('error', () => { log('Open this address in your browser:', url); });
       c.unref();
     } else {
       const c = spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' });
