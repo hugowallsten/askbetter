@@ -146,4 +146,4 @@ python3 scripts/record-demos.py   # spela in demon på nytt (kräver playwright,
 
 ## Licens
 
-MIT. Se [LICENSE](LICENSE).
+En **JARVD**-produkt. Gratis att ladda ner och använda lokalt, ingen kostnad, inget konto, ingen telemetri. MIT-licens, se [LICENSE](LICENSE).

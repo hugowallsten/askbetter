@@ -146,4 +146,4 @@ python3 scripts/record-demos.py   # re-record the demos (needs playwright, ffmpe
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+A **JARVD** product. Free to download and use locally, no cost, no account, no telemetry. Released under the MIT license, see [LICENSE](LICENSE).

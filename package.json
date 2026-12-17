@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "@ Promptmeister: write sloppy, get a great prompt. An MCP server and desktop window that rewrites your rough message with proven templates before your AI sees it.",
   "license": "MIT",
+  "author": "JARVD",
   "private": true,
   "engines": {
     "node": ">=18"
