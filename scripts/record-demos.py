@@ -54,6 +54,7 @@ class Demo:
         self.ctx = self.browser.new_context(viewport={'width': W, 'height': H}, locale=locale,
                                             record_video_dir=self.tmpvid, record_video_size={'width': W, 'height': H},
                                             permissions=['clipboard-read', 'clipboard-write'])
+        self.ctx.add_init_script("try{localStorage.setItem('pmFirstDismissed','1')}catch(e){}")
         self.ctx.add_init_script(INIT_JS)
         self.pg = self.ctx.new_page()
         self.pg.goto(f'http://127.0.0.1:{self.port}/')
@@ -107,9 +108,9 @@ class Demo:
 
 # ------------------------------------------------------------------ demos
 def d01(pw):
-    d = Demo(pw, 1, 'sloppy-to-build-plan', locale='sv-SE')
-    d.cap('Type it messy, in your own language', 900)
-    d.type('#in', 'bygg en app som funkar liksom som en todo lista med react och supabase. den ska inte vara krånglig. måste funka på mobil\n- logga in med google\n- dela listor', delay=30)
+    d = Demo(pw, 1, 'sloppy-to-build-plan')
+    d.cap('Type it messy, typos and all', 900)
+    d.type('#in', 'build an app thats like a todo list with react and supabase. dont make it complicated. has to work on mobile\n- login with google\n- share lists', delay=30)
     d.cap('Live: a phased build plan with stop points', 1800)
     d.scroll_out(520, 1400)
     d.scroll_out(1100, 1400)
@@ -197,7 +198,7 @@ def d07(pw):
 def d08(pw):
     d = Demo(pw, 8, 'auto-send-countdown', settings={'autoSend': 4}, mcp={
         'text': 'write a friendly welcome message for my app askbetter, not too long',
-        'context': 'AskBetter: a local MCP server + window that rewrites sloppy prompts. Users write Swedish or English.',
+        'context': 'AskBetter: a local MCP server + window that rewrites sloppy prompts. Users write in any language.',
         'template': 'rtf'})
     d.cap('Auto-send: nothing to fix? Do nothing, and it sends', 1700)
     d.pg.wait_for_timeout(3300)
@@ -205,15 +206,16 @@ def d08(pw):
     d.finish()
 
 def d09(pw):
-    d = Demo(pw, 9, 'any-language', locale='sv-SE')
-    d.cap('App language and message language are separate', 1500)
-    d.type('#in', 'skriv ett kort och trevligt mejl till kunden att leveransen är försenad', delay=30)
-    d.click('.tabbtn[data-tab="settings"]', 600)
-    d.cap('Interface language → English', 300)
-    d.pg.select_option('#uiLang', 'en'); d.pg.wait_for_timeout(1600)
-    d.cap('Message language → English (your Swedish text is kept)', 300)
-    d.pg.select_option('#lang', 'en'); d.pg.wait_for_timeout(1800)
-    d.cap('Add a language = add one JSON file in /locales', 2000)
+    d = Demo(pw, 9, 'send-straight-back', mcp={
+        'text': 'summarize this contract and tell me the risks',
+        'template': 'auto'})
+    d.cap('In your AI chat, type:  @ summarize this contract and tell me the risks', 2200)
+    d.cap('AskBetter opens with a clear version. Your AI waits and uses no tokens', 2000)
+    d.type('#extra', 'focus on payment terms and termination', delay=30)
+    d.cap('Tweak anything you like, then press Send', 1200)
+    d.click('#send', 700)
+    d.show_returned(3800)
+    d.cap('It goes straight back to your AI, which starts working', 1500)
     d.finish()
 
 def d10(pw):

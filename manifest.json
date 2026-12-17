@@ -23,7 +23,7 @@
   "tools": [
     {
       "name": "at",
-      "description": "Öppnar AskBetter, väntar tills du skickar och returnerar den färdiga prompten."
+      "description": "Opens AskBetter, waits until you press Send, then returns the finished prompt to your AI."
     }
   ],
   "keywords": [

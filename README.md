@@ -13,21 +13,17 @@ A free app that turns your rough message into a clear one, before it reaches Cha
 <img alt="Works offline" src="https://img.shields.io/badge/runs-100%25%20local-lightgrey">
 </p>
 
-<p align="center"><b>English</b> · <a href="README.sv.md">Svenska</a></p>
-
-<p align="center"><img src="docs/demos/01-sloppy-to-build-plan.gif" width="760" alt="AskBetter turning a sloppy sentence into a phased build prompt"></p>
+<p align="center"><img src="docs/demos/09-send-straight-back.gif" width="760" alt="Type @ in your AI chat, finish the prompt in the AskBetter window, and it goes straight back to your AI"></p>
 
 ## What does it do?
 
-You write a rough message to your AI, like *"fix login bug it crashes"*. AI answers are much better when the message is clear. Nobody wants to write that every time.
+Connect AskBetter to your AI once. After that, **you never leave your AI chat**:
 
-**AskBetter fixes it for you.** Put an `@` in front of your rough text:
+1. **Write there.** Type `@` in front of a rough message, like *"fix login bug it crashes"*, and send it.
+2. **Finish it here.** A small window opens with a clear, well-organized version. Change anything you like. Your AI **waits and uses no tokens** while you do.
+3. **It goes straight back.** Press Send (or let the countdown run). Your AI gets the finished prompt and starts working. No copy and paste.
 
-1. A small window opens with a clear, well-organized version.
-2. Change it if you like, or leave it.
-3. It goes to your AI, which gets to work.
-
-While you edit, your AI **waits and uses nothing**. It is free, needs no account, and everything stays on your computer.
+That is the whole thing. It takes about ten seconds, it is free, it needs no account, and everything stays on your computer.
 
 <sub>Keywords: prompt engineering, prompt improver, prompt optimizer, prompt generator, prompt rewriter, MCP server, Model Context Protocol, token counter, token budget, LLM cost calculator, ChatGPT, Claude, Claude Desktop, Claude Code, Gemini, Llama, Mistral, Qwen, DeepSeek, Cursor, Windsurf, VS Code, Ollama, LM Studio, CO-STAR, free, open source, runs locally.</sub>
 
@@ -163,7 +159,7 @@ Tick **Auto-fit** and the prompt and reply budgets follow your plan by themselve
 
 Thirteen short demos, recorded from the real app. (Each also exists as MP4 in `docs/demos/`.)
 
-### 1. Sloppy Swedish in, phased build plan out
+### 1. Sloppy in, phased build plan out
 ![Demo 1](docs/demos/01-sloppy-to-build-plan.gif)
 Write as it comes. AskBetter recognises a build request and produces a plan with stop points. [MP4](docs/demos/01-sloppy-to-build-plan.mp4)
 
@@ -195,9 +191,9 @@ The connected AI fills in project, stack, files and rules, and asks what it need
 ![Demo 8](docs/demos/08-auto-send-countdown.gif)
 Nothing to fix? Do nothing. Any key or click stops the countdown. [MP4](docs/demos/08-auto-send-countdown.mp4)
 
-### 9. Any language
-![Demo 9](docs/demos/09-any-language.gif)
-Interface language and prompt language are separate. Add a language by adding one JSON file. [MP4](docs/demos/09-any-language.mp4)
+### 9. Type @, finish, and it goes straight back
+![Demo 9](docs/demos/09-send-straight-back.gif)
+The whole flow: write `@` and a rough message in your AI chat, polish it in the window while your AI waits, press Send. [MP4](docs/demos/09-send-straight-back.mp4)
 
 ### 10. For coding agents, edit by hand, copy anywhere
 ![Demo 10](docs/demos/10-coding-agent-copy.gif)
@@ -271,7 +267,7 @@ Environment variables: `PM_OPENAI_BASE_URL`, `PM_OPENAI_API_KEY`, `PM_OPENAI_MOD
 
 ## Languages
 
-Swedish and English are included. See [docs/ADDING_A_LANGUAGE.md](docs/ADDING_A_LANGUAGE.md).
+English is the default. Switch language in the top bar; Swedish is included. See [docs/ADDING_A_LANGUAGE.md](docs/ADDING_A_LANGUAGE.md).
 
 ## Privacy
 
