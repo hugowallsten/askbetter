@@ -105,17 +105,31 @@ Stuck? Open the **Ask Messy** tab in the app and type your question, like *"how 
 
 ## Pick a style with @
 
-Start your message with a style name and Messy uses that style. All of these work:
+Type `@messy`, then a style, then your message:
 
 ```
-@ research: best CRM for a small coffee shop
-@ messy research best CRM for a small coffee shop
-@ /bug login crashes on mobile
+@messy research best CRM for a small coffee shop
+@messy bug login crashes on mobile
+@messy write email to Anna
+@messy clean   (only tidies the wording)
 ```
 
-Built in: `research`, `build`, `write`, `bug`, `think`, `quick`, `clean`, `claude`, `risen` and `messy` (automatic). Ordinary words are never swallowed: `@ build an app` still means "build an app".
+No style? `@messy your message` lets Messy choose. Once ASKmessy is installed, your AI sees the full list of styles (yours included) and can tell you what exists.
 
-**Make your own style with your AI.** Tell your AI: *"Make an ASKmessy style called weekly report"*. It writes the template and saves it with the `at_style` tool. Then type `@ weekly-report: shipped login, fixed bug 12`. You can also add and delete styles in the **Styles** tab, or write them there by hand: put `{{text}}` where your message should go.
+| Style | What it does |
+|---|---|
+| `auto` | Messy picks the best fit (default) |
+| `build` | Build something in phases with a clear plan |
+| `claude` | Structured XML-tag prompt |
+| `write` | Writing, emails, posts: audience, tone, format |
+| `risen` | Role, steps and end goal for analysis and plans |
+| `quick` | Short and light: role, task, format |
+| `bug` | Fix a bug: symptoms, cause, minimal fix, test |
+| `research` | Research with sources and cross-checking |
+| `think` | Reason step by step |
+| `clean` | Only tidy the wording |
+
+**Make your own style with your AI.** Tell your AI: *"Make an ASKmessy style called weekly report"*. It writes the template and saves it with the `at_style` tool. Then type `@messy weekly-report shipped login, fixed bug 12`. You can also add and delete styles in the **Styles** tab, or write them there by hand: put `{{text}}` where your message should go.
 
 ## Review before it pops up
 

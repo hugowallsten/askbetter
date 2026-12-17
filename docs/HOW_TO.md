@@ -33,7 +33,7 @@ No terminal? Open the app, go to the **Connect** tab, pick your AI app and copy 
 
 ## 4. Pick a style, or make your own
 
-Start a message with a style: `@ research: best CRM`, `@ messy bug login crashes`, `@ /write email to Anna`. To make your own, ask your AI: "Make an ASKmessy style called weekly report". It saves it, and you use it with `@ weekly-report: your notes`. See and edit them in the **Styles** tab.
+Type `@messy`, then a style, then your message: `@messy research best CRM`, `@messy bug login crashes`, `@messy write email to Anna`. Styles: auto, build, claude, write, risen, quick, bug, research, think, clean. To make your own, ask your AI: "Make an ASKmessy style called weekly report". It saves it, and you use it with `@messy weekly-report your notes`. See and edit them in the **Styles** tab.
 
 ## 5. Review before the window pops up
 

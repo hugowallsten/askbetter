@@ -93,23 +93,27 @@ test('follow-up in a line: thread section first, no fresh phase 0, trims under b
   assert.strictEqual(E.rewrite('hello', { lang: 'en' }).prompt.includes('<thread>'), false);
 });
 
-test('styles: explicit markers pick a style, plain words are never swallowed', () => {
+test('styles: @messy <style> picks a style, plain words are never swallowed', () => {
   const E = require('../engine.js');
-  assert.equal(E.parseStyle('research: best crm', []).id, 'research');
+  assert.equal(E.parseStyle('@messy research best crm', []).id, 'research');
   assert.equal(E.parseStyle('@ messy research best crm', []).text, 'best crm');
-  assert.equal(E.parseStyle('/bug login crashes', []).id, 'bugfix');
+  assert.equal(E.parseStyle('@messy bug login crashes', []).id, 'bugfix');
+  assert.equal(E.parseStyle('@messy room ideas', []).id, 'auto');
   assert.equal(E.parseStyle('build an app for todos', []), null);
+  assert.equal(E.parseStyle('@ build an app', []), null);
   assert.equal(E.parseStyle('messy room ideas', []), null);
   assert.equal(E.parseStyle('messy: fix login bug', []).text, 'fix login bug');
+  assert.equal(E.parseStyle('research: best crm', []), null);
+  assert.ok(E.styleList([{ id: 'weekly', name: 'Weekly' }]).some((x) => x.name === 'weekly' && !x.builtin));
 });
 test('styles: custom style fills {{text}} and is protected from built-in names', () => {
   const E = require('../engine.js');
   const c = [{ id: 'weekly', name: 'Weekly report', body: 'Report:\n{{text}}\nMax 150 words.' }];
-  const r = E.rewrite('weekly: shipped login', { styles: c });
+  const r = E.rewrite('@messy weekly shipped login', { styles: c });
   assert.equal(r.prompt, 'Report:\nshipped login\nMax 150 words.');
   assert.equal(r.meta.template, 'custom:weekly');
   assert.ok(E.validStyle({ name: 'Research', body: 'x' }).error);
-  assert.equal(E.rewrite('research: best crm', {}).meta.template, 'research');
+  assert.equal(E.rewrite('@messy research best crm', {}).meta.template, 'research');
 });
 
 test('Ask Messy: FAQ matching finds the right answer without any AI, in both languages', () => {

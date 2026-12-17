@@ -108,6 +108,18 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 .chips2 button:hover{border-color:var(--acc2)}
 .chips2 .lbl{font-size:12px;color:var(--mute);width:100%;text-transform:uppercase;letter-spacing:.6px}
 .chatform{display:flex;gap:6px}.chatform input{flex:1}.chatform .big{width:auto;margin:0;padding:0 16px}
+
+#eatFx{position:fixed;inset:0;z-index:99;pointer-events:none;display:none;align-items:center;justify-content:center;background:rgba(255,248,220,.55)}
+#eatFx.on{display:flex;animation:fxbg 2.9s ease forwards}
+#eatFx .chk{position:absolute;width:150px;height:150px;border-radius:32px;background:#fff;border:6px solid #e0a419;box-shadow:0 12px 40px rgba(120,80,0,.3);display:flex;align-items:center;justify-content:center;font-size:96px;line-height:1;color:#2f9e44;transform:scale(0);animation:chkpop 2.9s cubic-bezier(.2,.9,.3,1.2) forwards}
+#eatFx .msy{position:absolute;width:220px;height:220px;right:-260px;top:50%;margin-top:-110px;animation:msyfly 2.9s cubic-bezier(.5,0,.3,1) forwards}
+#eatFx .msy img{width:100%;height:100%}
+#eatFx .lbl{position:absolute;bottom:18%;font:700 22px system-ui,sans-serif;color:#7a5200;opacity:0;animation:lbl 2.9s ease forwards}
+@keyframes fxbg{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes chkpop{0%{transform:scale(0) rotate(-12deg)}22%{transform:scale(1.25) rotate(4deg)}32%{transform:scale(1) rotate(0)}52%{transform:scale(1);opacity:1}62%{transform:scale(.15) translateX(-90px);opacity:0}100%{transform:scale(0);opacity:0}}
+@keyframes msyfly{0%{right:-260px;transform:rotate(8deg)}30%{right:calc(50% - 110px + 150px);transform:rotate(0)}48%{right:calc(50% - 110px + 150px);transform:scale(1.18,.9)}58%{right:calc(50% - 110px + 150px);transform:scale(1.28,1.2)}68%{right:calc(50% - 110px + 150px);transform:scale(1)}100%{right:calc(100% + 260px);transform:rotate(-14deg) scale(1)}}
+@keyframes lbl{0%,25%{opacity:0;transform:translateY(10px)}45%,75%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#eatFx.on,#eatFx .chk,#eatFx .msy,#eatFx .lbl{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -528,6 +540,11 @@ $('paste').onclick = async () => {
 };
 
 /* ---------- session / send ---------- */
+function eatFx() {
+  const el = $('eatFx'); $('eatLbl').textContent = T('toast.sent');
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 3000);
+}
 function toast(msg, bad) { const el = $('toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : ''); setTimeout(() => { el.className = 'toast'; }, 1800); }
 function renderPill() {
   const map = { idle: ['status.standalone', ''], waiting: ['status.waiting', ' wait'], sent: ['status.sent', ' sent'] };
@@ -607,7 +624,7 @@ async function send() {
   const id = session.id;
   const sent = await (await fetch('/api/send', { method: 'POST', body: JSON.stringify({ id, text: $('out').value, replyBudget: cfg().replyBudget, line: lineBody(), raw: $('in').value }) })).json().catch(() => ({}));
   loadUsage(); if (sent.line) { line = { mode: sent.line.id, title: '', tag: '' }; } await loadThreads();
-  setSession(null); pillState = 'sent'; renderPill(); toast(T('toast.sent'));
+  setSession(null); pillState = 'sent'; renderPill(); eatFx();
 }
 $('send').onclick = send;
 $('cancel').onclick = async () => { if (!session) return; await fetch('/api/cancel', { method: 'POST', body: JSON.stringify({ id: session.id }) }); setSession(null); toast(T('toast.cancelled')); };
@@ -675,8 +692,8 @@ async function loadStyles() {
 }
 function renderStyles() {
   $('styleIntro').textContent = T('styles.intro');
-  $('styleBuiltin').textContent = T('styles.builtin') + ': ' + (window.__builtinStyles || []).join(', ');
-  $('styleList').innerHTML = customStyles.length ? customStyles.map((c) => `<div class="hint"><b>${esc(c.name)}</b> &nbsp; <code>@ ${esc(c.id)}:</code> <button class="mini" data-del="${esc(c.id)}">${esc(T('styles.delete'))}</button></div>`).join('') : `<div class="hint">${esc(T('styles.empty'))}</div>`;
+  $('styleBuiltin').innerHTML = '<b>' + esc(T('styles.builtin')) + '</b><br>' + (window.__builtinStyles || []).map((b) => `<code>@messy ${esc(b.name)}</code> <span>${esc(b.desc)}</span>`).join('<br>');
+  $('styleList').innerHTML = customStyles.length ? customStyles.map((c) => `<div class="hint"><b>${esc(c.name)}</b> &nbsp; <code>@messy ${esc(c.id)}</code> <button class="mini" data-del="${esc(c.id)}">${esc(T('styles.delete'))}</button></div>`).join('') : `<div class="hint">${esc(T('styles.empty'))}</div>`;
   document.querySelectorAll('#styleList [data-del]').forEach((b) => { b.onclick = async () => { await fetch('/api/styles', { method: 'POST', body: JSON.stringify({ delete: b.dataset.del }) }); loadStyles(); }; });
 }
 $('stSave').onclick = async () => {
@@ -754,5 +771,6 @@ function listen() {
   $('in').focus();
 })();
 </script>
+<div id="eatFx" aria-hidden="true"><div class="chk">&#10003;</div><div class="msy"><img src="/logo.svg" alt=""></div><div class="lbl" id="eatLbl"></div></div>
 </body>
 </html>

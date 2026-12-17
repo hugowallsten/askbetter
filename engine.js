@@ -284,7 +284,7 @@
     { id: 'ctxHard', apply: (s) => { s.aiContext = (s.aiContext || '').slice(0, 250); }, when: (s) => (s.aiContext || '').length > 250 },
   ];
 
-  // ---------- styles: `@ research: ...`, `@ messy research ...`, `@ /research ...`, plus your own ----------
+  // ---------- styles: `@messy research ...`, `@messy bug ...`, plus your own ----------
   const STYLE_ALIASES = {
     auto: 'auto', messy: 'auto', build: 'phased', phased: 'phased', plan: 'phased', steps: 'phased',
     claude: 'claude', structured: 'claude', write: 'costar', costar: 'costar', email: 'costar', risen: 'risen',
@@ -300,19 +300,36 @@
     if (STYLE_ALIASES[w]) return { id: STYLE_ALIASES[w] };
     return null;
   }
-  // Only explicit markers count, so ordinary words like "build an app" are never swallowed:
-  //   `messy research ...` | `messy: ...` | `research: ...` | `/research ...` | `#research ...`
+  // The one and only trigger is `@messy`:  `@messy <style> your message`  (style is optional, `@messy your message` = auto).
+  // Without a leading @ (some AIs drop it) a style word or a colon after "messy" is required, so "messy room ideas" is never swallowed.
   function parseStyle(raw, custom) {
-    const t = String(raw || '').replace(/^\s*@\s*/, '');
-    let m = t.match(/^\s*messy[ \t]+([A-Za-z0-9_-]+)\b[ \t:,-]*([\s\S]*)$/i);
-    if (m) { const st = findStyle(m[1], custom); if (st) return Object.assign(st, { text: m[2] }); }
-    m = t.match(/^\s*messy\s*:\s*([\s\S]*)$/i);
-    if (m) return { id: 'auto', text: m[1] };
-    m = t.match(/^\s*[\/#]([A-Za-z0-9_-]+)\b[\s:,-]*([\s\S]*)$/);
-    if (m) { const st = findStyle(m[1], custom); if (st) return Object.assign(st, { text: m[2] }); }
-    m = t.match(/^\s*([A-Za-z0-9_-]+)\s*:\s*([\s\S]*)$/);
-    if (m) { const st = findStyle(m[1], custom); if (st) return Object.assign(st, { text: m[2] }); }
+    const full = String(raw || '').trim();
+    const hasAt = /^@/.test(full);
+    const t = full.replace(/^@\s*/, '');
+    let m = t.match(/^messy\b[ \t]*:?[ \t]*([\s\S]*)$/i);
+    if (!m) return null;
+    const rest = m[1], colon = /^messy\b[ \t]*:/i.test(t);
+    const w = rest.match(/^([A-Za-z0-9_-]+)\b[ \t:,-]*([\s\S]*)$/);
+    if (w) { const st = findStyle(w[1], custom); if (st) return Object.assign(st, { text: w[2] }); }
+    if (hasAt || colon) return { id: 'auto', text: rest };
     return null;
+  }
+  // What the user (and the AI) can pick after @messy. Custom styles are appended by the caller's list.
+  const BUILTIN_STYLES = [
+    { name: 'auto', id: 'auto', desc: 'Messy picks the best fit (default).' },
+    { name: 'build', id: 'phased', desc: 'Build something in phases with a clear plan.' },
+    { name: 'claude', id: 'claude', desc: 'Structured XML-tag prompt, great for Claude.' },
+    { name: 'write', id: 'costar', desc: 'Writing, emails, posts: audience, tone, format.' },
+    { name: 'risen', id: 'risen', desc: 'Role, steps and end goal for analysis and plans.' },
+    { name: 'quick', id: 'rtf', desc: 'Short and light: role, task, format.' },
+    { name: 'bug', id: 'bugfix', desc: 'Fix a bug: symptoms, cause, minimal fix, test.' },
+    { name: 'research', id: 'research', desc: 'Research with sources, cross-checking and dates.' },
+    { name: 'think', id: 'cot', desc: 'Reason step by step before answering.' },
+    { name: 'clean', id: 'clean', desc: 'Only tidy the wording, add nothing.' },
+  ];
+  function styleList(custom) {
+    return BUILTIN_STYLES.map((b) => ({ name: b.name, desc: b.desc, builtin: true }))
+      .concat((custom || []).map((c) => ({ name: c.id, desc: c.desc || c.name, builtin: false })));
   }
   function renderCustom(c, raw, s) {
     const text = clean(raw);
@@ -360,6 +377,7 @@
     const customList = Array.isArray(s.styles) ? s.styles : [];
     const ps = parseStyle(raw, customList);
     let via = '';
+    if (!ps) raw = String(raw || '').replace(/^\s*@\s*/, '');
     if (ps) { raw = ps.text; via = ps.custom ? ps.custom.name : ps.id; if (ps.custom) s.template = 'custom:' + ps.custom.id; else s.template = ps.id; }
     if (String(s.template).startsWith('custom:')) {
       const c = customList.find((x) => 'custom:' + x.id === s.template);
@@ -386,5 +404,5 @@
     return r;
   }
 
-  return { tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, faqMatch, parseStyle, validStyle, slug, STYLE_ALIASES, detectLang, detectIntent, clean, estimateTokens, summarize };
+  return { tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, faqMatch, parseStyle, styleList, BUILTIN_STYLES, validStyle, slug, STYLE_ALIASES, detectLang, detectIntent, clean, estimateTokens, summarize };
 });

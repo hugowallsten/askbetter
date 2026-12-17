@@ -27,6 +27,10 @@ test('MCP handshake, tool call that waits, resumes and returns the sent prompt',
     s.send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = (await s.wait(2)).result.tools;
     assert.strictEqual(tools[0].name, 'at');
+    assert.match(tools[0].description, /@messy research/);
+    assert.match(tools[0].description, /STYLES:.*bug.*clean/);
+    s.send({ jsonrpc: '2.0', id: 21, method: 'prompts/list' });
+    assert.ok((await s.wait(21)).result.prompts.some((x) => x.name === 'messy-research'));
 
     s.send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'at', arguments: { text: 'hello', context: 'ctx', questions: ['Q?'] } } });
     const pending = (await s.wait(3)).result.content[0].text;
