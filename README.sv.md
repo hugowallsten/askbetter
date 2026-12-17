@@ -33,7 +33,7 @@ Medan du redigerar **väntar din AI och förbrukar ingenting**. Det är gratis, 
 
 ## Kom igång i 3 steg
 
-**Steg 1. Hämta filerna.** Klicka på den gröna knappen **Code** på den här sidan, sedan **Download ZIP**, och packa upp var du vill. (Eller kör `git clone https://github.com/JARVD/askbetter.git`.)
+**Steg 1. Hämta filerna.** Klicka på den gröna knappen **Code** på den här sidan, sedan **Download ZIP**, och packa upp var du vill. (Eller kör `git clone https://github.com/hugowallsten/promptmeister.git`.)
 
 **Steg 2. Installera Node.js** (ett gratis hjälpprogram) från [nodejs.org](https://nodejs.org): klicka på den stora **LTS**-knappen och kör installationen. Version 18 eller nyare. Inget annat behöver installeras.
 
@@ -58,10 +58,10 @@ Medan du redigerar **väntar din AI och förbrukar ingenting**. Det är gratis, 
 Kopiera detta och klistra in i **Claude Code**, Cursor eller en annan AI-agent som kan köra kommandon på din dator:
 
 ```text
-Installera "@ AskBetter" åt mig från https://github.com/JARVD/askbetter
+Installera "@ AskBetter" åt mig från https://github.com/hugowallsten/promptmeister
 
 1. Kolla att Node.js 18 eller nyare finns (kör `node --version`). Om inte, berätta hur jag installerar det.
-2. Klona repot: git clone https://github.com/JARVD/askbetter.git
+2. Klona repot: git clone https://github.com/hugowallsten/promptmeister.git
 3. Kör i mappen: node setup.js
    (Det registrerar MCP-servern "at" i Claude Desktop och Claude Code.)
 4. Kör `npm test` och säg om allt går igenom.
@@ -79,7 +79,7 @@ Kör `npm run pack` i mappen för att bygga `AskBetter.mcpb`, öppna sedan filen
 <details><summary><b>Claude Code (ett kommando)</b></summary>
 
 ```sh
-claude mcp add --scope user at -- node /hela/sökvägen/till/askbetter/server.js --mcp
+claude mcp add --scope user at -- node /hela/sökvägen/till/promptmeister/server.js --mcp
 ```
 </details>
 
@@ -88,7 +88,7 @@ claude mcp add --scope user at -- node /hela/sökvägen/till/askbetter/server.js
 Lägg detta i `claude_desktop_config.json` och starta om Claude:
 
 ```json
-{ "mcpServers": { "at": { "command": "node", "args": ["/hela/sökvägen/till/askbetter/server.js", "--mcp"] } } }
+{ "mcpServers": { "at": { "command": "node", "args": ["/hela/sökvägen/till/promptmeister/server.js", "--mcp"] } } }
 ```
 </details>
 
@@ -295,4 +295,4 @@ Idéer och rättningar är välkomna, se [CONTRIBUTING.md](CONTRIBUTING.md). Sä
 
 ## Licens
 
-En **JARVD**-produkt. Gratis att ladda ner och använda lokalt, ingen kostnad, inget konto, ingen telemetri. MIT-licens, se [LICENSE](LICENSE).
+En **JARVD**-produkt, ägd av Ivrell Wallsten AB och Ravalation AB. Gratis att ladda ner och använda lokalt, ingen kostnad, inget konto, ingen telemetri. MIT-licens, se [LICENSE](LICENSE).

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "AskBetter: a free app that turns your rough message into a clear one before it reaches ChatGPT, Claude, Gemini or any AI. MCP server with token calculator and budget planner.",
   "license": "MIT",
-  "author": "JARVD",
+  "author": "JARVD (Ivrell Wallsten AB, Ravalation AB)",
   "private": true,
   "engines": {
     "node": ">=18"
@@ -50,12 +50,12 @@
     "chatgpt",
     "mcp-client"
   ],
-  "homepage": "https://github.com/JARVD/askbetter#readme",
+  "homepage": "https://github.com/hugowallsten/promptmeister#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JARVD/askbetter.git"
+    "url": "git+https://github.com/hugowallsten/promptmeister.git"
   },
   "bugs": {
-    "url": "https://github.com/JARVD/askbetter/issues"
+    "url": "https://github.com/hugowallsten/promptmeister/issues"
   }
 }

@@ -602,7 +602,7 @@ const APPS = [
   { id: 'codex', name: 'Codex CLI', kind: 'agent' }, { id: 'lmstudio', name: 'LM Studio', kind: 'config' },
   { id: 'other', name: null, kind: 'link' }, { id: 'chat', name: null, kind: 'chat' },
 ];
-let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/askbetter/server.js', dir: '/path/to/askbetter', url: location.origin + '/mcp', platform: '' };
+let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/promptmeister/server.js', dir: '/path/to/promptmeister', url: location.origin + '/mcp', platform: '' };
 const appName = (a) => a.name || T('connect.app.' + a.id);
 function configFile(id) {
   const win = connInfo.platform === 'win32', mac = connInfo.platform === 'darwin';

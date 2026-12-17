@@ -13,7 +13,7 @@ Do this once after the repository exists. Settings that are not in files must be
 
 **Or with the GitHub CLI**
 ```sh
-gh repo edit JARVD/askbetter \
+gh repo edit hugowallsten/promptmeister \
   --description "Type it messy, your AI gets it right. Free app that makes your message clear before it reaches ChatGPT, Claude, Gemini or any AI." \
   --add-topic mcp --add-topic mcp-server --add-topic model-context-protocol \
   --add-topic prompt-engineering --add-topic prompt-template --add-topic prompt-generator \
