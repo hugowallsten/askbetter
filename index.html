@@ -103,7 +103,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 .bub{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:14px;line-height:1.45;max-width:86%}
 .msg.you .bub{background:var(--acc);color:#fff;border-color:var(--acc)}
 .bub code{background:#efe6bd;border-radius:4px;padding:0 4px;font-size:12.5px;color:var(--text)}.msg.you .bub code{background:#a1721e;color:#fff}
-.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;max-height:150px;overflow-y:auto}
 .chips2 button{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--text);text-align:left}
 .chips2 button:hover{border-color:var(--acc2)}
 .chips2 .lbl{font-size:12px;color:var(--mute);width:100%;text-transform:uppercase;letter-spacing:.6px}
@@ -641,7 +641,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerTab && !cdT
 
 
 /* ---------- Ask Messy: built-in help chat (no AI needed) ---------- */
-const FAQ_N = 23, FAQ_SUGGEST = [1, 2, 6, 9, 4, 5];
+const FAQ_N = 23, FAQ_SUGGEST = [1, 2, 6, 9];
 let chatStarted = false, chatLang = '';
 const faqItems = () => Array.from({ length: FAQ_N }, (_, i) => { const k = 'faq.items.i' + String(i + 1).padStart(2, '0'); return { q: T(k + '.q'), a: T(k + '.a'), k: T(k + '.k') }; });
 const rich = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
