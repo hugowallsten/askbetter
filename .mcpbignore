@@ -4,3 +4,7 @@ scripts/
 .github/
 *.mcpb
 README*.md
+CONTRIBUTING.md
+SECURITY.md
+LICENSE.bak
+assets/social-preview.png

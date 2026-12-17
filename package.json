@@ -22,9 +22,32 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "prompt",
     "prompt-engineering",
+    "prompt-template",
+    "prompt-generator",
+    "prompt-optimizer",
     "claude",
-    "model-context-protocol"
-  ]
+    "claude-desktop",
+    "claude-code",
+    "anthropic",
+    "ai-agents",
+    "llm",
+    "cursor",
+    "co-star",
+    "token-budget",
+    "developer-tools",
+    "desktop-app",
+    "zero-dependencies"
+  ],
+  "homepage": "https://github.com/JARVD/promptmeister#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JARVD/promptmeister.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JARVD/promptmeister/issues"
+  }
 }

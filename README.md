@@ -1,21 +1,110 @@
-<p align="center"><img src="assets/logo-192.png" width="96" alt="Promptmeister logo"></p>
+<p align="center"><img src="assets/logo-192.png" width="96" alt="Promptmeister @ logo"></p>
 
-# @ Promptmeister
+<h1 align="center">@ Promptmeister</h1>
 
-**English** · [Svenska](README.sv.md)
+<p align="center"><b>Write sloppy to your AI. Get a great prompt.</b><br>
+A free, local <b>MCP server</b> and desktop app that rewrites your rough message into a proven <b>prompt template</b> before <b>Claude</b> (or any AI) sees it.</p>
 
-**Write sloppy to your AI. Get a great prompt.**
+<p align="center">
+<img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
+<img alt="Node 18+" src="https://img.shields.io/badge/node-%E2%89%A518-green">
+<img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen">
+<img alt="MCP server" src="https://img.shields.io/badge/MCP-server-8A2BE2">
+<img alt="Works offline" src="https://img.shields.io/badge/runs-100%25%20local-lightgrey">
+</p>
 
-Type `@` before a rough message in Claude. Promptmeister opens a small window, rewrites your text into a proven prompt structure live, lets you fix the last details, and only then sends it. While you edit, your AI is paused and spends no tokens on your half-written message.
+<p align="center"><b>English</b> · <a href="README.sv.md">Svenska</a></p>
 
-- **Proven templates**: phased build plans, Anthropic-style XML, CO-STAR, RISEN, RTF, debugging, research with sources, step-by-step thinking.
-- **Your AI helps**: it fills in what it already knows about your project and asks the questions it would need answered.
-- **You stay in control**: edit everything, set a token budget, pick the language, auto-send when you are done.
-- **Local and private**: no cloud service, no account, no dependencies. Runs on your computer.
+<p align="center"><img src="docs/demos/01-sloppy-to-build-plan.gif" width="760" alt="Promptmeister turning a sloppy sentence into a phased build prompt"></p>
 
-> Status: private preview. Everything below is runnable today; see [Limitations](#limitations).
+## What is this? (the simple version)
 
-## See it in action
+You type a messy sentence to your AI, like *"fix login bug it crashes"*. AI answers get much better when your request is clear and well structured, but nobody wants to write that every time.
+
+**Promptmeister does it for you.** Put an `@` in front of your messy text:
+
+1. A small window pops up with your text turned into a clean, structured prompt.
+2. You tweak it if you want (or do nothing).
+3. It goes to your AI, which starts right away.
+
+While the window is open your AI **waits and spends no tokens**. Everything runs on your own computer. It is free, needs no account, and sends nothing anywhere.
+
+Good for: **prompt engineering**, **Claude Desktop**, **Claude Code**, **Cursor**, **ChatGPT-style prompts**, **CO-STAR**, **RISEN**, **RTF**, **Anthropic XML prompts**, **token budgets**, and **phased build plans** for AI coding agents.
+
+## Install in 3 steps (no experience needed)
+
+**Step 1. Get the files.** Click the green **Code** button on this page, then **Download ZIP**, and unzip it anywhere. (Or run `git clone https://github.com/JARVD/promptmeister.git`.)
+
+**Step 2. Install Node.js** (a free helper program) from [nodejs.org](https://nodejs.org): click the big **LTS** button and run the installer. Version 18 or newer. Nothing else to install.
+
+**Step 3. Run the setup.**
+- **Windows:** double-click **`setup.bat`**.
+- **Mac / Linux:** open a terminal in the folder and run `node setup.js`.
+
+Then **restart Claude**. Done. Type this in a chat to try it:
+
+```
+@ write a landing page for my coffee shop
+```
+
+> `setup.bat` adds `@` to Claude Desktop and Claude Code (whichever you have), opens the app, and on Windows also puts a **Promptmeister** shortcut with the logo on your desktop and in the Start menu.
+
+### Or let your AI install it for you
+
+Copy this and paste it into **Claude Code**, Cursor, or any AI agent that can run commands on your computer:
+
+```text
+Please install "@ Promptmeister" for me from https://github.com/JARVD/promptmeister
+
+1. Check that Node.js 18 or newer is installed (run `node --version`). If not, tell me how to install it.
+2. Clone the repo: git clone https://github.com/JARVD/promptmeister.git
+3. Inside the folder, run: node setup.js
+   (It registers the MCP server "at" with Claude Desktop and Claude Code.)
+4. Run `npm test` and tell me if everything passes.
+5. Tell me to restart Claude, then to try:  @ write a landing page for my coffee shop
+Do not change any other settings on my computer. Tell me what you did.
+```
+
+### Other ways to connect
+
+<details><summary><b>Claude Desktop, one click (.mcpb extension)</b></summary>
+
+Run `npm run pack` in the folder to build `Promptmeister-at.mcpb`, then open that file (or drag it into Claude Desktop, Settings, Extensions).
+</details>
+
+<details><summary><b>Claude Code (one command)</b></summary>
+
+```sh
+claude mcp add --scope user at -- node /full/path/to/promptmeister/server.js --mcp
+```
+</details>
+
+<details><summary><b>Claude Desktop, by hand</b></summary>
+
+Add this to `claude_desktop_config.json`, then restart Claude:
+
+```json
+{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/promptmeister/server.js", "--mcp"] } } }
+```
+</details>
+
+<details><summary><b>Use it without any AI connected</b></summary>
+
+`npm run app` opens the window. Paste your text, pick a template, press Copy, paste it into any AI.
+</details>
+
+If your app does not react to a leading `@`, write "run @ on: ..." instead.
+
+## Why use it?
+
+- **Proven templates:** phased build plans, Anthropic-style XML, CO-STAR, RISEN, RTF, debugging, research with sources, step-by-step thinking.
+- **Your AI helps:** it fills in what it already knows about your project and asks the questions it needs answered.
+- **Token budget:** set a maximum for the prompt and the reply; Promptmeister trims the least important parts first and tells you what it cut.
+- **You stay in control:** edit everything live, pick the language, auto-send after a short countdown.
+- **Private and free:** no cloud, no account, no telemetry, zero dependencies.
+- **Any language:** Swedish and English included, add more with one JSON file.
+
+## 10 ways to use it
 
 Ten short demos, recorded from the real app. (Each also exists as MP4 in `docs/demos/`.)
 
@@ -59,33 +148,22 @@ Interface language and prompt language are separate. Add a language by adding on
 ![Demo 10](docs/demos/10-coding-agent-copy.gif)
 Target Claude Code or Cursor, edit the result, and copy it. Works standalone without any AI connected. [MP4](docs/demos/10-coding-agent-copy.mp4)
 
-## Install
 
-Requires [Node.js](https://nodejs.org) 18 or newer. There are no packages to install.
+## FAQ
 
-**Easiest (Windows):** run `setup.bat`. It adds `@` to Claude Desktop and Claude Code (whichever you have), creates a Promptmeister shortcut with the logo on your desktop and in the Start menu, and starts the app. Then restart Claude.
+**Is it really free?** Yes. MIT license, no account, no paid tier.
 
-**Claude Desktop, one click:** build the extension with `npm run pack` and open the resulting `.mcpb` file (or add it under Settings, Extensions).
+**Does it send my text anywhere?** No. It runs on `127.0.0.1` only. The only exception is the optional "AI rewrite" setting, which is off by default.
 
-**Claude Code:**
-```sh
-claude mcp add --scope user at -- node /path/to/promptmeister/server.js --mcp
-```
+**Does it cost tokens?** The prompt is rewritten by the app, not by your AI, so the rewrite itself is free. While you edit, your AI waits (about a few tokens per 45 seconds).
 
-**Claude Desktop, by hand** (`claude_desktop_config.json`):
-```json
-{ "mcpServers": { "at": { "command": "node", "args": ["/path/to/promptmeister/server.js", "--mcp"] } } }
-```
+**Which AIs work?** Anything that supports MCP tools, such as Claude Desktop and Claude Code. Without MCP you can copy the result into any chatbot.
 
-**Standalone (no AI connected):** `npm run app` opens the window; paste text, copy the result.
+**It says "node is not recognized".** Install Node.js from nodejs.org, then close and reopen the terminal.
 
-Then start a message with `@`:
+**Nothing happens when I type `@`.** Restart Claude after setup, and check that the `at` tool is enabled in your tools list.
 
-```
-@ fix the login bug, it crashes on submit
-```
-
-If your client does not react to a leading `@`, say "run @ on: ..." or use the `/mcp__at__at` command.
+**How do I remove it?** Delete the folder, remove the `at` entry from `claude_desktop_config.json`, or run `claude mcp remove at`.
 
 ## How it works
 
@@ -143,6 +221,10 @@ The window and API listen on `127.0.0.1` only and refuse requests from other ori
 npm test                      # engine, translations and MCP protocol
 python3 scripts/record-demos.py   # re-record the demos (needs playwright, ffmpeg)
 ```
+
+## Contributing
+
+Ideas and fixes are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## License
 
