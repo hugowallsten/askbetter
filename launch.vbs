@@ -1,9 +1,11 @@
-' Starts ASKmessy without a console window. Errors go to %TEMP%\askmessy-error.log
+' Starts ASKmessy without a console window. Everything it prints goes to last-run.log next to this file.
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
-sh.CurrentDirectory = fso.GetParentFolderName(WScript.ScriptFullName)
+dir = fso.GetParentFolderName(WScript.ScriptFullName)
+sh.CurrentDirectory = dir
+logf = dir & "\last-run.log"
 node = "node"
-If sh.Run("cmd /c node -v", 0, True) <> 0 Then
+If sh.Run("cmd /c ""node -v > """ & logf & """ 2>&1""", 0, True) <> 0 Then
   If fso.FileExists("C:\Program Files\nodejs\node.exe") Then
     node = """C:\Program Files\nodejs\node.exe"""
   Else
@@ -11,4 +13,5 @@ If sh.Run("cmd /c node -v", 0, True) <> 0 Then
     WScript.Quit 1
   End If
 End If
-sh.Run "cmd /c " & node & " server.js --app 2>>""%TEMP%\askmessy-error.log""", 0, False
+c = node & " server.js --app >> """ & logf & """ 2>&1"
+sh.Run "cmd /c """ & c & """", 0, False

@@ -28,6 +28,10 @@ const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const SYS_LANG = (() => { const c = (process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'en').toLowerCase().replace('_', '-').split(/[-.]/)[0]; return Engine.codes().includes(c) ? c : 'en'; })();
 const log = (...a) => process.stderr.write('[askmessy] ' + a.join(' ') + '\n');
 
+log('start', 'node ' + process.version, process.platform, process.arch, 'args: ' + process.argv.slice(2).join(' '), 'dir: ' + __dirname);
+process.on('uncaughtException', (e) => { log('uncaught', e && e.stack || e); });
+process.on('unhandledRejection', (e) => { log('unhandled', e && e.stack || e); });
+
 let PORT = BASE_PORT;
 const sessions = new Map(); // id -> {id,text,created,resolve,done}
 const sseClients = new Set();
@@ -164,9 +168,10 @@ function openWindow(url) {
       const cand = [];
       for (const b of pf) cand.push(path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe'), path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
       const exe = cand.find((x) => { try { return fs.existsSync(x); } catch { return false; } });
+      log('opening the window with', exe || 'the default browser');
       const c = exe ? spawn(exe, [`--app=${url}`, '--window-size=1200,820'], { detached: true, stdio: 'ignore' })
         : spawn('cmd', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true });
-      c.on('error', () => { log('Open this address in your browser:', url); });
+      c.on('error', (e) => { log('could not open a window:', e.message, '| open this address in your browser:', url); });
       c.unref();
     } else {
       const c = spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' });
