@@ -1,0 +1,44 @@
+{
+  "manifest_version": "0.3",
+  "name": "promptmeister-at",
+  "display_name": "@ Promptmeister",
+  "version": "1.0.0",
+  "description": "Skriv @ före slarvig text: Promptmeister skriver om den till en toppprompt, du putsar klart i ett fönster och skickar. AI:n väntar utan att förbruka tokens.",
+  "long_description": "Anropa verktyget genom att börja ett meddelande med @. Claude fyller först i vad den förstår om projektet, Promptmeister öppnar ett fönster med mallar (faser, CO-STAR, RISEN, RTF, felsök, research), live-inställningar och token-budget. När du trycker Skicka (eller auto-skicka räknat ner) går den färdiga prompten tillbaka till Claude som kör den direkt.",
+  "author": {
+    "name": "Promptmeister"
+  },
+  "icon": "assets/logo-512.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.js",
+        "--mcp"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "at",
+      "description": "Öppnar Promptmeister, väntar tills du skickar och returnerar den färdiga prompten."
+    }
+  ],
+  "keywords": [
+    "prompt",
+    "promptmeister",
+    "prompt engineering"
+  ],
+  "compatibility": {
+    "platforms": [
+      "win32",
+      "darwin",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

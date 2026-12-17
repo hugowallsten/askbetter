@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Records the 10 README demos: scripted real sessions of the Promptmeister UI.
+
+Requires: python3, `pip install playwright && playwright install chromium`, ffmpeg, node.
+Usage:    python3 scripts/record-demos.py [demo-number ...]
+Output:   docs/demos/NN-name.gif (README) and NN-name.mp4
+"""
+import json, os, shutil, subprocess, sys, tempfile, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'docs', 'demos')
+W, H = 1100, 700
+os.makedirs(OUT, exist_ok=True)
+
+INIT_JS = r"""
+(() => {
+  const css = document.createElement('style');
+  css.textContent = `
+  #pm-cur{position:fixed;z-index:100000;width:20px;height:20px;border-radius:50%;background:rgba(124,92,255,.85);border:2px solid #fff;pointer-events:none;transform:translate(-50%,-50%);transition:transform .08s;left:-50px;top:-50px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  #pm-cur.down{transform:translate(-50%,-50%) scale(.6)}
+  #pm-cap{position:fixed;z-index:100001;top:9px;left:50%;transform:translateX(-50%);background:#7c5cff;color:#fff;padding:7px 18px;border-radius:99px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);max-width:80vw;text-align:center;opacity:0;transition:opacity .25s}
+  #pm-cap.on{opacity:1}
+  #pm-ret{position:fixed;z-index:100002;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,86vw);background:#0b0d12;border:2px solid #2fd18a;border-radius:14px;padding:16px 20px;color:#e8eaf0;font:13px/1.5 ui-monospace,Consolas,monospace;box-shadow:0 10px 50px rgba(0,0,0,.7);white-space:pre-wrap;display:none}
+  #pm-ret b{display:block;color:#2fd18a;font:700 14px system-ui,sans-serif;margin-bottom:8px}`;
+  document.addEventListener('DOMContentLoaded', () => {
+    document.head.appendChild(css);
+    const c = document.createElement('div'); c.id = 'pm-cur'; document.body.appendChild(c);
+    const cap = document.createElement('div'); cap.id = 'pm-cap'; document.body.appendChild(cap);
+    const ret = document.createElement('div'); ret.id = 'pm-ret'; document.body.appendChild(ret);
+    addEventListener('mousemove', (e) => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }, true);
+    addEventListener('mousedown', () => c.classList.add('down'), true);
+    addEventListener('mouseup', () => c.classList.remove('down'), true);
+  });
+})();
+"""
+
+class Demo:
+    def __init__(self, pw, n, name, locale='en-US', mcp=None, settings=None):
+        self.n, self.name, self.locale, self.mcp = n, name, locale, mcp
+        self.port = 4950 + n
+        self.home = tempfile.mkdtemp(prefix='pm-demo-')
+        if settings:
+            os.makedirs(os.path.join(self.home, '.promptmeister-at'), exist_ok=True)
+            json.dump(settings, open(os.path.join(self.home, '.promptmeister-at', 'settings.json'), 'w'))
+        env = dict(os.environ, HOME=self.home, USERPROFILE=self.home, PM_NO_OPEN='1', PM_PORT=str(self.port), PM_CALL_WAIT_S='120')
+        args = ['node', os.path.join(ROOT, 'server.js'), '--mcp' if mcp else '--app']
+        self.srv = subprocess.Popen(args, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        time.sleep(0.8)
+        if mcp:
+            self.srv.stdin.write(json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'at', 'arguments': mcp}}) + '\n')
+            self.srv.stdin.flush()
+        self.browser = pw.chromium.launch()
+        self.tmpvid = tempfile.mkdtemp(prefix='pm-vid-')
+        self.ctx = self.browser.new_context(viewport={'width': W, 'height': H}, locale=locale,
+                                            record_video_dir=self.tmpvid, record_video_size={'width': W, 'height': H},
+                                            permissions=['clipboard-read', 'clipboard-write'])
+        self.ctx.add_init_script(INIT_JS)
+        self.pg = self.ctx.new_page()
+        self.pg.goto(f'http://127.0.0.1:{self.port}/')
+        self.pg.wait_for_timeout(900)
+
+    # --- helpers ---
+    def cap(self, text, ms=1400):
+        self.pg.evaluate("t => { const c = document.getElementById('pm-cap'); c.textContent = t; c.classList.add('on'); }", text)
+        self.pg.wait_for_timeout(ms)
+    def uncap(self):
+        self.pg.evaluate("() => document.getElementById('pm-cap').classList.remove('on')")
+    def click(self, sel, pause=350):
+        el = self.pg.locator(sel).first
+        el.scroll_into_view_if_needed()
+        b = el.bounding_box()
+        self.pg.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2, steps=14)
+        self.pg.wait_for_timeout(120)
+        self.pg.mouse.down(); self.pg.mouse.up()
+        self.pg.wait_for_timeout(pause)
+    def type(self, sel, text, delay=38):
+        self.click(sel, 100)
+        self.pg.keyboard.type(text, delay=delay)
+    def set_num(self, sel, value, pause=500):
+        self.click(sel, 80)
+        self.pg.keyboard.press('Control+A'); self.pg.keyboard.type(str(value), delay=80)
+        self.pg.wait_for_timeout(pause)
+    def scroll_out(self, to, ms=900):
+        self.pg.evaluate("([to, ms]) => { const o = document.getElementById('out'); const from = o.scrollTop, t0 = performance.now(); (function s(){ const k = Math.min(1, (performance.now()-t0)/ms); o.scrollTop = from + (to-from)*k; if (k<1) requestAnimationFrame(s); })(); }", [to, ms])
+        self.pg.wait_for_timeout(ms + 200)
+    def show_returned(self, hold=3200):
+        """Show what the connected AI received (verbatim from the MCP server's reply)."""
+        line = self.srv.stdout.readline()
+        text = json.loads(line)['result']['content'][0]['text']
+        body = text.split('<user_prompt>')[-1].replace('</user_prompt>', '').strip()
+        shown = '\n'.join(body.splitlines()[:14]) + ('\n…' if len(body.splitlines()) > 14 else '')
+        self.pg.evaluate("t => { const r = document.getElementById('pm-ret'); r.innerHTML = '<b>↩ The connected AI received this and starts working right away</b>'; r.appendChild(document.createTextNode(t)); r.style.display = 'block'; }", shown)
+        self.pg.wait_for_timeout(hold)
+    def finish(self):
+        self.pg.wait_for_timeout(500)
+        vpath = self.pg.video.path()
+        self.ctx.close(); self.browser.close()
+        self.srv.kill()
+        base = os.path.join(OUT, f'{self.n:02d}-{self.name}')
+        webm = base + '.webm'
+        shutil.move(vpath, webm)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', webm, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', base + '.mp4'], check=True)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', webm, '-vf', 'fps=8,scale=760:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=48:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', base + '.gif'], check=True)
+        os.remove(webm)
+        shutil.rmtree(self.home, ignore_errors=True); shutil.rmtree(self.tmpvid, ignore_errors=True)
+        print(f'  -> {os.path.basename(base)}.gif {os.path.getsize(base + ".gif") // 1024} KB, .mp4 {os.path.getsize(base + ".mp4") // 1024} KB', flush=True)
+
+# ------------------------------------------------------------------ demos
+def d01(pw):
+    d = Demo(pw, 1, 'sloppy-to-build-plan', locale='sv-SE')
+    d.cap('Write it sloppy, in your own language', 900)
+    d.type('#in', 'bygg en app som funkar liksom som en todo lista med react och supabase. den ska inte vara krånglig. måste funka på mobil\n- logga in med google\n- dela listor', delay=30)
+    d.cap('Live: a phased build plan with stop points', 1800)
+    d.scroll_out(520, 1400)
+    d.scroll_out(1100, 1400)
+    d.finish()
+
+def d02(pw):
+    d = Demo(pw, 2, 'email-costar-templates')
+    d.cap('Not code? It picks a writing template', 900)
+    d.type('#in', 'write a short email to my landlord that the dishwasher is broken, polite but firm, i want it fixed this week', delay=32)
+    d.pg.wait_for_timeout(1400)
+    d.cap('Switch template with one click: RTF', 300)
+    d.click('.chip[data-id="rtf"]', 1500)
+    d.cap('Claude XML', 300)
+    d.click('.chip[data-id="claude"]', 1500)
+    d.cap('Or just clean up the text', 300)
+    d.click('.chip[data-id="clean"]', 1800)
+    d.finish()
+
+def d03(pw):
+    d = Demo(pw, 3, 'bug-report-debug-template')
+    d.cap('Paste a messy bug report…', 900)
+    d.type('#in', 'fix the login bug, it crashes when i press submit with empty password. node + express, dont touch the db code', delay=30)
+    d.cap('…get a debugging workflow: reproduce, root cause, minimal fix, verify', 2200)
+    d.scroll_out(400, 1300)
+    d.finish()
+
+def d04(pw):
+    d = Demo(pw, 4, 'research-with-sources')
+    d.cap('Research request', 700)
+    d.type('#in', 'compare the best laptops for students under 800 usd and find sources', delay=32)
+    d.cap('Multiple searches, primary sources, links and dates', 1800)
+    d.click('details.more summary', 500)
+    d.pg.select_option('#format', 'md'); d.cap('Prefer Markdown headings over XML tags?', 1700)
+    d.scroll_out(300, 900)
+    d.finish()
+
+def d05(pw):
+    d = Demo(pw, 5, 'token-budget', settings={'phases': 6})
+    d.cap('A big phased prompt…', 500)
+    d.type('#in', 'build a todo app with react and supabase, login with google, shared lists, must work on mobile', delay=26)
+    d.pg.wait_for_timeout(900)
+    d.cap('Set a token budget for the prompt: 600', 400)
+    d.set_num('#budget', 600, 1500)
+    d.cap('300: it trims the least important parts first', 400)
+    d.set_num('#budget', 300, 1900)
+    d.cap('150: falls back to a short template', 400)
+    d.set_num('#budget', 150, 2100)
+    d.finish()
+
+def d06(pw):
+    d = Demo(pw, 6, 'phases-and-pause')
+    d.type('#in', 'build a personal finance tracker with python', delay=32)
+    d.cap('How many build phases? 2…', 400)
+    d.set_num('#phases', 2, 1200)
+    d.cap('…or 7', 300)
+    d.set_num('#phases', 7, 1300)
+    d.scroll_out(700, 1000)
+    d.cap('"Pause between phases" tells the AI to wait for your OK', 400)
+    d.click('#pause', 1500)
+    d.click('.seg button[data-v="short"]', 1200)
+    d.cap('Short detail level for quick jobs', 1300)
+    d.finish()
+
+def d07(pw):
+    d = Demo(pw, 7, 'ai-brings-context', mcp={
+        'text': 'add dark mode to my settings page',
+        'context': 'Repo: shop-dashboard. Stack: Next.js 15, TypeScript strict, Tailwind. Theme tokens live in /styles/tokens.css. Settings page: /app/settings/page.tsx. Rule from CLAUDE.md: no new dependencies without asking.',
+        'questions': ['Follow the system theme or only a manual toggle?', 'Should the choice persist per user?'],
+        'template': 'phased', 'phases': 3})
+    d.cap('You typed "@ add dark mode…" in Claude. It opens Promptmeister', 1700)
+    d.cap('Claude already filled in what it knows about your project', 2000)
+    d.type('.q input >> nth=0', 'Follow the system theme, with a manual override', delay=30)
+    d.type('.q input >> nth=1', 'Yes, store it in the user profile', delay=30)
+    d.cap('Your answers become part of the prompt. Claude waits, no tokens spent', 1900)
+    d.click('#send', 700)
+    d.show_returned(3600)
+    d.finish()
+
+def d08(pw):
+    d = Demo(pw, 8, 'auto-send-countdown', settings={'autoSend': 4}, mcp={
+        'text': 'write a friendly welcome message for my app promptmeister, not too long',
+        'context': 'Promptmeister: a local MCP server + window that rewrites sloppy prompts. Users write Swedish or English.',
+        'template': 'rtf'})
+    d.cap('Auto-send: nothing to fix? Do nothing, and it sends', 1700)
+    d.pg.wait_for_timeout(3300)
+    d.show_returned(3600)
+    d.finish()
+
+def d09(pw):
+    d = Demo(pw, 9, 'any-language', locale='sv-SE')
+    d.cap('Interface and prompt language are separate settings', 1500)
+    d.type('#in', 'skriv ett kort och trevligt mejl till kunden att leveransen är försenad', delay=30)
+    d.click('details.more summary', 500)
+    d.cap('Interface language → English', 300)
+    d.pg.select_option('#uiLang', 'en'); d.pg.wait_for_timeout(1600)
+    d.cap('Prompt language → English (your Swedish text is kept)', 300)
+    d.pg.select_option('#lang', 'en'); d.pg.wait_for_timeout(1800)
+    d.cap('Add a language = add one JSON file in /locales', 2000)
+    d.finish()
+
+def d10(pw):
+    d = Demo(pw, 10, 'coding-agent-copy')
+    d.type('#in', 'refactor the payment module, keep the public api, add tests', delay=30)
+    d.click('details.more summary', 500)
+    d.cap('Target: a coding agent (Claude Code, Cursor)', 300)
+    d.pg.select_option('#target', 'agent'); d.pg.wait_for_timeout(1000)
+    d.scroll_out(2000, 1200)
+    d.cap('Edit the result by hand if you like…', 300)
+    d.click('#out', 200); d.pg.keyboard.press('Control+End'); d.pg.keyboard.type('\n\nAlso update the changelog.', delay=25)
+    d.pg.wait_for_timeout(500)
+    d.cap('…then copy it anywhere', 300)
+    d.click('#copy', 1800)
+    d.finish()
+
+DEMOS = [d01, d02, d03, d04, d05, d06, d07, d08, d09, d10]
+
+if __name__ == '__main__':
+    from playwright.sync_api import sync_playwright
+    want = {int(a) for a in sys.argv[1:]} or set(range(1, 11))
+    with sync_playwright() as pw:
+        for i, fn in enumerate(DEMOS, 1):
+            if i in want:
+                print(f'demo {i}: {fn.__name__}', flush=True)
+                fn(pw)

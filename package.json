@@ -1,0 +1,29 @@
+{
+  "name": "promptmeister",
+  "version": "1.0.0",
+  "description": "@ Promptmeister: write sloppy, get a great prompt. An MCP server and desktop window that rewrites your rough message with proven templates before your AI sees it.",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "promptmeister": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js --app",
+    "app": "node server.js --app",
+    "ui": "node server.js --ui",
+    "mcp": "node server.js --mcp",
+    "setup": "node setup.js",
+    "test": "node --test",
+    "pack": "npx @anthropic-ai/mcpb pack"
+  },
+  "keywords": [
+    "mcp",
+    "prompt",
+    "prompt-engineering",
+    "claude",
+    "model-context-protocol"
+  ]
+}

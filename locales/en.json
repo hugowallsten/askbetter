@@ -1,0 +1,368 @@
+{
+  "meta": {
+    "code": "en",
+    "name": "English",
+    "englishName": "English"
+  },
+  "detect": {
+    "stopwords": [
+      "the",
+      "and",
+      "to",
+      "of",
+      "is",
+      "that",
+      "for",
+      "with",
+      "you",
+      "can",
+      "want",
+      "it",
+      "this",
+      "should",
+      "make",
+      "my",
+      "we",
+      "in",
+      "on",
+      "are",
+      "but",
+      "have",
+      "do"
+    ],
+    "chars": "",
+    "intents": {
+      "fix": "\\b(bug|bugs|error|errors|fix\\w*|broken|crash\\w*|doesn'?t work|not working|exception|stacktrace)\\b",
+      "build": "\\b(build|create|implement\\w*|app|website|feature|tool|dashboard|plugin|server|bot|api|mcp|script\\w*|code|ui|add|refactor|migrate|deploy)\\b",
+      "research": "\\b(research\\w*|compare|find|sources|look up|investigate)\\b",
+      "write": "\\b(write|draft|rewrite|email|post|caption|blog|letter|article|text)\\b",
+      "analyze": "\\b(summari[sz]e|review|analy[sz]e|evaluate|feedback)\\b",
+      "plan": "\\b(plan\\w*|strategy|idea\\w*|brainstorm\\w*|roadmap|proposal)\\b"
+    },
+    "filler": "\\b(you know|basically|kinda|sorta|um|uh)\\b[,]?\\s*",
+    "constraint": "\\b(must|never|only|don'?t|do not|avoid|should|without|no)\\b"
+  },
+  "prompt": {
+    "sections": {
+      "role": "Role",
+      "goal": "Goal",
+      "task": "Task",
+      "context": "Context",
+      "details": "Details and requirements",
+      "constraints": "Constraints",
+      "tech": "Tech",
+      "phases": "Phases",
+      "steps": "Steps",
+      "output": "Desired result",
+      "format": "Format",
+      "rules": "How to work",
+      "original": "My original text",
+      "objective": "Objective",
+      "style": "Style",
+      "tone": "Tone",
+      "audience": "Audience",
+      "response": "Response format",
+      "instructions": "Instructions",
+      "endgoal": "End goal",
+      "narrowing": "Narrowing",
+      "question": "Question",
+      "method": "Method",
+      "symptom": "Symptom",
+      "extra": "Extra instruction",
+      "aicontext": "Known context (from the AI)",
+      "answers": "My answers to questions"
+    },
+    "phase": {
+      "label": "Phase",
+      "deliver": "Deliverable",
+      "done": "Done when"
+    },
+    "rules": {
+      "askFirst": "If something essential is unclear or missing, ask at most 3 short questions before starting. Otherwise start right away and list your assumptions.",
+      "pause": "Stop after each phase, summarize briefly what is done and wait for my OK before continuing.",
+      "noPause": "Work through the phases in order without stopping, but summarize after each phase.",
+      "verify": "Verify before saying it is done: run, test or check the result and report what you actually checked.",
+      "sources": "Cite a source (link and date) for every factual claim. Clearly separate what is documented from your own judgment.",
+      "assume": "Do not guess silently. If you make an assumption, state it as an assumption.",
+      "answerLang": "Answer in English.",
+      "agent": "Read the relevant files first. Make the smallest change that solves the task, keep the existing style and do not touch anything unnecessary.",
+      "detailExtra": "Consider edge cases. If requirements conflict, point it out instead of choosing for me.",
+      "replyBudget": "Keep your whole answer within about {n} tokens: concise, no repetition or filler. If that is not enough, prioritize what matters most and say what you left out.",
+      "replyBudgetPhase": "Keep each phase reply within about {n} tokens: concise, no repetition or filler. If that is not enough, prioritize what matters most and say what you left out.",
+      "noScope": "Do not build more than what is asked. Suggest extra ideas at the end instead of building them.",
+      "bugfixNoTouch": "Do not touch anything unrelated to the bug."
+    },
+    "planDoc": "Understand and plan",
+    "planDesc": "Read existing files/code, confirm how you understood the goal, list assumptions and open questions, propose the approach and phase plan. Write no code yet.",
+    "planDone": "I have approved the plan.",
+    "fixSteps": [
+      "Reproduce the problem or explain exactly why it happens.",
+      "Find the root cause (not just the symptom).",
+      "Make the smallest change that fixes it.",
+      "Verify it is fixed and nothing else broke.",
+      "Briefly explain what was wrong and what you changed."
+    ],
+    "researchSteps": [
+      "Run several different searches, not just one.",
+      "Prefer primary sources (official pages, studies, documentation) over summaries.",
+      "Compare sources and note where they disagree.",
+      "Put the most important findings first, details after."
+    ],
+    "researchOut": "Start with a short summary, then details. End with a source list (title, link, date). Flag what is uncertain.",
+    "cotRule": "Think the problem through step by step inside <thinking> tags. Then give the final answer inside <answer> tags.",
+    "risenSteps": [
+      "Briefly state how you understood the task.",
+      "Do the work in clear parts.",
+      "Check the result against the goal before answering."
+    ],
+    "defaultAudience": "General interested reader unless stated otherwise.",
+    "defaultResponse": "Clear and easy to scan. Short first, details after.",
+    "defaultTone": "professional",
+    "roles": {
+      "build": "senior engineer and architect who builds things simple, robust and testable",
+      "fix": "experienced debugger who finds the root cause before the fix",
+      "research": "meticulous researcher who always cites sources and separates fact from assumption",
+      "write": "skilled writer and editor who writes clearly, personally and without fluff",
+      "analyze": "sharp analyst who is concrete and prioritizes what matters most",
+      "plan": "strategic planner who turns ideas into concrete steps",
+      "general": "knowledgeable and careful assistant"
+    },
+    "phaseLib": {
+      "skeleton": [
+        "Skeleton and setup",
+        "Project structure, dependencies and an empty but runnable version.",
+        "It starts without errors."
+      ],
+      "core": [
+        "Core feature",
+        "The most important feature end to end, simplest thing that works.",
+        "The main flow works and I can try it."
+      ],
+      "features": [
+        "Remaining features",
+        "All other requirements from the list above.",
+        "Every requirement is met and tried."
+      ],
+      "edge": [
+        "Edge cases and error handling",
+        "Empty or invalid input, failures, timeouts and clear error messages.",
+        "Nothing crashes on unreasonable input."
+      ],
+      "ui": [
+        "Usability and polish",
+        "Clean up interface, copy, naming and performance.",
+        "It feels simple and fast to use."
+      ],
+      "test": [
+        "Test and verification",
+        "Run and test everything yourself, fix what breaks, write a short note on how to start it.",
+        "Checks pass and I have a runnable delivery."
+      ],
+      "ship": [
+        "Delivery",
+        "Summarize what was built, how to run it, known limitations and suggested next steps.",
+        "I can start using it right away."
+      ]
+    }
+  },
+  "ui": {
+    "status": {
+      "standalone": "Standalone",
+      "waiting": "⏸ AI is waiting for you",
+      "sent": "✓ Sent – AI is working"
+    },
+    "title": {
+      "idle": "@ Promptmeister",
+      "waiting": "⏸ @ Promptmeister – AI waiting"
+    },
+    "banner": "⏸ The AI is paused and waiting for you – no tokens are spent while you write. Press <b>Send</b> (Ctrl+Enter) when you are happy.",
+    "history": {
+      "placeholder": "History…",
+      "title": "Recent texts"
+    },
+    "toggle": {
+      "pause": "Pause between phases",
+      "askFirst": "Ask first if unclear",
+      "verify": "Verify itself",
+      "sources": "Require sources"
+    },
+    "label": {
+      "promptBudget": "Prompt ≤",
+      "promptBudgetTip": "Max length of the prompt. Promptmeister trims the least important parts until it fits.",
+      "replyBudget": "Reply ≤",
+      "replyBudgetTip": "The AI is told to keep its reply within this (per phase for phased builds).",
+      "autoSend": "Auto-send",
+      "autoSendTip": "Sends automatically after N seconds if you touch nothing. Any typing or click stops the countdown. 0 = off.",
+      "detail": "Detail",
+      "phases": "Phases",
+      "off": "off"
+    },
+    "detail": {
+      "short": "Short",
+      "normal": "Normal",
+      "full": "Full"
+    },
+    "more": "More settings",
+    "field": {
+      "uiLang": "Interface language",
+      "lang": "Prompt language",
+      "format": "Format",
+      "target": "Target",
+      "tone": "Tone",
+      "role": "Custom role (empty = automatic)",
+      "keepOriginal": "Attach my original text",
+      "autoCopy": "Copy automatically on Send",
+      "llm": "AI rewrite (deeper)",
+      "llmModel": "Model (empty = first)"
+    },
+    "ph": {
+      "role": "e.g. senior Unity developer"
+    },
+    "opt": {
+      "auto": "Auto",
+      "xml": "XML tags (Claude)",
+      "md": "Markdown headings",
+      "chat": "Chat (Claude/GPT)",
+      "agent": "Coding agent (Claude Code, Cursor)",
+      "llmOff": "Off – fast template, free",
+      "llmOllama": "Ollama (local, free)",
+      "llmLmstudio": "LM Studio (local, free)",
+      "llmAnthropic": "Anthropic API (costs tokens)"
+    },
+    "llm": {
+      "found": "Found on this computer → {list}",
+      "ollama": "Ollama: {v}",
+      "lmstudio": "LM Studio: {v}",
+      "anthropic": "Anthropic key: {v}",
+      "noModels": "no models",
+      "notRunning": "not running",
+      "keyFound": "found",
+      "keyMissing": "missing (set ANTHROPIC_API_KEY)"
+    },
+    "in": {
+      "heading": "Write sloppy",
+      "paste": "Paste",
+      "clear": "Clear",
+      "placeholder": "Type or paste exactly as it comes. Typos, shorthand, half sentences – it is fine. I will turn it into a proper prompt."
+    },
+    "ai": {
+      "heading": "🧠 What the AI already understands",
+      "useCtx": "Use in prompt",
+      "ctxPlaceholder": "The AI fills in project, stack, files and rules here. You can edit.",
+      "questionPrefix": "❓ ",
+      "answerPlaceholder": "Your answer (optional)"
+    },
+    "extra": {
+      "placeholder": "Extra instruction (optional) – e.g. 'use TypeScript' or 'max 5 bullets'"
+    },
+    "out": {
+      "heading": "Finished prompt",
+      "dirty": "• edited manually",
+      "reset": "↺ Regenerate",
+      "placeholder": "The finished prompt appears here live as you type. You can also edit it directly."
+    },
+    "btn": {
+      "cancel": "Cancel",
+      "copy": "Copy",
+      "send": "Send to AI ⏎",
+      "countdown": "Sending in {n}s… (Esc stops)"
+    },
+    "stat": {
+      "empty": "Type something and I will rewrite it live",
+      "line": "{tpl} · {lang} · in ~{tin} → out ~{tk}{bud} tokens{trim}{over}",
+      "trim": " · fitted to budget: {list}",
+      "over": " · ⚠ over budget"
+    },
+    "toast": {
+      "copied": "Copied ✓",
+      "newPrompt": "New prompt from the AI",
+      "nothing": "Nothing to send yet",
+      "sent": "Sent to AI ✓",
+      "cancelled": "Cancelled",
+      "clipEmpty": "Clipboard is empty",
+      "pasteHint": "Press Ctrl+V in the box instead"
+    },
+    "busy": {
+      "ai": "✨ AI is rewriting…",
+      "aiDone": "✨ AI-rewritten",
+      "aiErr": "⚠ {msg} – showing template version",
+      "unreachable": "⚠ AI unreachable"
+    },
+    "tpl": {
+      "auto": {
+        "name": "Auto",
+        "hint": "Picks the best template itself"
+      },
+      "phased": {
+        "name": "Build in phases",
+        "hint": "Plan → build → verify, with stops between phases"
+      },
+      "claude": {
+        "name": "Claude XML",
+        "hint": "Anthropic's recommended structure"
+      },
+      "costar": {
+        "name": "CO-STAR",
+        "hint": "Context, Objective, Style, Tone, Audience, Response"
+      },
+      "risen": {
+        "name": "RISEN",
+        "hint": "Role, Instructions, Steps, End goal, Narrowing"
+      },
+      "rtf": {
+        "name": "RTF",
+        "hint": "Role, Task, Format – short and fast"
+      },
+      "bugfix": {
+        "name": "Debug",
+        "hint": "Reproduce → root cause → minimal fix → verify"
+      },
+      "research": {
+        "name": "Research + sources",
+        "hint": "Several searches, primary sources, links and dates"
+      },
+      "cot": {
+        "name": "Think step by step",
+        "hint": "Reasoning in <thinking>, answer in <answer>"
+      },
+      "clean": {
+        "name": "Just clean up",
+        "hint": "Fixes and tidies, keeps the structure"
+      }
+    },
+    "trimStep": {
+      "keepOriginal": "dropped original text",
+      "verifyAsk": "dropped verify/ask rules",
+      "phases3": "fewer phases (3)",
+      "detailShort": "short detail level",
+      "ctxShort": "shortened AI context",
+      "phases2": "fewer phases (2)",
+      "rtf": "switched to short RTF template",
+      "ctxHard": "cut AI context hard"
+    },
+    "llmErr": {
+      "no_model": "no model found",
+      "no_key": "ANTHROPIC_API_KEY is missing",
+      "off": "AI mode is off",
+      "http": "the service answered {status}"
+    }
+  },
+  "setup": {
+    "nodeTooOld": "Node {v} is too old, install Node 18 or newer.",
+    "nodeOk": "Node {v} OK",
+    "server": "Server: {path}",
+    "desktopOk": "✓ Claude Desktop: \"at\" added to {file} (backup: .bak). Restart Claude Desktop.",
+    "desktopMissing": "– Claude Desktop not found (skipping).",
+    "desktopErr": "✗ Claude Desktop: {msg}",
+    "codeOk": "✓ Claude Code: \"at\" added (user scope). Restart Claude Code.",
+    "codeMissing": "– Claude Code (\"claude\" CLI) not found or failed (skipping).",
+    "shortcutOk": "✓ Shortcut with logo created:",
+    "shortcutOnlyWin": "– Shortcuts are only created on Windows. Start the app with: node server.js --app",
+    "shortcutErr": "✗ Shortcut: {msg}",
+    "done": "Done. Type:  @ your sloppy text",
+    "launching": "Starting Promptmeister...",
+    "appHint": "The app is now available as \"Promptmeister\" on your desktop and in the Start menu.",
+    "promptDesc": "Open Promptmeister and refine your prompt before it runs",
+    "promptArgText": "Your rough text"
+  }
+}

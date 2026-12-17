@@ -1,0 +1,6 @@
+docs/
+test/
+scripts/
+.github/
+*.mcpb
+README*.md

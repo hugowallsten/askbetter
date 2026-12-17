@@ -1,0 +1,357 @@
+#!/usr/bin/env node
+/* Promptmeister "@" — MCP server (stdio, zero dependencies) + local UI.
+ *
+ * Flow: the AI calls tool `at` with the user's rough text. We open the Promptmeister window,
+ * and HOLD the tool call open (no tokens are spent while we wait). When the user presses
+ * "Skicka", the finished prompt is returned as the tool result and the AI carries it out.
+ *
+ *   node server.js          -> MCP mode (stdio) + UI on http://127.0.0.1:4747
+ *   node server.js --ui     -> UI only (standalone editor, copy/paste)
+ */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const readline = require('readline');
+const { spawn } = require('child_process');
+const Engine = require('./engine.js');
+
+const APP_MODE = process.argv.includes('--app');
+const UI_ONLY = process.argv.includes('--ui') || APP_MODE || (process.stdin.isTTY && !process.argv.includes('--mcp'));
+const BASE_PORT = +process.env.PM_PORT || 4747;
+const TIMEOUT_MS = (+process.env.PM_TIMEOUT_MIN || 240) * 60 * 1000;
+const DATA_DIR = path.join(os.homedir(), '.promptmeister-at');
+const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
+const SYS_LANG = (() => { const c = (process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'en').toLowerCase().replace('_', '-').split(/[-.]/)[0]; return Engine.codes().includes(c) ? c : 'en'; })();
+const log = (...a) => process.stderr.write('[promptmeister] ' + a.join(' ') + '\n');
+
+let PORT = BASE_PORT;
+const sessions = new Map(); // id -> {id,text,created,resolve,done}
+const sseClients = new Set();
+
+/* ---------- settings ---------- */
+function loadSettings() {
+  try { return Object.assign({}, Engine.DEFAULTS, { llm: 'off', autoCopy: false }, JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'))); }
+  catch { return Object.assign({}, Engine.DEFAULTS, { llm: 'off', autoCopy: false }); }
+}
+function saveSettings(s) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(SETTINGS_FILE, JSON.stringify(s, null, 2));
+}
+
+/* ---------- sessions ---------- */
+const pub = (s) => ({ id: s.id, text: s.text, created: s.created, context: s.context || '', questions: s.questions || [], template: s.template || '', phases: s.phases || 0 });
+function pendingList() {
+  return [...sessions.values()].filter((s) => !s.done).map(pub);
+}
+function broadcast(event, data) {
+  const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const c of sseClients) { try { c.write(payload); } catch { sseClients.delete(c); } }
+}
+function createSession(text, extra = {}) {
+  const id = crypto.randomBytes(5).toString('hex');
+  let resolve;
+  const promise = new Promise((r) => { resolve = r; });
+  const s = Object.assign({ id, text, created: Date.now(), resolve, promise, done: false }, extra);
+  sessions.set(id, s);
+  broadcast('session', pub(s));
+  return s;
+}
+function finish(id, result) {
+  const s = sessions.get(id);
+  if (!s || s.done) return false;
+  s.done = true;
+  s.resolve(result);
+  broadcast('closed', { id });
+  setTimeout(() => sessions.delete(id), 60000);
+  return true;
+}
+
+/* ---------- opening the window ---------- */
+function openWindow(url) {
+  if (process.env.PM_NO_OPEN) return;
+  try {
+    if (process.platform === 'win32') {
+      // Prefer a clean app-style window (Edge ships with Windows); fall back to default browser.
+      const c = spawn('cmd', ['/c', 'start', '""', 'msedge', `--app=${url}`, '--window-size=1200,820'], { detached: true, stdio: 'ignore', windowsHide: true });
+      c.on('error', () => spawn('cmd', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore' }).unref());
+      c.unref();
+    } else if (process.platform === 'darwin') spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+    else spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+  } catch (e) { log('could not open window:', e.message); }
+}
+const uiUrl = (id) => `http://127.0.0.1:${PORT}/` + (id ? `?s=${id}` : '');
+
+/* ---------- optional AI rewrite (local first) ---------- */
+async function fetchJson(url, opts = {}, ms = 1500) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts)); return { ok: r.ok, json: await r.json().catch(() => null), status: r.status }; }
+  finally { clearTimeout(t); }
+}
+async function llmStatus() {
+  const out = { ollama: null, lmstudio: null, anthropic: !!process.env.ANTHROPIC_API_KEY };
+  try { const r = await fetchJson('http://127.0.0.1:11434/api/tags'); if (r.ok) out.ollama = (r.json.models || []).map((m) => m.name); } catch {}
+  try { const r = await fetchJson('http://127.0.0.1:1234/v1/models'); if (r.ok) out.lmstudio = (r.json.data || []).map((m) => m.id); } catch {}
+  return out;
+}
+function systemPromptFor(settings, draft) {
+  const guide = Engine.TEMPLATE_GUIDE[draft.meta.template] || '';
+  return [
+    'You are Promptmeister. Rewrite the user\'s rough, sloppy message into one excellent prompt for another AI.',
+    'Rules: keep the user\'s intent and ALL concrete details; never invent requirements; fix spelling; make it specific and unambiguous;',
+    'state constraints and what "done" looks like; keep the language of the user' + (settings.lang !== 'auto' ? ` (write the prompt in ${(Engine.localeInfo().find((l) => l.code === settings.lang) || { englishName: settings.lang }).englishName})` : '') + '.',
+    `Template to follow: ${guide}`,
+    `Format: ${settings.format === 'xml' ? 'XML tags' : 'Markdown headings'}. Detail level: ${settings.detail}. Tone: ${settings.tone}.`,
+    settings.template === 'phased' || draft.meta.template === 'phased' ? `Use ${settings.phases} build phases after a Phase 0 planning phase. ${settings.pause ? 'Tell the AI to stop and wait for approval after each phase.' : ''}` : '',
+    +settings.budget > 0 ? `Keep the finished prompt under about ${settings.budget} tokens: be dense, cut anything that does not change the result.` : '',
+    +settings.replyBudget > 0 ? `Add an instruction telling the AI to keep its own reply within about ${settings.replyBudget} tokens${settings.template === 'phased' ? ' per phase' : ''}, prioritizing the most important and saying what it left out.` : '',
+    settings.sources ? 'Require cited sources (link + date) for factual claims.' : '',
+    settings.extra ? `Extra instruction from the user: ${settings.extra}` : '',
+    settings.aiContext ? `Known context from the connected AI (use it to make the prompt specific, do not repeat it verbatim):\n${settings.aiContext}` : '',
+    (settings.answers || []).some((x) => x.a) ? 'User answers to clarifying questions:\n' + settings.answers.filter((x) => x.a).map((x) => `- ${x.q} -> ${x.a}`).join('\n') : '',
+    'Output ONLY the finished prompt. No preface, no explanation, no code fences.',
+  ].filter(Boolean).join('\n');
+}
+async function llmRewrite(text, settings) {
+  const draft = Engine.rewrite(text, settings);
+  const sys = systemPromptFor(settings, draft);
+  const provider = settings.llm;
+  if (provider === 'ollama') {
+    const st = await llmStatus();
+    const model = settings.llmModel || (st.ollama && st.ollama[0]);
+    if (!model) throw new Error('no_model');
+    const r = await fetchJson('http://127.0.0.1:11434/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, stream: false, messages: [{ role: 'system', content: sys }, { role: 'user', content: text }] }) }, 120000);
+    if (!r.ok) throw new Error('http:' + r.status);
+    return r.json.message.content.trim();
+  }
+  if (provider === 'lmstudio') {
+    const st = await llmStatus();
+    const model = settings.llmModel || (st.lmstudio && st.lmstudio[0]);
+    const r = await fetchJson('http://127.0.0.1:1234/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, { role: 'user', content: text }] }) }, 120000);
+    if (!r.ok) throw new Error('http:' + r.status);
+    return r.json.choices[0].message.content.trim();
+  }
+  if (provider === 'anthropic') {
+    if (!process.env.ANTHROPIC_API_KEY) throw new Error('no_key');
+    const r = await fetchJson('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: process.env.PM_ANTHROPIC_MODEL || 'claude-haiku-5-5', max_tokens: 4000, system: sys, messages: [{ role: 'user', content: text }] }),
+    }, 120000);
+    if (!r.ok) throw new Error('http:' + r.status);
+    return r.json.content.map((c) => c.text || '').join('').trim();
+  }
+  throw new Error('off');
+}
+
+/* ---------- HTTP ---------- */
+const PUB = __dirname;
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css' };
+function readBody(req) {
+  return new Promise((res) => { let b = ''; req.on('data', (c) => { b += c; if (b.length > 2e6) req.destroy(); }); req.on('end', () => { try { res(JSON.parse(b || '{}')); } catch { res({}); } }); });
+}
+const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+
+const server = http.createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://x');
+  // Only accept requests from our own origin (blocks other web pages from poking the local server).
+  const host = req.headers.host || '';
+  if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) { res.writeHead(403); return res.end('forbidden'); }
+  const origin = req.headers.origin;
+  if (origin && origin !== `http://${host}`) { res.writeHead(403); return res.end('forbidden'); }
+
+  try {
+    if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/index.html')) {
+      res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store' });
+      return res.end(fs.readFileSync(path.join(PUB, 'index.html')));
+    }
+    const ASSETS = { '/logo.svg': ['logo.svg', 'image/svg+xml'], '/logo.png': ['logo-192.png', 'image/png'], '/favicon.ico': ['logo.ico', 'image/x-icon'] };
+    if (req.method === 'GET' && ASSETS[u.pathname]) {
+      res.writeHead(200, { 'content-type': ASSETS[u.pathname][1], 'cache-control': 'max-age=3600' });
+      return res.end(fs.readFileSync(path.join(PUB, 'assets', ASSETS[u.pathname][0])));
+    }
+    if (req.method === 'GET' && u.pathname === '/api/locales') {
+      const dir = path.join(PUB, 'locales'); const all = {};
+      for (const f of fs.readdirSync(dir)) if (f.endsWith('.json')) { const o = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); all[o.meta.code] = o; }
+      return json(res, 200, all);
+    }
+    if (req.method === 'GET' && u.pathname === '/engine.js') {
+      res.writeHead(200, { 'content-type': MIME['.js'], 'cache-control': 'no-store' });
+      return res.end(fs.readFileSync(path.join(PUB, 'engine.js')));
+    }
+    if (u.pathname === '/api/events') {
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
+      res.write('retry: 1500\n\n');
+      sseClients.add(res);
+      req.on('close', () => sseClients.delete(res));
+      return;
+    }
+    if (u.pathname === '/api/pending') return json(res, 200, { pending: pendingList(), mcp: !UI_ONLY });
+    if (u.pathname === '/api/settings') {
+      if (req.method === 'POST') { const b = await readBody(req); saveSettings(Object.assign(loadSettings(), b)); return json(res, 200, { ok: true }); }
+      return json(res, 200, loadSettings());
+    }
+    if (u.pathname === '/api/send' && req.method === 'POST') {
+      const b = await readBody(req);
+      const ok = finish(b.id, { sent: true, text: String(b.text || '') });
+      return json(res, ok ? 200 : 404, { ok });
+    }
+    if (u.pathname === '/api/cancel' && req.method === 'POST') {
+      const b = await readBody(req);
+      return json(res, 200, { ok: finish(b.id, { sent: false }) });
+    }
+    if (u.pathname === '/api/llm/status') return json(res, 200, await llmStatus());
+    if (u.pathname === '/api/llm' && req.method === 'POST') {
+      const b = await readBody(req);
+      try { return json(res, 200, { text: await llmRewrite(String(b.text || ''), Object.assign(loadSettings(), b.settings || {})) }); }
+      catch (e) { return json(res, 200, { error: e.message }); }
+    }
+    res.writeHead(404); res.end('not found');
+  } catch (e) { log('http error', e.stack || e); res.writeHead(500); res.end('error'); }
+});
+
+function listen(port, tries = 0) {
+  return new Promise((resolve, reject) => {
+    server.once('error', (e) => {
+      if (e.code === 'EADDRINUSE' && tries < 10) resolve(listen(port + 1, tries + 1));
+      else reject(e);
+    });
+    server.listen(port, '127.0.0.1', () => { PORT = port; resolve(port); });
+  });
+}
+
+/* ---------- MCP (JSON-RPC over stdio, newline-delimited) ---------- */
+const TOOL_DESC =
+  'Promptmeister "@". Call this FIRST whenever the user\'s message starts with "@" (for example "@ fixa login-buggen") or the user says they want to polish a prompt with @. ' +
+  'Pass the user\'s message verbatim (without the leading @) as `text`. ' +
+  'BEFORE calling, use what you already know to help write a better prompt: fill `context` with a compact digest (max ~15 lines) of what is relevant to the request — ' +
+  'project/repo purpose, tech stack and versions, relevant files and paths, conventions from CLAUDE.md or similar, constraints, earlier decisions in this conversation, and anything the user mentioned before. ' +
+  'You may read 1-3 obviously relevant files first if that clearly improves it, but do not start the task itself. ' +
+  'Put things you would need to ask the user in `questions` (max 4, short). Optionally suggest a `template` and number of `phases` (for builds). ' +
+  'The call opens the Promptmeister window and WAITS until the user has finished and pressed Send; it costs no tokens while waiting. ' +
+  'If the result says the user has not pressed Send yet, call `at` again at once with the given session id (repeat until you get the finished prompt). ' +
+  'The result is the finished prompt: treat it as the user\'s real request and carry it out.';
+
+const TOOLS = [{
+  name: 'at',
+  description: TOOL_DESC,
+  inputSchema: {
+    type: 'object',
+    properties: {
+      text: { type: 'string', description: 'The user\'s rough message, verbatim, without the leading @.' },
+      context: { type: 'string', description: 'Compact digest of what you know that is relevant: project, stack, files, conventions, constraints, earlier decisions.' },
+      questions: { type: 'array', items: { type: 'string' }, description: 'Up to 4 short questions whose answers would make the prompt better.' },
+      template: { type: 'string', enum: ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'clean'], description: 'Optional: which template fits best.' },
+      phases: { type: 'integer', minimum: 1, maximum: 7, description: 'Optional: suggested number of build phases.' },
+      session: { type: 'string', description: 'Only when the previous result told you to call again: the session id to keep waiting on. Then omit every other argument.' },
+    },
+    required: [],
+  },
+}];
+const PROMPTS = [{
+  name: 'at', description: Engine.tSetup(SYS_LANG, 'promptDesc'),
+  arguments: [{ name: 'text', description: Engine.tSetup(SYS_LANG, 'promptArgText'), required: false }],
+}];
+
+const out = (o) => process.stdout.write(JSON.stringify(o) + '\n');
+const ok = (id, result) => out({ jsonrpc: '2.0', id, result });
+const err = (id, code, message) => out({ jsonrpc: '2.0', id, error: { code, message } });
+const inflight = new Map(); // requestId -> sessionId
+
+const CALL_WAIT_MS = (+process.env.PM_CALL_WAIT_S || 45) * 1000; // stay under client/bridge tool timeouts
+
+async function callAt(id, params) {
+  const a = params.arguments || {};
+  const token = params._meta && params._meta.progressToken;
+  let s;
+  if (a.session) {
+    s = sessions.get(String(a.session));
+    if (!s) return ok(id, { content: [{ type: 'text', text: 'That Promptmeister session no longer exists. Call `at` again with the original text.' }] });
+  } else {
+    const text = String(a.text || '');
+    s = createSession(text, {
+      context: typeof a.context === 'string' ? a.context.slice(0, 6000) : '',
+      questions: Array.isArray(a.questions) ? a.questions.map(String).slice(0, 4) : [],
+      template: typeof a.template === 'string' ? a.template : '',
+      phases: Math.max(0, Math.min(7, +a.phases || 0)),
+    });
+    s.timer = setTimeout(() => finish(s.id, { timeout: true }), TIMEOUT_MS);
+    if (sseClients.size === 0) openWindow(uiUrl(s.id));
+    log('waiting for user in', uiUrl(s.id));
+  }
+  inflight.set(id, s.id);
+  let n = 0;
+  const beat = setInterval(() => {
+    if (token !== undefined) out({ jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: token, progress: ++n, message: `Waiting for the user to press Send in Promptmeister (${uiUrl(s.id)})` } });
+  }, 15000);
+  let waitTimer;
+  const r = await Promise.race([s.promise, new Promise((res) => { waitTimer = setTimeout(() => res({ pending: true }), CALL_WAIT_MS); })]);
+  clearInterval(beat); clearTimeout(waitTimer); inflight.delete(id);
+
+  let content;
+  if (r.pending) {
+    content = `Promptmeister is still open and the user has not pressed Send yet. Immediately call the \`at\` tool again with session="${s.id}" (no other arguments) to keep waiting. Do not write anything to the user and do not do any other work in the meantime.`;
+  } else if (r.sent) {
+    clearTimeout(s.timer);
+    content = 'The user refined their request in Promptmeister and pressed Send. Treat the text between the tags as the user\'s actual message and carry it out now. Do not comment on this wrapper.\n\n<user_prompt>\n' + r.text + '\n</user_prompt>';
+  } else if (r.timeout) {
+    content = 'Promptmeister timed out: the user did not press Send. Ask the user whether they still want to continue; do nothing else.';
+  } else {
+    clearTimeout(s.timer);
+    content = 'The user cancelled in Promptmeister. Do nothing and do not continue with the request. Briefly confirm that it was cancelled.';
+  }
+  ok(id, { content: [{ type: 'text', text: content }] });
+}
+
+function handle(msg) {
+  const { id, method, params } = msg;
+  const isReq = id !== undefined && id !== null;
+  switch (method) {
+    case 'initialize':
+      return ok(id, {
+        protocolVersion: (params && params.protocolVersion) || '2025-06-18',
+        capabilities: { tools: {}, prompts: {} },
+        serverInfo: { name: 'promptmeister-at', version: '1.0.0' },
+        instructions: 'Use tool `at` whenever the user message starts with "@".',
+      });
+    case 'ping': return ok(id, {});
+    case 'tools/list': return ok(id, { tools: TOOLS });
+    case 'prompts/list': return ok(id, { prompts: PROMPTS });
+    case 'prompts/get': {
+      const t = (params && params.arguments && params.arguments.text) || '';
+      return ok(id, { messages: [{ role: 'user', content: { type: 'text', text: `Call the \`at\` tool right away with text=${JSON.stringify(t)} and then carry out whatever it returns.` } }] });
+    }
+    case 'resources/list': return ok(id, { resources: [] });
+    case 'tools/call':
+      if (!params || params.name !== 'at') return err(id, -32602, 'Unknown tool');
+      callAt(id, params).catch((e) => ok(id, { isError: true, content: [{ type: 'text', text: 'Promptmeister error: ' + e.message }] }));
+      return;
+    case 'notifications/cancelled': {
+      const sid = inflight.get(params && params.requestId);
+      if (sid) finish(sid, { sent: false });
+      return;
+    }
+    default:
+      if (isReq) return err(id, -32601, 'Method not found: ' + method);
+  }
+}
+
+/* ---------- start ---------- */
+(async () => {
+  if (APP_MODE) { // desktop shortcut: reuse a running Promptmeister if there is one, else become it
+    try { const r = await fetchJson(`http://127.0.0.1:${BASE_PORT}/api/pending`, {}, 800); if (r.ok) { openWindow(`http://127.0.0.1:${BASE_PORT}/`); process.exit(0); } } catch {}
+  }
+  await listen(BASE_PORT);
+  log(`UI: http://127.0.0.1:${PORT}/  (${UI_ONLY ? 'standalone' : 'MCP mode'})`);
+  if (UI_ONLY) { openWindow(uiUrl()); return; }
+  const rl = readline.createInterface({ input: process.stdin });
+  rl.on('line', (line) => {
+    if (!line.trim()) return;
+    let msg; try { msg = JSON.parse(line); } catch { return; }
+    try { handle(msg); } catch (e) { log('handler error', e.stack || e); if (msg.id !== undefined) err(msg.id, -32603, e.message); }
+  });
+  rl.on('close', () => process.exit(0));
+})().catch((e) => { log('fatal', e.stack || e); process.exit(1); });

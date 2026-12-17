@@ -1,0 +1,6 @@
+node_modules/
+launch.vbs
+*.log
+.DS_Store
+*.mcpb
+.promptmeister-at/

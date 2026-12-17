@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<title>@ Promptmeister</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--panel2:#1d212a;--line:#2a2f3a;--text:#e8eaf0;--mute:#8b93a5;--acc:#7c5cff;--acc2:#a18cff;--ok:#2fd18a;--warn:#ffb454;--bad:#ff6b6b}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{font-weight:800;font-size:17px;letter-spacing:.2px;display:flex;align-items:center;gap:9px}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pill.wait{color:#0b0d12;background:var(--warn);border-color:var(--warn);font-weight:600}
+.pill.sent{color:#0b0d12;background:var(--ok);border-color:var(--ok);font-weight:600}
+.sp{flex:1}.mute{color:var(--mute)}
+select,input[type=text],input[type=number],textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.bar{padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:5px 11px;border-radius:99px;cursor:pointer;font-size:13px}
+.chip:hover{border-color:var(--acc2)}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tog{display:flex;align-items:center;gap:6px;color:var(--mute);cursor:pointer;user-select:none;font-size:13px;padding:2px 6px}
+.tog input{accent-color:var(--acc)}.tog:hover{color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);color:var(--mute);border:0;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--panel2);color:var(--text);font-weight:600}
+details.more{border-bottom:1px solid var(--line);background:var(--panel)}
+details.more summary{padding:6px 16px;cursor:pointer;color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 16px;padding:6px 16px 14px}
+.grid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+.grid input[type=text],.grid select,.grid input[type=number]{width:100%}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px}
+@media(max-width:820px){main{grid-template-columns:1fr;grid-auto-rows:minmax(220px,1fr);overflow:auto}}
+.col{display:flex;flex-direction:column;min-height:0;gap:6px}
+.col h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.col textarea{flex:1;min-height:0;resize:none;line-height:1.55;font-size:14px;padding:12px;border-radius:10px}
+#out{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#12151b}
+.mini{background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:1px 8px;cursor:pointer;font-size:12px}
+.mini:hover{color:var(--text);border-color:var(--acc2)}
+.extra{display:flex;gap:6px}.extra input{flex:1}
+footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel)}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 16px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600}
+.btn:hover{border-color:var(--acc2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;padding:9px 22px}.btn.pri:hover{background:#6c4cf0}
+.btn.ghost{background:none;color:var(--mute)}
+.stat{font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:var(--ok);color:#06140d;padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}.toast.bad{background:var(--bad);color:#fff}
+.dirty{color:var(--warn);font-size:12px;text-transform:none;letter-spacing:0}
+.ai{display:none;border:1px solid #3b3470;background:#181630;border-radius:10px;padding:8px 10px;gap:6px;flex-direction:column;max-height:42%;overflow:auto}
+.ai.show{display:flex}
+.ai h4{margin:0;font-size:12px;color:var(--acc2);display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.6px}
+.ai textarea{min-height:70px;max-height:140px;font-size:12.5px;padding:8px;flex:none;background:#12101f}
+.q{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.q input{width:100%}
+.banner{display:none;background:#2b2412;border-bottom:1px solid #5b4a1c;color:#ffd990;padding:7px 16px;font-size:13px}
+.banner.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="/logo.svg" width="26" height="26" alt=""> Promptmeister</div>
+  <span id="pill" class="pill"></span>
+  <span class="sp"></span>
+  <select id="hist" data-i18n-title="history.title"></select>
+</header>
+<div id="banner" class="banner" data-i18n-html="banner"></div>
+
+<div class="bar" id="chips"></div>
+<div class="bar">
+  <label class="tog"><input type="checkbox" id="pause"> <span data-i18n="toggle.pause"></span></label>
+  <label class="tog"><input type="checkbox" id="askFirst"> <span data-i18n="toggle.askFirst"></span></label>
+  <label class="tog"><input type="checkbox" id="verify"> <span data-i18n="toggle.verify"></span></label>
+  <label class="tog"><input type="checkbox" id="sources"> <span data-i18n="toggle.sources"></span></label>
+  <span class="sp"></span>
+  <span class="mute" data-i18n="label.promptBudget" data-i18n-title="label.promptBudgetTip"></span>
+  <input type="number" id="budget" min="0" step="50" list="bl" data-i18n-ph="label.off" style="width:90px">
+  <span class="mute" data-i18n="label.replyBudget" data-i18n-title="label.replyBudgetTip"></span>
+  <input type="number" id="replyBudget" min="0" step="100" list="rl" data-i18n-ph="label.off" style="width:90px">
+  <datalist id="bl"><option value="0"><option value="300"><option value="600"><option value="1000"><option value="2000"></datalist>
+  <datalist id="rl"><option value="0"><option value="500"><option value="1000"><option value="2000"><option value="4000"></datalist>
+  <span class="mute" data-i18n="label.autoSend" data-i18n-title="label.autoSendTip"></span>
+  <input type="number" id="autoSend" min="0" max="60" data-i18n-ph="label.off" style="width:72px">
+  <span class="mute" data-i18n="label.detail"></span>
+  <div class="seg" id="detail"><button data-v="short" data-i18n="detail.short"></button><button data-v="normal" data-i18n="detail.normal"></button><button data-v="full" data-i18n="detail.full"></button></div>
+  <span class="mute" data-i18n="label.phases"></span>
+  <input type="number" id="phases" min="1" max="7" style="width:56px">
+</div>
+<details class="more">
+  <summary data-i18n="more"></summary>
+  <div class="grid">
+    <label><span data-i18n="field.uiLang"></span><select id="uiLang"></select></label>
+    <label><span data-i18n="field.lang"></span><select id="lang"></select></label>
+    <label><span data-i18n="field.format"></span><select id="format"><option value="xml" data-i18n="opt.xml"></option><option value="md" data-i18n="opt.md"></option></select></label>
+    <label><span data-i18n="field.target"></span><select id="target"><option value="claude" data-i18n="opt.chat"></option><option value="agent" data-i18n="opt.agent"></option></select></label>
+    <label><span data-i18n="field.tone"></span><input type="text" id="tone"></label>
+    <label><span data-i18n="field.role"></span><input type="text" id="role" data-i18n-ph="ph.role"></label>
+    <label class="tog" style="flex-direction:row;align-items:center"><input type="checkbox" id="keepOriginal"> <span data-i18n="field.keepOriginal"></span></label>
+    <label class="tog" style="flex-direction:row;align-items:center"><input type="checkbox" id="autoCopy"> <span data-i18n="field.autoCopy"></span></label>
+    <label><span data-i18n="field.llm"></span><select id="llm"><option value="off" data-i18n="opt.llmOff"></option><option value="ollama" data-i18n="opt.llmOllama"></option><option value="lmstudio" data-i18n="opt.llmLmstudio"></option><option value="anthropic" data-i18n="opt.llmAnthropic"></option></select></label>
+    <label><span data-i18n="field.llmModel"></span><input type="text" id="llmModel"></label>
+    <div class="mute" id="llmInfo" style="grid-column:1/-1;font-size:12px"></div>
+  </div>
+</details>
+
+<main>
+  <section class="col">
+    <h3><span data-i18n="in.heading"></span> <button class="mini" id="paste" data-i18n="in.paste"></button><button class="mini" id="clear" data-i18n="in.clear"></button></h3>
+    <textarea id="in" data-i18n-ph="in.placeholder" autofocus></textarea>
+    <div class="ai" id="ai">
+      <h4><span data-i18n="ai.heading"></span> <label class="tog" style="text-transform:none;letter-spacing:0"><input type="checkbox" id="useCtx" checked> <span data-i18n="ai.useCtx"></span></label></h4>
+      <textarea id="ctx" data-i18n-ph="ai.ctxPlaceholder"></textarea>
+      <div id="qs"></div>
+    </div>
+    <div class="extra"><input type="text" id="extra" data-i18n-ph="extra.placeholder"></div>
+  </section>
+  <section class="col">
+    <h3><span data-i18n="out.heading"></span> <span id="dirty" class="dirty"></span><span class="sp"></span><span id="busy" class="mute"></span><button class="mini" id="reset" style="display:none" data-i18n="out.reset"></button></h3>
+    <textarea id="out" data-i18n-ph="out.placeholder"></textarea>
+  </section>
+</main>
+
+<footer>
+  <span class="stat" id="stat"></span>
+  <span class="sp"></span>
+  <button class="btn ghost" id="cancel" style="display:none" data-i18n="btn.cancel"></button>
+  <button class="btn" id="copy" data-i18n="btn.copy"></button>
+  <button class="btn pri" id="send" style="display:none"></button>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="/engine.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const E = window.PMEngine;
+let settings = Object.assign({}, E.DEFAULTS, { uiLang: '', llm: 'off', llmModel: '', autoCopy: false });
+let uiLang = 'en', session = null, dirty = false, lastAuto = '', aiTimer = null, aiSeq = 0, pillState = 'idle';
+let sx = { questions: [], answers: [] };
+let tplBefore = null, phBefore = null, cdTimer = null, lastMeta = null;
+const T = (k, v) => E.t(uiLang, k, v);
+
+/* ---------- i18n ---------- */
+function resolveUiLang() {
+  const codes = E.codes();
+  if (settings.uiLang && codes.includes(settings.uiLang)) return settings.uiLang;
+  const nav = (navigator.language || 'en').toLowerCase().split('-')[0];
+  return codes.includes(nav) ? nav : (codes.includes('en') ? 'en' : codes[0]);
+}
+function buildLangSelects() {
+  const info = E.localeInfo();
+  $('uiLang').innerHTML = `<option value="">${T('opt.auto')}</option>` + info.map((l) => `<option value="${l.code}">${l.name}</option>`).join('');
+  $('lang').innerHTML = `<option value="auto">${T('opt.auto')}</option>` + info.map((l) => `<option value="${l.code}">${l.name}</option>`).join('');
+  $('uiLang').value = settings.uiLang || ''; $('lang').value = settings.lang || 'auto';
+}
+function buildChips() {
+  $('chips').innerHTML = '';
+  E.TEMPLATE_IDS.forEach((id) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = T(`tpl.${id}.name`); b.title = T(`tpl.${id}.hint`); b.dataset.id = id;
+    b.onclick = () => { settings.template = id; applySettingsToUi(); changed(); };
+    $('chips').appendChild(b);
+  });
+}
+function applyI18n() {
+  uiLang = resolveUiLang();
+  document.documentElement.lang = uiLang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = T(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = T(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = T(el.dataset.i18nTitle); });
+  buildLangSelects(); buildChips(); loadHist(); renderPill(); applySettingsToUi();
+  document.title = T(session ? 'title.waiting' : 'title.idle');
+  if (!cdTimer) $('send').textContent = T('btn.send');
+  llmInfo(); updateMeta();
+}
+
+/* ---------- settings ---------- */
+const BOOLS = ['pause', 'askFirst', 'verify', 'sources', 'keepOriginal', 'autoCopy'];
+const TEXTS = ['lang', 'format', 'target', 'tone', 'role', 'llm', 'llmModel'];
+function applySettingsToUi() {
+  BOOLS.forEach((k) => { $(k).checked = !!settings[k]; });
+  TEXTS.forEach((k) => { $(k).value = settings[k] || (k === 'llm' ? 'off' : (k === 'lang' ? 'auto' : '')); });
+  $('phases').value = settings.phases; $('budget').value = settings.budget || '';
+  $('replyBudget').value = settings.replyBudget || ''; $('autoSend').value = settings.autoSend || '';
+  $('extra').value = settings.extra || '';
+  document.querySelectorAll('#detail button').forEach((b) => b.classList.toggle('on', b.dataset.v === settings.detail));
+  document.querySelectorAll('#chips .chip').forEach((c) => c.classList.toggle('on', c.dataset.id === settings.template));
+}
+let saveT;
+function changed() { clearTimeout(saveT); saveT = setTimeout(() => fetch('/api/settings', { method: 'POST', body: JSON.stringify(settings) }).catch(() => {}), 300); render(); }
+BOOLS.forEach((k) => $(k).addEventListener('change', () => { settings[k] = $(k).checked; changed(); }));
+TEXTS.forEach((k) => $(k).addEventListener('input', () => { settings[k] = $(k).value; changed(); }));
+$('uiLang').addEventListener('change', () => { settings.uiLang = $('uiLang').value; changed(); applyI18n(); });
+$('phases').addEventListener('input', () => { settings.phases = Math.max(1, Math.min(7, +$('phases').value || 4)); changed(); });
+$('budget').addEventListener('input', () => { settings.budget = Math.max(0, +$('budget').value || 0); changed(); });
+$('replyBudget').addEventListener('input', () => { settings.replyBudget = Math.max(0, +$('replyBudget').value || 0); changed(); });
+$('autoSend').addEventListener('input', () => { settings.autoSend = Math.max(0, Math.min(60, +$('autoSend').value || 0)); changed(); });
+$('ctx').addEventListener('input', () => { dirty = false; render(); });
+$('useCtx').addEventListener('change', () => { dirty = false; render(); });
+$('extra').addEventListener('input', () => { settings.extra = $('extra').value; changed(); });
+document.querySelectorAll('#detail button').forEach((b) => { b.onclick = () => { settings.detail = b.dataset.v; applySettingsToUi(); changed(); }; });
+
+/* ---------- rendering ---------- */
+function cfg() {
+  const useCtx = $('useCtx').checked && $('ctx').value.trim();
+  return Object.assign({}, settings, { aiContext: useCtx ? $('ctx').value.trim() : '', answers: sx.answers });
+}
+function setOut(text) { $('out').value = text; lastAuto = text; dirty = false; updateMeta(); }
+function updateMeta() {
+  const r = E.rewrite($('in').value, cfg()); lastMeta = r.meta;
+  $('dirty').textContent = dirty ? T('out.dirty') : '';
+  $('reset').style.display = dirty ? '' : 'none';
+  const tk = E.estimateTokens($('out').value), tin = E.estimateTokens($('in').value);
+  const m = r.meta, showTrim = !dirty;
+  if (!$('in').value.trim()) { $('stat').textContent = T('stat.empty'); $('stat').style.color = ''; return; }
+  $('stat').textContent = T('stat.line', {
+    tpl: T(`tpl.${m.template}.name`), lang: m.lang.toUpperCase(), tin, tk, bud: m.budget ? ` / ${m.budget}` : '',
+    trim: showTrim && m.trimmed.length ? T('stat.trim', { list: m.trimmed.map((id) => T('trimStep.' + id)).join(', ') }) : '',
+    over: m.over && showTrim ? T('stat.over') : '',
+  });
+  $('stat').style.color = m.over && showTrim ? 'var(--warn)' : '';
+}
+function render() {
+  const text = $('in').value, r = E.rewrite(text, cfg());
+  if (!dirty) setOut(r.prompt); else updateMeta();
+  $('busy').textContent = ''; clearTimeout(aiTimer);
+  if (settings.llm !== 'off' && text.trim() && !dirty) {
+    const my = ++aiSeq;
+    aiTimer = setTimeout(async () => {
+      $('busy').textContent = T('busy.ai');
+      try {
+        const res = await (await fetch('/api/llm', { method: 'POST', body: JSON.stringify({ text, settings: cfg() }) })).json();
+        if (my !== aiSeq || dirty) return;
+        if (res.error) { const m = /^http:(\d+)/.exec(res.error); $('busy').textContent = T('busy.aiErr', { msg: m ? T('llmErr.http', { status: m[1] }) : (T('llmErr.' + res.error) !== 'llmErr.' + res.error ? T('llmErr.' + res.error) : res.error) }); return; }
+        setOut(res.text); $('busy').textContent = T('busy.aiDone');
+      } catch (e) { $('busy').textContent = T('busy.unreachable'); }
+    }, 900);
+  }
+}
+$('in').addEventListener('input', () => { dirty = false; render(); });
+$('out').addEventListener('input', () => { dirty = $('out').value !== lastAuto; updateMeta(); });
+$('reset').onclick = () => { dirty = false; render(); };
+$('clear').onclick = () => { $('in').value = ''; dirty = false; render(); $('in').focus(); };
+$('paste').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $('in').value = t; dirty = false; render(); } else toast(T('toast.clipEmpty'), true); }
+  catch { toast(T('toast.pasteHint'), true); $('in').focus(); }
+};
+
+/* ---------- session / send ---------- */
+function toast(msg, bad) { const el = $('toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : ''); setTimeout(() => { el.className = 'toast'; }, 1800); }
+function renderPill() {
+  const map = { idle: ['status.standalone', ''], waiting: ['status.waiting', ' wait'], sent: ['status.sent', ' sent'] };
+  $('pill').textContent = T(map[pillState][0]); $('pill').className = 'pill' + map[pillState][1];
+}
+function setSession(s) {
+  session = s; const live = !!s;
+  $('send').style.display = live ? '' : 'none'; $('cancel').style.display = live ? '' : 'none';
+  $('banner').classList.toggle('show', live);
+  pillState = live ? 'waiting' : 'idle'; renderPill();
+  const hasAi = live && (s.context || (s.questions && s.questions.length));
+  $('ai').classList.toggle('show', !!hasAi);
+  $('ctx').value = live ? (s.context || '') : '';
+  sx = { questions: live ? (s.questions || []) : [], answers: [] };
+  $('qs').innerHTML = '';
+  sx.questions.forEach((q, i) => {
+    sx.answers[i] = { q, a: '' };
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = '<span></span><input type="text">';
+    d.firstChild.textContent = T('ai.questionPrefix') + q;
+    d.lastChild.placeholder = T('ai.answerPlaceholder');
+    d.lastChild.addEventListener('input', (e) => { sx.answers[i].a = e.target.value; dirty = false; render(); });
+    $('qs').appendChild(d);
+  });
+  if (!live && tplBefore !== null) { settings.template = tplBefore; tplBefore = null; }
+  if (!live && phBefore !== null) { settings.phases = phBefore; phBefore = null; }
+  if (live && s.template && settings.template === 'auto' && E.TEMPLATE_IDS.includes(s.template)) { tplBefore = settings.template; settings.template = s.template; }
+  if (live && s.phases) { phBefore = settings.phases; settings.phases = s.phases; }
+  applySettingsToUi();
+  if (live) {
+    $('in').value = s.text || ''; dirty = false; render();
+    document.title = T('title.waiting');
+    $('in').focus(); try { window.focus(); } catch (e) {}
+    startCountdown();
+  } else { document.title = T('title.idle'); stopCountdown(); }
+}
+async function copyOut() {
+  const t = $('out').value;
+  try { await navigator.clipboard.writeText(t); } catch (e) { $('out').select(); document.execCommand('copy'); }
+  toast(T('toast.copied'));
+}
+$('copy').onclick = copyOut;
+function addHistory(t) {
+  if (!t.trim()) return;
+  const h = JSON.parse(localStorage.getItem('pmHist') || '[]').filter((x) => x !== t);
+  h.unshift(t); localStorage.setItem('pmHist', JSON.stringify(h.slice(0, 20))); loadHist();
+}
+function loadHist() {
+  const h = JSON.parse(localStorage.getItem('pmHist') || '[]');
+  $('hist').innerHTML = `<option value="">${T('history.placeholder')}</option>`;
+  h.forEach((x, i) => { const o = document.createElement('option'); o.value = i; o.textContent = x.slice(0, 60); $('hist').appendChild(o); });
+}
+$('hist').onchange = () => { const h = JSON.parse(localStorage.getItem('pmHist') || '[]'); const v = h[+$('hist').value]; if (v) { $('in').value = v; dirty = false; render(); } $('hist').value = ''; };
+
+function stopCountdown() { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; $('send').textContent = T('btn.send'); } }
+function startCountdown() {
+  stopCountdown();
+  if (!session || !settings.autoSend || sx.questions.length || !$('out').value.trim()) return;
+  let left = Math.max(1, +settings.autoSend);
+  const tick = () => { $('send').textContent = T('btn.countdown', { n: left }); };
+  tick();
+  cdTimer = setInterval(() => { left--; if (left <= 0) { stopCountdown(); send(); } else tick(); }, 1000);
+}
+addEventListener('input', (e) => { if (e.target.id !== 'autoSend') stopCountdown(); }, true);
+addEventListener('mousedown', (e) => { if (e.target.id !== 'send') stopCountdown(); }, true);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' || (!e.ctrlKey && e.key.length === 1)) stopCountdown(); }, true);
+async function send() {
+  stopCountdown();
+  if (!session || !$('out').value.trim()) return toast(T('toast.nothing'), true);
+  if (settings.autoCopy) copyOut();
+  addHistory($('in').value);
+  const id = session.id;
+  await fetch('/api/send', { method: 'POST', body: JSON.stringify({ id, text: $('out').value }) });
+  setSession(null); pillState = 'sent'; renderPill(); toast(T('toast.sent'));
+}
+$('send').onclick = send;
+$('cancel').onclick = async () => { if (!session) return; await fetch('/api/cancel', { method: 'POST', body: JSON.stringify({ id: session.id }) }); setSession(null); toast(T('toast.cancelled')); };
+addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); session ? send() : copyOut(); } });
+
+/* ---------- boot ---------- */
+async function llmInfo() {
+  try {
+    const s = await (await fetch('/api/llm/status')).json();
+    const part = (name, list) => T(`llm.${name}`, { v: list ? (list.length ? list.slice(0, 3).join(', ') : T('llm.noModels')) : T('llm.notRunning') });
+    const parts = [part('ollama', s.ollama), part('lmstudio', s.lmstudio), T('llm.anthropic', { v: s.anthropic ? T('llm.keyFound') : T('llm.keyMissing') })];
+    $('llmInfo').textContent = T('llm.found', { list: parts.join(' · ') });
+  } catch (e) {}
+}
+function listen() {
+  const es = new EventSource('/api/events');
+  es.addEventListener('session', (e) => { const s = JSON.parse(e.data); if (!session) setSession(s); toast(T('toast.newPrompt')); });
+  es.addEventListener('closed', (e) => { if (session && JSON.parse(e.data).id === session.id) setSession(null); });
+}
+(async () => {
+  E.setLocales(await (await fetch('/api/locales')).json());
+  try { Object.assign(settings, await (await fetch('/api/settings')).json()); } catch (e) {}
+  applyI18n(); listen();
+  try {
+    const p = await (await fetch('/api/pending')).json();
+    const want = new URLSearchParams(location.search).get('s');
+    const s = p.pending.find((x) => x.id === want) || p.pending[0];
+    if (s) setSession(s); else render();
+  } catch (e) { render(); }
+  $('in').focus();
+})();
+</script>
+</body>
+</html>

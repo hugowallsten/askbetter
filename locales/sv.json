@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "code": "sv",
+    "name": "Svenska",
+    "englishName": "Swedish"
+  },
+  "detect": {
+    "stopwords": [
+      "och",
+      "att",
+      "det",
+      "jag",
+      "ska",
+      "som",
+      "inte",
+      "på",
+      "för",
+      "med",
+      "en",
+      "ett",
+      "är",
+      "kan",
+      "vill",
+      "så",
+      "bara",
+      "hur",
+      "vad",
+      "men",
+      "också",
+      "från",
+      "den",
+      "de",
+      "har",
+      "ha",
+      "min",
+      "mitt",
+      "vi",
+      "göra",
+      "gör",
+      "fixa"
+    ],
+    "chars": "[åäö]",
+    "intents": {
+      "fix": "\\b(bugg\\w*|bug|fel|felet|funkar inte|fungerar inte|trasig\\w*|kraschar|krasch\\w*|fixa\\w*)\\b",
+      "build": "\\b(bygg\\w*|skapa\\w*|app|appen|hemsida\\w*|webbsida\\w*|sida|funktion\\w*|implementera\\w*|kod\\w*|api|mcp|script\\w*|program\\w*|verktyg|ui|gränssnitt\\w*|lägg till|refaktorera\\\\w*|migrera\\\\w*|driftsätt\\\\w*)\\b",
+      "research": "\\b(undersök\\w*|research\\w*|jämför\\w*|källor|källa|hitta|sök\\w*|marknad\\w*)\\b",
+      "write": "\\b(skriv\\w*|mail|mejl|e-?post|inlägg|brev|artikel\\w*|text|annons\\w*|blogg\\w*)\\b",
+      "analyze": "\\b(analysera\\w*|sammanfatta\\w*|granska\\w*|utvärdera\\w*|recensera)\\b",
+      "plan": "\\b(plan\\w*|strategi\\w*|idé\\w*|brainstorm\\w*|roadmap|upplägg|förslag)\\b"
+    },
+    "filler": "\\b(liksom|asså|ehm|öh)\\b[,]?\\s*",
+    "constraint": "\\b(inte|aldrig|måste|ska|bara|undvik\\w*|utan|ingen|inget|inga)\\b"
+  },
+  "prompt": {
+    "sections": {
+      "role": "Roll",
+      "goal": "Mål",
+      "task": "Uppgift",
+      "context": "Kontext",
+      "details": "Detaljer och krav",
+      "constraints": "Begränsningar",
+      "tech": "Teknik",
+      "phases": "Faser",
+      "steps": "Steg",
+      "output": "Önskat resultat",
+      "format": "Format",
+      "rules": "Arbetssätt",
+      "original": "Min ursprungliga text",
+      "objective": "Mål",
+      "style": "Stil",
+      "tone": "Ton",
+      "audience": "Målgrupp",
+      "response": "Svarsformat",
+      "instructions": "Instruktioner",
+      "endgoal": "Slutmål",
+      "narrowing": "Avgränsning",
+      "question": "Fråga",
+      "method": "Metod",
+      "symptom": "Symptom",
+      "extra": "Extra instruktion",
+      "aicontext": "Känd kontext (från AI:n)",
+      "answers": "Mina svar på frågor"
+    },
+    "phase": {
+      "label": "Fas",
+      "deliver": "Leverans",
+      "done": "Klart när"
+    },
+    "rules": {
+      "askFirst": "Om något avgörande är oklart eller saknas: ställ högst 3 korta frågor innan du börjar. Annars: börja direkt och lista dina antaganden.",
+      "pause": "Stanna efter varje fas, sammanfatta kort vad som är klart och vänta på mitt OK innan du går vidare.",
+      "noPause": "Gå igenom faserna i ordning utan att stanna, men sammanfatta efter varje fas.",
+      "verify": "Verifiera själv innan du säger att det är klart: kör, testa eller kontrollera resultatet och rapportera vad du faktiskt kontrollerade.",
+      "sources": "Ange källa (länk och datum) för varje faktapåstående. Skilj tydligt på det som är belagt och det som är din bedömning.",
+      "assume": "Gissa inte tyst. Om du gör ett antagande, skriv det som ett antagande.",
+      "answerLang": "Svara på svenska.",
+      "agent": "Läs relevanta filer först. Gör minsta möjliga ändring som löser uppgiften, behåll befintlig stil och rör inget som inte behövs.",
+      "detailExtra": "Tänk på kantfall. Om kraven säger emot varandra, påpeka det istället för att välja åt mig.",
+      "replyBudget": "Håll hela ditt svar inom ca {n} tokens: kortfattat, inga upprepningar eller utfyllnad. Räcker det inte: prioritera det viktigaste och säg vad du utelämnade.",
+      "replyBudgetPhase": "Håll varje fas-svar inom ca {n} tokens: kortfattat, inga upprepningar eller utfyllnad. Räcker det inte: prioritera det viktigaste och säg vad du utelämnade.",
+      "noScope": "Bygg inte mer än det som efterfrågas. Föreslå extra idéer i slutet istället för att bygga dem.",
+      "bugfixNoTouch": "Rör inget som inte hänger ihop med felet."
+    },
+    "planDoc": "Förstå & planera",
+    "planDesc": "Läs befintliga filer/kod, bekräfta hur du förstått målet, lista antaganden och öppna frågor, föreslå upplägg och fasplan. Skriv ingen kod ännu.",
+    "planDone": "Jag har godkänt planen.",
+    "fixSteps": [
+      "Reproducera problemet eller förklara exakt varför det uppstår.",
+      "Hitta rotorsaken (inte bara symptomet).",
+      "Gör den minsta ändring som löser det.",
+      "Verifiera att det är löst och att inget annat gått sönder.",
+      "Förklara kort vad felet var och vad du ändrade."
+    ],
+    "researchSteps": [
+      "Gör flera olika sökningar, inte bara en.",
+      "Prioritera primärkällor (officiella sidor, studier, dokumentation) före sammanfattningar.",
+      "Jämför källorna och notera där de säger emot varandra.",
+      "Lägg det viktigaste överst, detaljer sen."
+    ],
+    "researchOut": "Börja med en kort sammanfattning, sedan detaljer. Avsluta med en källista (titel, länk, datum). Flagga det som är osäkert.",
+    "cotRule": "Tänk igenom problemet steg för steg i <thinking>-taggar. Ge sedan det slutliga svaret i <answer>-taggar.",
+    "risenSteps": [
+      "Sammanfatta kort hur du förstått uppgiften.",
+      "Gör arbetet i tydliga delar.",
+      "Granska resultatet mot målet innan du svarar."
+    ],
+    "defaultAudience": "Allmänt intresserad läsare, om inget annat framgår.",
+    "defaultResponse": "Tydligt och lättskannat. Kort först, detaljer efteråt.",
+    "defaultTone": "professionell",
+    "roles": {
+      "build": "senior utvecklare och arkitekt som bygger enkelt, robust och testbart",
+      "fix": "erfaren felsökare som hittar rotorsaken före fixen",
+      "research": "noggrann researcher som alltid anger källor och skiljer fakta från antaganden",
+      "write": "skicklig skribent och redaktör som skriver klart, personligt och utan fluff",
+      "analyze": "skarp analytiker som är konkret och prioriterar det viktigaste",
+      "plan": "strategisk planerare som gör idéer till konkreta steg",
+      "general": "kunnig och noggrann assistent"
+    },
+    "phaseLib": {
+      "skeleton": [
+        "Skelett och setup",
+        "Projektstruktur, beroenden och en tom men körbar version.",
+        "Det startar utan fel."
+      ],
+      "core": [
+        "Kärnfunktion",
+        "Den viktigaste funktionen från början till slut, enklaste fungerande lösningen.",
+        "Huvudflödet fungerar och jag kan prova det."
+      ],
+      "features": [
+        "Resterande funktioner",
+        "Alla övriga krav ur listan ovan.",
+        "Varje krav är uppfyllt och prövat."
+      ],
+      "edge": [
+        "Kantfall och felhantering",
+        "Tomma eller ogiltiga indata, fel, timeouts och tydliga felmeddelanden.",
+        "Inget kraschar på orimlig indata."
+      ],
+      "ui": [
+        "Användbarhet och finish",
+        "Städa gränssnitt, texter, namngivning och prestanda.",
+        "Det känns enkelt och snabbt att använda."
+      ],
+      "test": [
+        "Test och verifiering",
+        "Kör och testa allt själv, fixa det som går sönder, skriv en kort beskrivning av hur man startar det.",
+        "Kontrollerna passerar och jag har en körbar leverans."
+      ],
+      "ship": [
+        "Leverans",
+        "Sammanfatta vad som byggts, hur man kör det, kända begränsningar och förslag på nästa steg.",
+        "Jag kan börja använda det direkt."
+      ]
+    }
+  },
+  "ui": {
+    "status": {
+      "standalone": "Fristående",
+      "waiting": "⏸ AI väntar på dig",
+      "sent": "✓ Skickat – AI jobbar"
+    },
+    "title": {
+      "idle": "@ Promptmeister",
+      "waiting": "⏸ @ Promptmeister – AI väntar"
+    },
+    "banner": "⏸ AI:n står still och väntar på dig – inga tokens går åt medan du skriver. Tryck <b>Skicka</b> (Ctrl+Enter) när du är nöjd.",
+    "history": {
+      "placeholder": "Historik…",
+      "title": "Senaste texter"
+    },
+    "toggle": {
+      "pause": "Stanna mellan faser",
+      "askFirst": "Fråga först om oklart",
+      "verify": "Verifiera själv",
+      "sources": "Kräv källor"
+    },
+    "label": {
+      "promptBudget": "Prompt ≤",
+      "promptBudgetTip": "Max längd på prompten. Promptmeister kapar det minst viktiga tills den ryms.",
+      "replyBudget": "Svar ≤",
+      "replyBudgetTip": "AI:n instrueras att hålla sitt svar inom detta (per fas vid fasbygge).",
+      "autoSend": "Auto-skicka",
+      "autoSendTip": "Skickar automatiskt efter N sekunder om du inte rör något. Allt du skriver eller klickar stoppar nedräkningen. 0 = av.",
+      "detail": "Detalj",
+      "phases": "Faser",
+      "off": "av"
+    },
+    "detail": {
+      "short": "Kort",
+      "normal": "Normal",
+      "full": "Full"
+    },
+    "more": "Fler inställningar",
+    "field": {
+      "uiLang": "Gränssnittsspråk",
+      "lang": "Promptens språk",
+      "format": "Format",
+      "target": "Mottagare",
+      "tone": "Ton",
+      "role": "Egen roll (tom = automatisk)",
+      "keepOriginal": "Bifoga min ursprungliga text",
+      "autoCopy": "Kopiera automatiskt vid Skicka",
+      "llm": "AI-omskrivning (djupare)",
+      "llmModel": "Modell (tom = första)"
+    },
+    "ph": {
+      "role": "t.ex. senior Unity-utvecklare"
+    },
+    "opt": {
+      "auto": "Auto",
+      "xml": "XML-taggar (Claude)",
+      "md": "Markdown-rubriker",
+      "chat": "Chatt (Claude/GPT)",
+      "agent": "Kodagent (Claude Code, Cursor)",
+      "llmOff": "Av – snabb mall, gratis",
+      "llmOllama": "Ollama (lokal, gratis)",
+      "llmLmstudio": "LM Studio (lokal, gratis)",
+      "llmAnthropic": "Anthropic API (kostar tokens)"
+    },
+    "llm": {
+      "found": "Hittat på datorn → {list}",
+      "ollama": "Ollama: {v}",
+      "lmstudio": "LM Studio: {v}",
+      "anthropic": "Anthropic-nyckel: {v}",
+      "noModels": "inga modeller",
+      "notRunning": "ej igång",
+      "keyFound": "finns",
+      "keyMissing": "saknas (sätt ANTHROPIC_API_KEY)"
+    },
+    "in": {
+      "heading": "Skriv slarvigt",
+      "paste": "Klistra in",
+      "clear": "Rensa",
+      "placeholder": "Skriv eller klistra in precis som det kommer. Fel, förkortningar, halva meningar – det är lugnt. Jag gör det till en riktig prompt."
+    },
+    "ai": {
+      "heading": "🧠 Det AI:n redan förstår",
+      "useCtx": "Använd i prompten",
+      "ctxPlaceholder": "AI:n fyller i projekt, stack, filer och regler här. Du kan ändra.",
+      "questionPrefix": "❓ ",
+      "answerPlaceholder": "Ditt svar (valfritt)"
+    },
+    "extra": {
+      "placeholder": "Extra instruktion (valfritt) – t.ex. 'använd TypeScript' eller 'max 5 punkter'"
+    },
+    "out": {
+      "heading": "Färdig prompt",
+      "dirty": "• redigerad manuellt",
+      "reset": "↺ Återskapa",
+      "placeholder": "Här dyker den färdiga prompten upp live medan du skriver. Du kan också redigera den direkt."
+    },
+    "btn": {
+      "cancel": "Avbryt",
+      "copy": "Kopiera",
+      "send": "Skicka till AI ⏎",
+      "countdown": "Skickar om {n}s… (Esc stoppar)"
+    },
+    "stat": {
+      "empty": "Skriv något så skriver jag om det live",
+      "line": "{tpl} · {lang} · in ~{tin} → ut ~{tk}{bud} tokens{trim}{over}",
+      "trim": " · anpassad till budget: {list}",
+      "over": " · ⚠ över budget"
+    },
+    "toast": {
+      "copied": "Kopierad ✓",
+      "newPrompt": "Ny prompt från AI:n",
+      "nothing": "Inget att skicka än",
+      "sent": "Skickat till AI ✓",
+      "cancelled": "Avbrutet",
+      "clipEmpty": "Urklipp är tomt",
+      "pasteHint": "Tryck Ctrl+V i rutan istället"
+    },
+    "busy": {
+      "ai": "✨ AI skriver om…",
+      "aiDone": "✨ AI-omskriven",
+      "aiErr": "⚠ {msg} – visar mallversion",
+      "unreachable": "⚠ AI ej nåbar"
+    },
+    "tpl": {
+      "auto": {
+        "name": "Auto",
+        "hint": "Väljer bästa mall själv"
+      },
+      "phased": {
+        "name": "Bygg i faser",
+        "hint": "Plan → bygg → verifiera, med stopp mellan faser"
+      },
+      "claude": {
+        "name": "Claude XML",
+        "hint": "Anthropics rekommenderade struktur"
+      },
+      "costar": {
+        "name": "CO-STAR",
+        "hint": "Context, Objective, Style, Tone, Audience, Response"
+      },
+      "risen": {
+        "name": "RISEN",
+        "hint": "Role, Instructions, Steps, End goal, Narrowing"
+      },
+      "rtf": {
+        "name": "RTF",
+        "hint": "Role, Task, Format – kort och snabb"
+      },
+      "bugfix": {
+        "name": "Felsök",
+        "hint": "Reproducera → rotorsak → minimal fix → verifiera"
+      },
+      "research": {
+        "name": "Research + källor",
+        "hint": "Flera sökningar, primärkällor, länkar och datum"
+      },
+      "cot": {
+        "name": "Tänk steg för steg",
+        "hint": "Resonemang i <thinking>, svar i <answer>"
+      },
+      "clean": {
+        "name": "Bara städa",
+        "hint": "Rättar och rensar, ändrar inte strukturen"
+      }
+    },
+    "trimStep": {
+      "keepOriginal": "tog bort ursprunglig text",
+      "verifyAsk": "tog bort verifiera/fråga-regler",
+      "phases3": "färre faser (3)",
+      "detailShort": "kort detaljnivå",
+      "ctxShort": "kortade AI-kontexten",
+      "phases2": "färre faser (2)",
+      "rtf": "bytte till kort RTF-mall",
+      "ctxHard": "kortade AI-kontexten kraftigt"
+    },
+    "llmErr": {
+      "no_model": "ingen modell hittades",
+      "no_key": "ANTHROPIC_API_KEY saknas",
+      "off": "AI-läge är avstängt",
+      "http": "tjänsten svarade {status}"
+    }
+  },
+  "setup": {
+    "nodeTooOld": "Node {v} är för gammal, installera Node 18 eller nyare.",
+    "nodeOk": "Node {v} OK",
+    "server": "Server: {path}",
+    "desktopOk": "✓ Claude Desktop: \"at\" tillagd i {file} (backup: .bak). Starta om Claude Desktop.",
+    "desktopMissing": "– Claude Desktop hittades inte (hoppar över).",
+    "desktopErr": "✗ Claude Desktop: {msg}",
+    "codeOk": "✓ Claude Code: \"at\" tillagd (user-scope). Starta om Claude Code.",
+    "codeMissing": "– Claude Code (CLI \"claude\") hittades inte eller misslyckades (hoppar över).",
+    "shortcutOk": "✓ Genväg med logga skapad:",
+    "shortcutOnlyWin": "– Genväg skapas bara på Windows. Starta appen med: node server.js --app",
+    "shortcutErr": "✗ Genväg: {msg}",
+    "done": "Klart. Skriv:  @ din slarviga text",
+    "launching": "Startar Promptmeister...",
+    "appHint": "Appen finns nu som \"Promptmeister\" på skrivbordet och i Startmenyn.",
+    "promptDesc": "Öppna Promptmeister och förfina din prompt innan den körs",
+    "promptArgText": "Din slarviga text"
+  }
+}
