@@ -17,15 +17,15 @@ A free app that turns your rough message into a clear one, before it reaches Cha
 
 ## Meet Messy
 
-This is Messy. You write messy, and Messy does not mind. **Messy reads what you wrote, tidies it up, and hands your AI a clear task.** Every time you type `@`, Messy cleans up your sentence and sends it on.
+This is Messy. You write messy, and Messy does not mind. **Messy reads what you wrote, tidies it up, and hands your AI a clear task.** Every time you type `@messy`, Messy cleans up your sentence and sends it on.
 
 ## What does it do?
 
 Connect ASKmessy to your AI once. After that, **you never leave your AI chat**:
 
-1. **Write there.** Type `@` in front of a rough message, like *"fix login bug it crashes"*, and send it.
+1. **Write there.** Type `@messy` in front of a rough message, like *"@messy fix login bug it crashes"*, and send it. Add a style word to steer it, like `@messy bug ...` or `@messy research ...`.
 2. **Finish it here.** A small window opens with a clear, well-organized version. Change anything you like. Your AI **waits and uses no tokens** while you do.
-3. **It goes straight back.** Press Send (or let the countdown run). Your AI gets the finished prompt and starts working. No copy and paste.
+3. **It goes straight back.** Press Send (or let the countdown run). Your finished prompt flies off as a letter, Messy eats it, and your AI gets it and starts working. No copy and paste.
 
 That is the whole thing. It takes about ten seconds, it is free, it needs no account, and everything stays on your computer.
 
@@ -44,7 +44,7 @@ That is the whole thing. It takes about ten seconds, it is free, it needs no acc
 Then **restart Claude**. Done. Type this in a chat to try it:
 
 ```
-@ write a landing page for my coffee shop
+@messy write a landing page for my coffee shop
 ```
 
 > `ASKmessy.bat` adds `@` to Claude Desktop and Claude Code (whichever you have), opens the app, and on Windows also puts a **ASKmessy** shortcut with the logo on your desktop and in the Start menu.
@@ -65,7 +65,7 @@ Please install "@ ASKmessy" for me from https://github.com/hugowallsten/askmessy
 3. Inside the folder, run: node setup.js
    (It registers the MCP server "at" with Claude Desktop and Claude Code.)
 4. Run `npm test` and tell me if everything passes.
-5. Tell me to restart Claude, then to try:  @ write a landing page for my coffee shop
+5. Tell me to restart Claude, then to try:  @messy write a landing page for my coffee shop
 Do not change any other settings on my computer. Tell me what you did.
 ```
 
@@ -97,11 +97,11 @@ Add this to `claude_desktop_config.json`, then restart Claude:
 `npm run app` opens the window. Paste your text, pick a template, press Copy, paste it into any AI.
 </details>
 
-If your app does not react to a leading `@`, write "run @ on: ..." instead.
+If your app does not react to a leading `@messy`, write "run @ on: ..." instead.
 
 ## Ask Messy: help without an AI
 
-Stuck? Open the **Ask Messy** tab in the app and type your question, like *"how do I stop the window popping up?"*. Messy answers from built-in help (23 ready-made answers in English and Swedish), so nothing needs to be connected and nothing leaves your computer.
+Stuck? Click **Messy** in the bottom right corner of the app (click again to close) and type your question, like *"how do I stop the window popping up?"*. Messy answers from built-in help (23 ready-made answers in English and Swedish), so nothing needs to be connected and nothing leaves your computer.
 
 ## Pick a style with @
 
@@ -133,7 +133,7 @@ No style? `@messy your message` lets Messy choose. Once ASKmessy is installed, y
 
 ## Review before it pops up
 
-By default the window opens by itself when you type `@`. Prefer to look first? Turn off **Open this window by itself** in **Settings**. Your AI keeps waiting at no cost, and you open ASKmessy from the desktop shortcut when you are ready.
+By default the window opens by itself when you type `@messy`. Prefer to look first? Turn off **Open this window by itself** in **Settings**. Your AI keeps waiting at no cost, and you open ASKmessy from the desktop shortcut when you are ready.
 
 ## What you get
 
@@ -231,17 +231,17 @@ The connected AI fills in project, stack, files and rules, and asks what it need
 ![Demo 8](docs/demos/08-auto-send-countdown.gif)
 Nothing to fix? Do nothing. Any key or click stops the countdown. [MP4](docs/demos/08-auto-send-countdown.mp4)
 
-### 9. Type @, finish, and it goes straight back
+### 9. Type @messy, finish, and it goes straight back
 ![Demo 9](docs/demos/09-send-straight-back.gif)
-The whole flow: write `@` and a rough message in your AI chat, polish it in the window while your AI waits, press Send. [MP4](docs/demos/09-send-straight-back.mp4)
+The whole flow: write `@messy` and a rough message in your AI chat, polish it in the window while your AI waits, press Send. Your finished prompt flies off as a letter and Messy eats it on the way to your AI. [MP4](docs/demos/09-send-straight-back.mp4)
 
-### 14. Pick a style with `@`
+### 14. Pick a style with `@messy`
 ![Demo 14](docs/demos/14-pick-a-style-with-at.gif)
-Start a message with a style name to choose how Messy rewrites it. [MP4](docs/demos/14-pick-a-style-with-at.mp4)
+Type `@messy`, a style word, then your message to choose how Messy rewrites it: `@messy research ...`, `@messy bug ...`, `@messy write ...`. [MP4](docs/demos/14-pick-a-style-with-at.mp4)
 
 ### 15. Ask Messy, the built-in help chat
 ![Demo 15](docs/demos/15-ask-messy-help-chat.gif)
-Questions? Open **Ask Messy** in the app. It answers common questions from built-in help, so no AI needs to be connected. [MP4](docs/demos/15-ask-messy-help-chat.mp4)
+Questions? Click **Messy** in the bottom right corner of the app. He answers common questions from built-in help. [MP4](docs/demos/15-ask-messy-help-chat.mp4)
 
 ### 10. For coding agents, edit by hand, copy anywhere
 ![Demo 10](docs/demos/10-coding-agent-copy.gif)
@@ -260,7 +260,7 @@ Set your monthly budget once. It tracks usage, shows your pace and daily share, 
 ![Demo 13](docs/demos/13-connect-any-ai.gif)
 Pick your app, copy the ready-made prompt, paste it into that AI. [MP4](docs/demos/13-connect-any-ai.mp4)
 
-- 📘 **Step-by-step guide:** [docs/HOW_TO.md](docs/HOW_TO.md) (and the **Ask Messy** help chat inside the app)
+- 📘 **Step-by-step guide:** [docs/HOW_TO.md](docs/HOW_TO.md) (and the **Ask Messy** help chat in the corner of the app)
 - 🌍 **Language:** English by default. Switch language in the top bar of the app.
 
 ## Questions
@@ -275,13 +275,13 @@ Pick your app, copy the ready-made prompt, paste it into that AI. [MP4](docs/dem
 
 **It says "node is not recognized".** Install Node.js from nodejs.org, then close and reopen the terminal.
 
-**Nothing happens when I type `@`.** Restart Claude after setup, and check that the `at` tool is enabled in your tools list.
+**Nothing happens when I type `@messy`.** Restart Claude after setup, and check that the `at` tool is enabled in your tools list.
 
 **How do I remove it?** Delete the folder, remove the `at` entry from `claude_desktop_config.json`, or run `claude mcp remove at`.
 
 ## How it works (short)
 
-1. You write `@ <rough text>`. The AI calls the MCP tool `at`.
+1. You write `@messy <rough text>`. The AI calls the MCP tool `at`.
 2. Before opening the window, the AI adds what it knows (context, questions, a suggested template).
 3. ASKmessy opens its window and holds the call open. The AI does nothing and spends no tokens.
 4. You edit; the prompt is rewritten live. You press Send (or auto-send fires).

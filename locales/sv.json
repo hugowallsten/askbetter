@@ -518,7 +518,7 @@
     },
     "faq": {
       "title": "Fråga Messy",
-      "greeting": "Hej, jag är Messy. Fråga mig vad som helst om ASKmessy. Jag svarar från inbyggd hjälp, så ingen AI behöver vara kopplad.",
+      "greeting": "Hej, jag är Messy. Fråga mig vad som helst om ASKmessy.",
       "placeholder": "Skriv en fråga...",
       "send": "Fråga",
       "suggested": "Prova att fråga",

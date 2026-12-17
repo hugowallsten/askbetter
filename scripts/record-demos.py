@@ -186,12 +186,12 @@ def d07(pw):
         'context': 'Repo: shop-dashboard. Stack: Next.js 15, TypeScript strict, Tailwind. Theme tokens live in /styles/tokens.css. Settings page: /app/settings/page.tsx. Rule from CLAUDE.md: no new dependencies without asking.',
         'questions': ['Follow the system theme or only a manual toggle?', 'Should the choice persist per user?'],
         'template': 'phased', 'phases': 3})
-    d.cap('You typed "@ add dark mode…" in Claude. It opens ASKmessy', 1700)
+    d.cap('You typed "@messy add dark mode…" in Claude. It opens ASKmessy', 1700)
     d.cap('Claude already filled in what it knows about your project', 2000)
     d.type('.q input >> nth=0', 'Follow the system theme, with a manual override', delay=30)
     d.type('.q input >> nth=1', 'Yes, store it in the user profile', delay=30)
     d.cap('Your answers become part of the prompt. Claude waits, no tokens spent', 1900)
-    d.click('#send', 700)
+    d.click('#send', 3100)
     d.show_returned(3600)
     d.finish()
 
@@ -209,11 +209,12 @@ def d09(pw):
     d = Demo(pw, 9, 'send-straight-back', mcp={
         'text': 'summarize this contract and tell me the risks',
         'template': 'auto'})
-    d.cap('In your AI chat, type:  @ summarize this contract and tell me the risks', 2200)
+    d.cap('In your AI chat, type:  @messy summarize this contract and tell me the risks', 2200)
     d.cap('ASKmessy opens with a clear version. Your AI waits and uses no tokens', 2000)
     d.type('#extra', 'focus on payment terms and termination', delay=30)
     d.cap('Tweak anything you like, then press Send', 1200)
-    d.click('#send', 700)
+    d.click('#send', 500)
+    d.cap('Your finished prompt becomes a letter. Messy eats it and delivers it', 2700)
     d.show_returned(3800)
     d.cap('It goes straight back to your AI, which starts working', 1500)
     d.finish()
@@ -276,7 +277,7 @@ def d13(pw):
     d.click('.appbtn:nth-child(3)', 1200)
     d.cap('2. Copy the ready-made message…', 400)
     d.click('#connCopy', 1400)
-    d.cap('3. Paste it into that AI, restart it, type: @ say hello', 2600)
+    d.cap('3. Paste it into that AI, restart it, type: @messy say hello', 2600)
     d.finish()
 
 def d14(pw):
@@ -296,13 +297,14 @@ def d14(pw):
 
 def d15(pw):
     d = Demo(pw, 15, 'ask-messy-help-chat')
-    d.click('.tabbtn[data-tab="howto"]', 900)
-    d.cap('Questions? Ask Messy. No AI needed, it answers from built-in help', 2000)
+    d.cap('Questions? Messy lives in the corner. Click him to open the help chat', 2000)
+    d.click('#messyBtn', 900)
     d.type('#chatIn', 'how do I stop the window popping up', delay=32)
     d.pg.keyboard.press('Enter'); d.pg.wait_for_timeout(1800)
-    d.cap('Pre-written answers for the most common questions', 1800)
+    d.cap('Ready-made answers to the most common questions. Click Messy again to close', 1800)
     d.type('#chatIn', 'is it free?', delay=40)
     d.pg.keyboard.press('Enter'); d.pg.wait_for_timeout(2200)
+    d.click('#messyBtn', 900)
     d.finish()
 
 DEMOS = [d01, d02, d03, d04, d05, d06, d07, d08, d09, d10, d11, d12, d13, d14, d15]

@@ -509,7 +509,7 @@
     },
     "faq": {
       "title": "Ask Messy",
-      "greeting": "Hi, I'm Messy. Ask me anything about ASKmessy. I answer from built-in help, so no AI needs to be connected.",
+      "greeting": "Hi, I'm Messy. Ask me anything about ASKmessy.",
       "placeholder": "Type a question...",
       "send": "Ask",
       "suggested": "Try asking",

@@ -25,7 +25,6 @@ No terminal? Open the app, go to the **Connect** tab, pick your AI app and copy 
 
 | Tab | What it does |
 |---|---|
-| **Ask Messy** | A help chat with ready-made answers. No AI needed |
 | **Project** | Keeps follow-up messages in one line, so the AI remembers what came before |
 | **Budget** | Enter your plan and cost once. See % used and how much you can spend per day to last the month |
 | **Connect** | Copy-ready setup prompts for every supported AI app |
@@ -49,3 +48,5 @@ Use the language menu in the top bar. Ready now: English and Swedish. To add you
 - **Nothing is connected:** run `node setup.js` again, or use the Connect tab.
 - **Port busy:** ASKmessy tries the next free port automatically. Set `PM_PORT` to choose one.
 - **Everything stays on your computer.** Nothing is sent anywhere unless you turn on an optional AI helper yourself.
+
+**Questions?** Click Messy in the bottom right corner of the app. He answers from built-in help and folds down again when you click him.
