@@ -24,6 +24,14 @@
     {
       "name": "at",
       "description": "Opens ASKmessy, waits until you press Send, then returns the finished prompt to your AI."
+    },
+    {
+      "name": "at_report",
+      "description": "Lets your AI report back what it did, so follow-up prompts build on it."
+    },
+    {
+      "name": "at_style",
+      "description": "Lets your AI save a custom style (template) that you can use with @ name: your message."
     }
   ],
   "keywords": [
