@@ -216,6 +216,9 @@ Ange din månadsbudget en gång. Den följer förbrukningen, visar takt och dags
 ![Demo 13](docs/demos/13-connect-any-ai.gif)
 Välj din app, kopiera den färdiga prompten och klistra in den i den AI:n. [MP4](docs/demos/13-connect-any-ai.mp4)
 
+- 📘 **Steg-för-steg-guide:** [docs/HOW_TO.md](docs/HOW_TO.md) (finns också i appen, under fliken **Guide**)
+- 🌍 **Språk:** Engelska som standard. Byt språk uppe i appens topprad.
+
 ## Vanliga frågor
 
 **Är det verkligen gratis?** Ja. MIT-licens, inget konto, ingen betalversion.

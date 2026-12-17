@@ -442,7 +442,8 @@
       "line": "Project",
       "budget": "Budget",
       "connect": "Connect",
-      "settings": "Settings"
+      "settings": "Settings",
+      "howto": "How to"
     },
     "firstRun": {
       "text": "Not connected to an AI yet.",
@@ -482,6 +483,19 @@
         "chat": "Act as AskBetter. When my message starts with @, do NOT carry it out yet. Instead rewrite my rough text into one excellent prompt for yourself, using these tags: <role>, <task>, <context>, <constraints>, <steps> (phases if it is a build), <output>. Keep my intent and every detail, fix spelling, and mark anything you assume as an assumption. Ask at most 3 short questions only if something essential is missing. Show the finished prompt in a code block and wait for my \"go\" before doing the task."
       },
       "testText": "@ say hello"
+    },
+    "howto": {
+      "title": "How to use AskBetter",
+      "s1": "Type @ before a rough message in your AI chat, then send it.",
+      "s2": "This window opens with your message rewritten. The AI waits, so no tokens are spent.",
+      "s3": "Edit the text, pick a style, set a token budget if you like.",
+      "s4": "Press Send (or let the countdown finish). The improved prompt goes back to your AI.",
+      "s5": "Use Project to keep follow-ups in one line, and Budget to make your plan last all month.",
+      "tip": "Stuck? Open Connect and copy the ready-made setup prompt into your AI.",
+      "guide": "Full guide on GitHub"
+    },
+    "lang": {
+      "label": "Language"
     }
   },
   "setup": {

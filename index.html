@@ -103,11 +103,13 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
   <span id="pill" class="pill"></span>
   <span class="sp"></span>
   <nav id="nav">
+    <button class="tabbtn" data-tab="howto" data-i18n="nav.howto"></button>
     <button class="tabbtn" data-tab="line" data-i18n="nav.line"></button>
     <button class="tabbtn" data-tab="budget" data-i18n="nav.budget"></button>
     <button class="tabbtn" data-tab="connect" data-i18n="nav.connect"></button>
     <button class="tabbtn" data-tab="settings" data-i18n="nav.settings"></button>
   </nav>
+  <select id="hdrLang" data-i18n-title="lang.label" aria-label="Language"></select>
   <select id="hist" data-i18n-title="history.title"></select>
 </header>
 <div id="banner" class="banner" data-i18n-html="banner"></div>
@@ -142,6 +144,13 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 
 <aside id="drawer">
   <div class="dhead"><b id="dtitle"></b><button class="mini" id="dclose">✕</button></div>
+
+  <div class="panel" data-panel="howto">
+    <h3 data-i18n="howto.title"></h3>
+    <ol class="steps"><li data-i18n="howto.s1"></li><li data-i18n="howto.s2"></li><li data-i18n="howto.s3"></li><li data-i18n="howto.s4"></li><li data-i18n="howto.s5"></li></ol>
+    <div class="hint" data-i18n="howto.tip"></div>
+    <p><a href="https://github.com/hugowallsten/promptmeister/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="howto.guide"></a></p>
+  </div>
 
   <div class="panel" data-panel="line">
     <div id="lineEmpty" class="hint" data-i18n="line.empty"></div>
@@ -255,19 +264,20 @@ let uiLang = 'en', session = null, dirty = false, lastAuto = '', aiTimer = null,
 let sx = { questions: [], answers: [] };
 let tplBefore = null, phBefore = null, cdTimer = null, lastMeta = null;
 const T = (k, v) => E.t(uiLang, k, v);
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- i18n ---------- */
 function resolveUiLang() {
   const codes = E.codes();
   if (settings.uiLang && codes.includes(settings.uiLang)) return settings.uiLang;
-  const nav = (navigator.language || 'en').toLowerCase().split('-')[0];
-  return codes.includes(nav) ? nav : (codes.includes('en') ? 'en' : codes[0]);
+  return codes.includes('en') ? 'en' : codes[0]; // English is the base language; change it in the header
 }
 function buildLangSelects() {
   const info = E.localeInfo();
-  $('uiLang').innerHTML = `<option value="">${T('opt.auto')}</option>` + info.map((l) => `<option value="${l.code}">${l.name}</option>`).join('');
+  $('uiLang').innerHTML = info.map((l) => `<option value="${l.code}">${l.name}</option>`).join('');
   $('lang').innerHTML = `<option value="auto">${T('opt.auto')}</option>` + info.map((l) => `<option value="${l.code}">${l.name}</option>`).join('');
-  $('uiLang').value = settings.uiLang || ''; $('lang').value = settings.lang || 'auto';
+  const langOpts = info.map((l) => `<option value="${esc(l.code)}">${esc(l.name)}</option>`).join('');
+  $('hdrLang').innerHTML = langOpts; $('uiLang').value = $('hdrLang').value = uiLang; $('lang').value = settings.lang || 'auto';
 }
 const MAIN_TPL = ['auto', 'phased', 'claude', 'costar', 'bugfix', 'research'];
 function buildChips() {
@@ -320,7 +330,9 @@ let saveT;
 function changed() { try { renderPlan(); } catch (e) {} clearTimeout(saveT); saveT = setTimeout(() => fetch('/api/settings', { method: 'POST', body: JSON.stringify(settings) }).catch(() => {}), 300); render(); }
 BOOLS.forEach((k) => $(k).addEventListener('change', () => { settings[k] = $(k).checked; changed(); }));
 TEXTS.forEach((k) => $(k).addEventListener('input', () => { settings[k] = $(k).value; changed(); }));
-$('uiLang').addEventListener('change', () => { settings.uiLang = $('uiLang').value; changed(); applyI18n(); });
+const setUiLang = (v) => { settings.uiLang = v; changed(); applyI18n(); $('uiLang').value = $('hdrLang').value = uiLang; if (drawerTab) $('dtitle').textContent = T('nav.' + drawerTab); };
+$('uiLang').addEventListener('change', () => setUiLang($('uiLang').value));
+$('hdrLang').addEventListener('change', () => setUiLang($('hdrLang').value));
 $('phases').addEventListener('input', () => { settings.phases = Math.max(1, Math.min(7, +$('phases').value || 4)); changed(); });
 $('budget').addEventListener('input', () => { settings.budget = Math.max(0, +$('budget').value || 0); changed(); });
 $('replyBudget').addEventListener('input', () => { settings.replyBudget = Math.max(0, +$('replyBudget').value || 0); changed(); });
@@ -368,7 +380,7 @@ function updateTokbar(text) {
   const c = TK.cost(rg.mid, reply, settings.priceIn, settings.priceOut);
   $('tokCost').textContent = c ? T('tok.cost', { total: fmtNum(c.total), a: fmtNum(c.input), b: fmtNum(c.output) }) : T('tok.noPrice');
   const parts = TK.sections(text, tm).sort((a, b) => b.tokens - a.tokens).slice(0, 4);
-  $('tokParts').innerHTML = parts.length ? `<b>${T('tok.parts')}:</b> ` + parts.map((p) => `<span>${p.name.replace(/</g, '&lt;')} ${p.tokens}</span>`).join('') : '';
+  $('tokParts').innerHTML = parts.length ? `<b>${T('tok.parts')}:</b> ` + parts.map((p) => `<span>${esc(p.name)} ${p.tokens}</span>`).join('') : '';
 }
 function buildTokModels() {
   const TK = E.tokens;
@@ -399,15 +411,15 @@ function renderLine() {
   const sel = $('lineSel'), t = curThread();
   if (line.mode !== 'new' && line.mode !== 'none' && !t) line.mode = 'new';
   const lab = (x) => `${x.tag ? '#' + x.tag + ' · ' : ''}${x.title}${x.chat && x.chat.label ? ' · ' + x.chat.label : ''}${x.status === 'done' ? ' ✓' : ''}`;
-  sel.innerHTML = `<option value="new">${T('line.new')}</option><option value="none">${T('line.none')}</option>` + threads.filter((x) => x.status !== 'archived').map((x) => `<option value="${x.id}">${lab(x).replace(/</g, '&lt;')}</option>`).join('');
+  sel.innerHTML = `<option value="new">${T('line.new')}</option><option value="none">${T('line.none')}</option>` + threads.filter((x) => x.status !== 'archived').map((x) => `<option value="${x.id}">${esc(lab(x))}</option>`).join('');
   sel.value = line.mode;
-  $('tagList').innerHTML = [...new Set(threads.map((x) => x.tag).filter(Boolean))].map((x) => `<option value="${x.replace(/"/g, '')}">`).join('');
+  $('tagList').innerHTML = [...new Set(threads.map((x) => x.tag).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join('');
   $('lineTitle').style.display = line.mode === 'none' ? 'none' : ''; $('lineTag').style.display = line.mode === 'none' ? 'none' : '';
   $('lineTitle').value = t ? t.title : line.title; $('lineTag').value = t ? t.tag : line.tag;
   $('lineBody').style.display = t ? '' : 'none'; $('lineEmpty').style.display = t ? 'none' : '';
   if (t) {
     $('lineChat').value = (t.chat && t.chat.label) || ''; $('lineClient').textContent = [t.chat && t.chat.client, t.chat && t.chat.model].filter(Boolean).join(' · ');
-    $('lineHist').innerHTML = t.history.map((h) => `<div><b>${h.kind === 'reply' ? T('line.ai') : T('line.you')}:</b> ${String(h.text).replace(/</g, '&lt;')}</div>`).join('');
+    $('lineHist').innerHTML = t.history.map((h) => `<div><b>${h.kind === 'reply' ? T('line.ai') : T('line.you')}:</b> ${esc(String(h.text))}</div>`).join('');
     $('lineNext').value = t.next || '';
     $('lineDone').textContent = t.status === 'done' ? T('line.reopen') : T('line.done');
   }
@@ -627,7 +639,7 @@ $('testCopy').onclick = () => copyText(T('connect.testText'));
 async function refreshClients() {
   try {
     const c = (await (await fetch('/api/clients')).json()).clients;
-    $('connStatus').innerHTML = c.length ? `<span class="ok">✓ ${T('connect.connected')}</span> ${c.slice(0, 4).map((x) => x.name.replace(/</g, '&lt;')).join(', ')}` : T('connect.notYet');
+    $('connStatus').innerHTML = c.length ? `<span class="ok">✓ ${T('connect.connected')}</span> ${c.slice(0, 4).map((x) => esc(x.name)).join(', ')}` : T('connect.notYet');
     $('firstrun').classList.toggle('show', !c.length && !session && !localStorage.getItem('pmFirstDismissed'));
   } catch (e) {}
 }

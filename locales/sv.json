@@ -451,7 +451,8 @@
       "line": "Projekt",
       "budget": "Budget",
       "connect": "Koppla",
-      "settings": "Inställningar"
+      "settings": "Inställningar",
+      "howto": "Guide"
     },
     "firstRun": {
       "text": "Inte kopplad till någon AI än.",
@@ -491,6 +492,19 @@
         "chat": "Agera som AskBetter. När mitt meddelande börjar med @ ska du INTE utföra det än. Skriv i stället om min slarviga text till en utmärkt prompt åt dig själv, med taggarna <role>, <task>, <context>, <constraints>, <steps> (faser om det är ett bygge), <output>. Behåll min avsikt och alla detaljer, rätta stavning och markera allt du antar som antagande. Ställ högst 3 korta frågor bara om något viktigt saknas. Visa den färdiga prompten i ett kodblock och vänta på mitt \"kör\" innan du gör uppgiften."
       },
       "testText": "@ säg hej"
+    },
+    "howto": {
+      "title": "Så använder du AskBetter",
+      "s1": "Skriv @ före ett slarvigt meddelande i din AI-chatt och skicka det.",
+      "s2": "Det här fönstret öppnas med ditt meddelande omskrivet. AI:n väntar, så inga tokens går åt.",
+      "s3": "Ändra texten, välj stil och sätt en tokenbudget om du vill.",
+      "s4": "Tryck Skicka (eller låt nedräkningen gå klart). Den förbättrade prompten går tillbaka till din AI.",
+      "s5": "Använd Projekt för att hålla uppföljningar i en linje, och Budget för att din plan ska räcka hela månaden.",
+      "tip": "Kört fast? Öppna Koppla och kopiera den färdiga installationsprompten till din AI.",
+      "guide": "Hela guiden på GitHub"
+    },
+    "lang": {
+      "label": "Språk"
     }
   },
   "setup": {

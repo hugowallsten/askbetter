@@ -29,7 +29,7 @@ You write a rough message to your AI, like *"fix login bug it crashes"*. AI answ
 
 While you edit, your AI **waits and uses nothing**. It is free, needs no account, and everything stays on your computer.
 
-<sub>Keywords: prompt engineering, prompt improver, MCP server, token counter, ChatGPT, Claude, Gemini, Llama, Cursor, Ollama, CO-STAR.</sub>
+<sub>Keywords: prompt engineering, prompt improver, prompt optimizer, prompt generator, prompt rewriter, MCP server, Model Context Protocol, token counter, token budget, LLM cost calculator, ChatGPT, Claude, Claude Desktop, Claude Code, Gemini, Llama, Mistral, Qwen, DeepSeek, Cursor, Windsurf, VS Code, Ollama, LM Studio, CO-STAR, free, open source, runs locally.</sub>
 
 ## Set it up in 3 steps
 
@@ -215,6 +215,9 @@ Set your monthly budget once. It tracks usage, shows your pace and daily share, 
 ### 13. Connect any AI in 3 steps
 ![Demo 13](docs/demos/13-connect-any-ai.gif)
 Pick your app, copy the ready-made prompt, paste it into that AI. [MP4](docs/demos/13-connect-any-ai.mp4)
+
+- 📘 **Step-by-step guide:** [docs/HOW_TO.md](docs/HOW_TO.md) (also inside the app, in the **How to** tab)
+- 🌍 **Language:** English by default. Switch language in the top bar of the app.
 
 ## Questions
 
