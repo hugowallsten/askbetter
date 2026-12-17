@@ -444,7 +444,7 @@
       "budget": "Budget",
       "connect": "Connect",
       "settings": "Settings",
-      "howto": "How to",
+      "howto": "Ask Messy",
       "styles": "Styles"
     },
     "firstRun": {
@@ -486,16 +486,6 @@
       },
       "testText": "@ say hello"
     },
-    "howto": {
-      "title": "How Messy helps you",
-      "s1": "Type @ before a rough message in your AI chat, then send it.",
-      "s2": "This window opens with your message rewritten. The AI waits, so no tokens are spent.",
-      "s3": "Edit the text, pick a style, set a token budget if you like.",
-      "s4": "Press Send (or let the countdown finish). The improved prompt goes back to your AI.",
-      "s5": "Use Project to keep follow-ups in one line, and Budget to make your plan last all month.",
-      "tip": "Stuck? Open Connect and copy the ready-made setup prompt into your AI.",
-      "guide": "Full guide on GitHub"
-    },
     "lang": {
       "label": "Language"
     },
@@ -516,6 +506,135 @@
       "delete": "Delete",
       "saved": "Saved. Use it with: @ {id}: your message",
       "err": "Add a name and instructions."
+    },
+    "faq": {
+      "title": "Ask Messy",
+      "greeting": "Hi, I'm Messy. Ask me anything about ASKmessy. I answer from built-in help, so no AI needs to be connected.",
+      "placeholder": "Type a question...",
+      "send": "Ask",
+      "suggested": "Try asking",
+      "related": "You could also ask",
+      "fallback": "I'm not sure about that one. Try different words, or pick a question below. You can also open an issue on GitHub.",
+      "you": "You",
+      "messy": "Messy",
+      "guide": "Full guide on GitHub",
+      "items": {
+        "i01": {
+          "q": "How do I use ASKmessy?",
+          "a": "In your AI chat, type `@` in front of a rough message and send it. This window opens with a clear version. Change it if you like, then press Send. It goes straight back to your AI.",
+          "k": "use how start work @ type message basics begin"
+        },
+        "i02": {
+          "q": "How do I connect it to my AI?",
+          "a": "Windows: double-click `ASKmessy.bat`. Mac or Linux: run `node setup.js` in the folder. Then restart your AI app. Not working? Open the Connect tab, pick your app, and copy the ready-made prompt into your AI.",
+          "k": "connect install setup claude cursor gemini codex install add register"
+        },
+        "i03": {
+          "q": "Does it use my AI's tokens while I edit?",
+          "a": "No. Your AI waits while this window is open, so nothing is spent. Tokens are only used after you press Send, like any normal message.",
+          "k": "tokens cost spend waiting pause free usage"
+        },
+        "i04": {
+          "q": "Is it free? Do I need an account?",
+          "a": "It is free and open source (MIT licence). There is no account, no sign-up and no subscription.",
+          "k": "free price cost account licence license sign subscription pay money pay paying"
+        },
+        "i05": {
+          "q": "Does my text leave my computer?",
+          "a": "No. ASKmessy runs on your computer and only listens locally. Nothing is sent anywhere unless you turn on the optional AI helper yourself in Settings.",
+          "k": "privacy private data send leave cloud safe secure local offline"
+        },
+        "i06": {
+          "q": "The window does not open when I type @",
+          "a": "Restart your AI app and try again. Check that Settings has Open this window by itself turned on. You can always open ASKmessy from the desktop shortcut or by running `ASKmessy.bat`. Your AI keeps waiting until you press Send.",
+          "k": "window open popup pop not working broken start appear show"
+        },
+        "i07": {
+          "q": "How do I stop the window from popping up?",
+          "a": "Go to Settings and turn off Open this window by itself. Then your AI waits quietly. Open ASKmessy from the shortcut when you are ready to read and edit.",
+          "k": "popup pop automatically automatic open window review stop hide disable"
+        },
+        "i08": {
+          "q": "What are styles?",
+          "a": "A style tells Messy how to rewrite your message. Start with a style name: `@ research: best CRM`, `@ messy bug login crashes` or `@ /write email to Anna`. Built in: research, build, write, bug, think, quick, clean.",
+          "k": "style styles template templates research bug write prefix"
+        },
+        "i09": {
+          "q": "How do I make my own style?",
+          "a": "Ask your AI: Make an ASKmessy style called weekly report. It saves it with the at_style tool. Or open the Styles tab, give it a name and write the instructions with `{{text}}` where your message goes. Then type `@ weekly-report: your notes`.",
+          "k": "own custom create make new style template styles write"
+        },
+        "i10": {
+          "q": "Which AI apps work with it?",
+          "a": "Any app that supports MCP tools: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Gemini CLI, LM Studio and Codex CLI. The Connect tab has a guide for each one and for any other app.",
+          "k": "apps which work support compatible claude chatgpt gemini cursor windsurf vscode lm studio codex model"
+        },
+        "i11": {
+          "q": "Can I use it with a chatbot that has no tools?",
+          "a": "Yes. In the Connect tab pick Chatbot without tools and copy the prompt into the chat. You can also type your rough text here and press Copy, then paste the improved message into any chat.",
+          "k": "chatgpt chatbot no tools website web copy paste browser"
+        },
+        "i12": {
+          "q": "How do I set a token budget?",
+          "a": "Open the Budget tab. Set Prompt and Reply limits, and ASKmessy trims the least important parts to fit. Add your model prices to see the cost.",
+          "k": "token budget limit limits trim cost price max length short"
+        },
+        "i13": {
+          "q": "How does the monthly budget work?",
+          "a": "In the Budget tab enter your plan in money or tokens and the reset day. ASKmessy tracks what you send, shows how much is used, and suggests a daily amount so it lasts the month. Tick Auto-fit to let the limits follow your plan.",
+          "k": "monthly month plan budget usage days daily left percent used"
+        },
+        "i14": {
+          "q": "What is a Project (line)?",
+          "a": "A Project keeps follow-up prompts together, so your AI remembers what came before. Pick or name one next to the input. Your AI can report back what it did, and the next prompt builds on it.",
+          "k": "project line thread follow follow-up followup remember history tag chat"
+        },
+        "i15": {
+          "q": "How do I change the language?",
+          "a": "Use the language menu in the top bar. English is the default and Swedish is included. To add another language, add one JSON file in the locales folder.",
+          "k": "language languages swedish english translate translation locale svenska"
+        },
+        "i16": {
+          "q": "How accurate is the token counter?",
+          "a": "It is an estimate, usually within 10 to 20 percent. It adapts to the model family you pick. For an exact count with Claude, add your Anthropic API key and use Count exactly.",
+          "k": "token counter accurate accuracy count estimate exact"
+        },
+        "i17": {
+          "q": "What is auto-send?",
+          "a": "Auto-send sends your prompt after a few seconds if you touch nothing. Any key or click stops the countdown. Set the seconds in Settings. 0 turns it off.",
+          "k": "auto send countdown automatic seconds timer"
+        },
+        "i18": {
+          "q": "Where is my data stored?",
+          "a": "In a folder called .askmessy in your home folder: settings, usage, projects and your own styles. Delete the folder to reset everything. Nothing is stored online.",
+          "k": "data stored where folder files settings reset delete history save"
+        },
+        "i19": {
+          "q": "How do I update ASKmessy?",
+          "a": "Download the newest version from GitHub (or run git pull), then run `ASKmessy.bat` or `node setup.js` again. Your settings and styles stay.",
+          "k": "update upgrade new version latest pull download"
+        },
+        "i20": {
+          "q": "The port is busy or it will not start",
+          "a": "ASKmessy tries the next free port by itself. Make sure Node.js 18 or newer is installed, then run `ASKmessy.bat` again. To pick a port, set PM_PORT.",
+          "k": "port busy start not starting error node install crash fails"
+        },
+        "i21": {
+          "q": "Does it work on Mac and Linux?",
+          "a": "Yes, run `node setup.js`. Windows is the most tested so far. If something is off, please open an issue on GitHub.",
+          "k": "mac linux macos ubuntu windows platform os"
+        },
+        "i22": {
+          "q": "Who is Messy?",
+          "a": "I am Messy, the helper who tidies up your messy messages. You write however it comes, and I hand your AI a clear task.",
+          "k": "messy who mascot character you name"
+        },
+        "i23": {
+          "q": "I found a bug or want a feature",
+          "a": "Thank you. Please open an issue on the GitHub page for ASKmessy and describe what happened. Screenshots help.",
+          "k": "bug issue report feature request problem github feedback suggestion help"
+        }
+      }
     }
   },
   "setup": {

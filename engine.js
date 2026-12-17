@@ -335,6 +335,26 @@
     return { id, name, desc: String(x.description || x.desc || '').trim().slice(0, 200), body, aliases };
   }
 
+  // ---------- Ask Messy: built-in FAQ matching (no AI) ----------
+  const STOP = new Set('the a an and or of to in on for is are am be do does did how what why where when who can could should would i you it my me we our your this that with from at as not no yes if so but about there their its it\'s och att det som en ett jag du ni vi har kan ska hur vad varf\u00f6r var n\u00e4r vem \u00e4r inte med av f\u00f6r p\u00e5 till om den de min mitt mina din ditt dina'.split(' '));
+  const toks = (s) => (String(s || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => w.length > 1 && !STOP.has(w));
+  function faqMatch(question, items) {
+    const qt = toks(question);
+    const scored = (items || []).map((it, idx) => {
+      const kw = new Set(toks(it.k)), qq = new Set(toks(it.q));
+      let sc = 0;
+      for (const w of qt) {
+        if (kw.has(w)) sc += 3;
+        else if (w.length >= 5 && [...kw].some((x) => x.length >= 5 && x.slice(0, 5) === w.slice(0, 5))) sc += 3;
+        else if (w.length >= 4 && [...kw].some((x) => x.length >= 4 && (x.startsWith(w) || w.startsWith(x)))) sc += 2;
+        if (qq.has(w) || (w.length >= 4 && [...qq].some((x) => x.length >= 4 && (x.startsWith(w) || w.startsWith(x))))) sc += 1.5;
+      }
+      return { idx, score: sc };
+    }).sort((a, b) => b.score - a.score);
+    const best = scored[0] && scored[0].score >= 3 ? scored[0].idx : -1;
+    return { best, related: scored.filter((x) => x.score > 0 && x.idx !== best).slice(0, 3).map((x) => x.idx) };
+  }
+
   function rewrite(raw, settings) {
     const s = Object.assign({}, DEFAULTS, settings || {});
     const customList = Array.isArray(s.styles) ? s.styles : [];
@@ -366,5 +386,5 @@
     return r;
   }
 
-  return { tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, parseStyle, validStyle, slug, STYLE_ALIASES, detectLang, detectIntent, clean, estimateTokens, summarize };
+  return { tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, faqMatch, parseStyle, validStyle, slug, STYLE_ALIASES, detectLang, detectIntent, clean, estimateTokens, summarize };
 });

@@ -25,7 +25,7 @@ No terminal? Open the app, go to the **Connect** tab, pick your AI app and copy 
 
 | Tab | What it does |
 |---|---|
-| **How to** | This guide, inside the app |
+| **Ask Messy** | A help chat with ready-made answers. No AI needed |
 | **Project** | Keeps follow-up messages in one line, so the AI remembers what came before |
 | **Budget** | Enter your plan and cost once. See % used and how much you can spend per day to last the month |
 | **Connect** | Copy-ready setup prompts for every supported AI app |

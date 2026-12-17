@@ -294,11 +294,22 @@ def d14(pw):
     d.cap('Or save your own styles. Your AI can write them for you', 2400)
     d.finish()
 
-DEMOS = [d01, d02, d03, d04, d05, d06, d07, d08, d09, d10, d11, d12, d13, d14]
+def d15(pw):
+    d = Demo(pw, 15, 'ask-messy-help-chat')
+    d.click('.tabbtn[data-tab="howto"]', 900)
+    d.cap('Questions? Ask Messy. No AI needed, it answers from built-in help', 2000)
+    d.type('#chatIn', 'how do I stop the window popping up', delay=32)
+    d.pg.keyboard.press('Enter'); d.pg.wait_for_timeout(1800)
+    d.cap('Pre-written answers for the most common questions', 1800)
+    d.type('#chatIn', 'is it free?', delay=40)
+    d.pg.keyboard.press('Enter'); d.pg.wait_for_timeout(2200)
+    d.finish()
+
+DEMOS = [d01, d02, d03, d04, d05, d06, d07, d08, d09, d10, d11, d12, d13, d14, d15]
 
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
-    want = {int(a) for a in sys.argv[1:]} or set(range(1, 15))
+    want = {int(a) for a in sys.argv[1:]} or set(range(1, 16))
     with sync_playwright() as pw:
         for i, fn in enumerate(DEMOS, 1):
             if i in want:

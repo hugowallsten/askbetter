@@ -453,7 +453,7 @@
       "budget": "Budget",
       "connect": "Koppla",
       "settings": "Inställningar",
-      "howto": "Guide",
+      "howto": "Fråga Messy",
       "styles": "Stilar"
     },
     "firstRun": {
@@ -495,16 +495,6 @@
       },
       "testText": "@ säg hej"
     },
-    "howto": {
-      "title": "Så använder du ASKmessy",
-      "s1": "Skriv @ före ett slarvigt meddelande i din AI-chatt och skicka det.",
-      "s2": "Det här fönstret öppnas med ditt meddelande omskrivet. AI:n väntar, så inga tokens går åt.",
-      "s3": "Ändra texten, välj stil och sätt en tokenbudget om du vill.",
-      "s4": "Tryck Skicka (eller låt nedräkningen gå klart). Den förbättrade prompten går tillbaka till din AI.",
-      "s5": "Använd Projekt för att hålla uppföljningar i en linje, och Budget för att din plan ska räcka hela månaden.",
-      "tip": "Kört fast? Öppna Koppla och kopiera den färdiga installationsprompten till din AI.",
-      "guide": "Hela guiden på GitHub"
-    },
     "lang": {
       "label": "Språk"
     },
@@ -525,6 +515,135 @@
       "delete": "Ta bort",
       "saved": "Sparat. Använd med: @ {id}: ditt meddelande",
       "err": "Lägg till ett namn och instruktioner."
+    },
+    "faq": {
+      "title": "Fråga Messy",
+      "greeting": "Hej, jag är Messy. Fråga mig vad som helst om ASKmessy. Jag svarar från inbyggd hjälp, så ingen AI behöver vara kopplad.",
+      "placeholder": "Skriv en fråga...",
+      "send": "Fråga",
+      "suggested": "Prova att fråga",
+      "related": "Du kan också fråga",
+      "fallback": "Det vet jag inte riktigt. Prova andra ord eller välj en fråga nedan. Du kan också öppna ett ärende på GitHub.",
+      "you": "Du",
+      "messy": "Messy",
+      "guide": "Hela guiden på GitHub",
+      "items": {
+        "i01": {
+          "q": "Hur använder jag ASKmessy?",
+          "a": "I din AI-chatt skriver du `@` framför ett slarvigt meddelande och skickar det. Det här fönstret öppnas med en tydlig version. Ändra om du vill och tryck sedan Skicka. Den går direkt tillbaka till din AI.",
+          "k": "använda hur starta fungerar @ skriva meddelande grunder"
+        },
+        "i02": {
+          "q": "Hur kopplar jag den till min AI?",
+          "a": "Windows: dubbelklicka på `ASKmessy.bat`. Mac eller Linux: kör `node setup.js` i mappen. Starta sedan om din AI-app. Funkar det inte? Öppna fliken Koppla, välj din app och kopiera den färdiga prompten till din AI.",
+          "k": "koppla installera setup claude cursor gemini codex lägga registrera"
+        },
+        "i03": {
+          "q": "Går det åt tokens medan jag redigerar?",
+          "a": "Nej. Din AI väntar medan fönstret är öppet, så ingenting förbrukas. Tokens går åt först när du trycker Skicka, som vid vilket vanligt meddelande som helst.",
+          "k": "tokens kostnad förbrukas väntar paus gratis"
+        },
+        "i04": {
+          "q": "Är det gratis? Behöver jag konto?",
+          "a": "Det är gratis och öppen källkod (MIT-licens). Inget konto, ingen registrering och ingen prenumeration.",
+          "k": "gratis pris kostnad konto licens registrering prenumeration betala kostar pengar"
+        },
+        "i05": {
+          "q": "Lämnar min text datorn?",
+          "a": "Nej. ASKmessy körs på din dator och lyssnar bara lokalt. Ingenting skickas någonstans om du inte själv slår på den valfria AI-hjälpen i Inställningar.",
+          "k": "integritet privat data skickas lämnar moln säker lokalt offline"
+        },
+        "i06": {
+          "q": "Fönstret öppnas inte när jag skriver @",
+          "a": "Starta om din AI-app och försök igen. Kolla att Inställningar har Öppna det här fönstret av sig självt påslaget. Du kan alltid öppna ASKmessy från genvägen på skrivbordet eller köra `ASKmessy.bat`. Din AI väntar tills du trycker Skicka.",
+          "k": "fönster öppnas poppar funkar inte trasig starta visas"
+        },
+        "i07": {
+          "q": "Hur slutar fönstret poppa upp?",
+          "a": "Gå till Inställningar och stäng av Öppna det här fönstret av sig självt. Då väntar din AI tyst. Öppna ASKmessy från genvägen när du är redo att läsa och redigera.",
+          "k": "poppa popup automatiskt öppna fönster granska sluta dölja stänga av"
+        },
+        "i08": {
+          "q": "Vad är stilar?",
+          "a": "En stil talar om för Messy hur ditt meddelande ska skrivas om. Börja med ett stilnamn: `@ research: bästa CRM`, `@ messy bug inloggningen kraschar` eller `@ /write mejl till Anna`. Inbyggda: research, build, write, bug, think, quick, clean.",
+          "k": "stil stilar mall mallar research bug write prefix"
+        },
+        "i09": {
+          "q": "Hur gör jag en egen stil?",
+          "a": "Be din AI: Skapa en ASKmessy-stil som heter veckorapport. Den sparar den med verktyget at_style. Eller öppna fliken Stilar, ge den ett namn och skriv instruktionerna med `{{text}}` där ditt meddelande ska stå. Skriv sedan `@ veckorapport: dina anteckningar`.",
+          "k": "egen egna skapa göra ny stil mall stilar skriva"
+        },
+        "i10": {
+          "q": "Vilka AI-appar funkar?",
+          "a": "Alla appar som stöder MCP-verktyg: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Gemini CLI, LM Studio och Codex CLI. Fliken Koppla har en guide för varje app och för andra appar.",
+          "k": "appar vilka funkar stöd kompatibel claude chatgpt gemini cursor windsurf vscode lm studio codex modell"
+        },
+        "i11": {
+          "q": "Kan jag använda den med en chattbot utan verktyg?",
+          "a": "Ja. I fliken Koppla väljer du Chattbot utan verktyg och kopierar prompten till chatten. Du kan också skriva din slarviga text här och trycka Kopiera, och sedan klistra in det förbättrade meddelandet i vilken chatt som helst.",
+          "k": "chatgpt chattbot inga verktyg webb kopiera klistra webbläsare"
+        },
+        "i12": {
+          "q": "Hur sätter jag en tokenbudget?",
+          "a": "Öppna fliken Budget. Sätt gränser för Prompt och Svar, så trimmar ASKmessy de minst viktiga delarna så det ryms. Lägg in din modells priser för att se kostnaden.",
+          "k": "token budget gräns gränser trimma kostnad pris max längd kort"
+        },
+        "i13": {
+          "q": "Hur fungerar månadsbudgeten?",
+          "a": "I fliken Budget anger du din plan i pengar eller tokens och återställningsdag. ASKmessy räknar det du skickar, visar hur mycket som är använt och föreslår ett dagligt belopp så att det räcker hela månaden. Kryssa i Auto-anpassa så följer gränserna din plan.",
+          "k": "månad månadsbudget plan budget användning dagar dagligen kvar procent använt"
+        },
+        "i14": {
+          "q": "Vad är ett Projekt (en linje)?",
+          "a": "Ett Projekt håller ihop uppföljningsprompter, så att din AI minns vad som hänt. Välj eller namnge ett bredvid inmatningen. Din AI kan rapportera vad den gjort, och nästa prompt bygger vidare på det.",
+          "k": "projekt linje tråd uppföljning minns historik tagg chatt"
+        },
+        "i15": {
+          "q": "Hur byter jag språk?",
+          "a": "Använd språkmenyn i topprådet. Engelska är standard och svenska ingår. Vill du lägga till ett språk lägger du till en JSON-fil i mappen locales.",
+          "k": "språk svenska engelska översätta översättning byta"
+        },
+        "i16": {
+          "q": "Hur exakt är tokenräknaren?",
+          "a": "Det är en uppskattning, oftast inom 10 till 20 procent. Den anpassar sig efter modellfamiljen du väljer. För exakt räkning med Claude lägger du in din Anthropic API-nyckel och använder Räkna exakt.",
+          "k": "tokenräknare exakt noggrann räkna uppskattning"
+        },
+        "i17": {
+          "q": "Vad är auto-skicka?",
+          "a": "Auto-skicka skickar din prompt efter några sekunder om du inte rör något. Varje tangent eller klick stoppar nedräkningen. Ställ in sekunderna i Inställningar. 0 stänger av.",
+          "k": "auto skicka nedräkning automatiskt sekunder timer"
+        },
+        "i18": {
+          "q": "Var sparas min data?",
+          "a": "I en mapp som heter .askmessy i din hemmapp: inställningar, användning, projekt och dina egna stilar. Radera mappen för att nollställa allt. Inget sparas online.",
+          "k": "data sparas var mapp filer inställningar nollställa radera historik"
+        },
+        "i19": {
+          "q": "Hur uppdaterar jag ASKmessy?",
+          "a": "Ladda ner senaste versionen från GitHub (eller kör git pull) och kör sedan `ASKmessy.bat` eller `node setup.js` igen. Dina inställningar och stilar finns kvar.",
+          "k": "uppdatera uppgradera ny version senaste hämta ladda"
+        },
+        "i20": {
+          "q": "Porten är upptagen eller den startar inte",
+          "a": "ASKmessy provar nästa lediga port själv. Kontrollera att Node.js 18 eller nyare är installerat och kör `ASKmessy.bat` igen. Vill du välja port sätter du PM_PORT.",
+          "k": "port upptagen starta startar inte fel node installera kraschar"
+        },
+        "i21": {
+          "q": "Funkar det på Mac och Linux?",
+          "a": "Ja, kör `node setup.js`. Windows är mest testat hittills. Om något är fel, öppna gärna ett ärende på GitHub.",
+          "k": "mac linux macos ubuntu windows plattform"
+        },
+        "i22": {
+          "q": "Vem är Messy?",
+          "a": "Jag är Messy, hjälparen som städar upp dina slarviga meddelanden. Du skriver som det kommer, och jag ger din AI en tydlig uppgift.",
+          "k": "messy vem maskot karaktär du namn"
+        },
+        "i23": {
+          "q": "Jag hittade en bugg eller vill ha en funktion",
+          "a": "Tack. Öppna ett ärende på GitHub-sidan för ASKmessy och beskriv vad som hände. Skärmdumpar hjälper.",
+          "k": "bugg ärende rapportera funktion önskemål problem github feedback förslag hjälp"
+        }
+      }
     }
   },
   "setup": {

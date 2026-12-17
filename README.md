@@ -99,6 +99,10 @@ Add this to `claude_desktop_config.json`, then restart Claude:
 
 If your app does not react to a leading `@`, write "run @ on: ..." instead.
 
+## Ask Messy: help without an AI
+
+Stuck? Open the **Ask Messy** tab in the app and type your question, like *"how do I stop the window popping up?"*. Messy answers from built-in help (23 ready-made answers in English and Swedish), so nothing needs to be connected and nothing leaves your computer.
+
 ## Pick a style with @
 
 Start your message with a style name and Messy uses that style. All of these work:
@@ -179,7 +183,7 @@ Tick **Auto-fit** and the prompt and reply budgets follow your plan by themselve
 
 ## See it in action
 
-Fourteen short demos, recorded from the real app. (Each also exists as MP4 in `docs/demos/`.)
+Fifteen short demos, recorded from the real app. (Each also exists as MP4 in `docs/demos/`.)
 
 ### 1. Sloppy in, phased build plan out
 ![Demo 1](docs/demos/01-sloppy-to-build-plan.gif)
@@ -221,6 +225,10 @@ The whole flow: write `@` and a rough message in your AI chat, polish it in the 
 ![Demo 14](docs/demos/14-pick-a-style-with-at.gif)
 Start a message with a style name to choose how Messy rewrites it. [MP4](docs/demos/14-pick-a-style-with-at.mp4)
 
+### 15. Ask Messy, the built-in help chat
+![Demo 15](docs/demos/15-ask-messy-help-chat.gif)
+Questions? Open **Ask Messy** in the app. It answers common questions from built-in help, so no AI needs to be connected. [MP4](docs/demos/15-ask-messy-help-chat.mp4)
+
 ### 10. For coding agents, edit by hand, copy anywhere
 ![Demo 10](docs/demos/10-coding-agent-copy.gif)
 Target Claude Code or Cursor, edit the result, and copy it. Works standalone without any AI connected. [MP4](docs/demos/10-coding-agent-copy.mp4)
@@ -238,7 +246,7 @@ Set your monthly budget once. It tracks usage, shows your pace and daily share, 
 ![Demo 13](docs/demos/13-connect-any-ai.gif)
 Pick your app, copy the ready-made prompt, paste it into that AI. [MP4](docs/demos/13-connect-any-ai.mp4)
 
-- 📘 **Step-by-step guide:** [docs/HOW_TO.md](docs/HOW_TO.md) (also inside the app, in the **How to** tab)
+- 📘 **Step-by-step guide:** [docs/HOW_TO.md](docs/HOW_TO.md) (and the **Ask Messy** help chat inside the app)
 - 🌍 **Language:** English by default. Switch language in the top bar of the app.
 
 ## Questions

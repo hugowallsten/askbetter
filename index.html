@@ -95,6 +95,19 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 .banner{display:none;background:#f6e3a0;border-bottom:1px solid #d3b24e;color:#4a3a08;padding:8px 16px;font-size:14px}
 .banner.show{display:block}
 .banner button{margin-left:8px}
+.panel.on[data-panel="howto"]{display:flex;flex-direction:column;height:calc(100% - 52px)}
+.chatlog{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px;flex:1;min-height:0;overflow-y:auto}
+.chips2,.chatform,.panel[data-panel="howto"] p{flex:none}
+.msg{display:flex;gap:8px;align-items:flex-start;max-width:100%}.msg.you{flex-direction:row-reverse}
+.msg img{width:30px;height:30px;flex:none}
+.bub{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:14px;line-height:1.45;max-width:86%}
+.msg.you .bub{background:var(--acc);color:#fff;border-color:var(--acc)}
+.bub code{background:#efe6bd;border-radius:4px;padding:0 4px;font-size:12.5px;color:var(--text)}.msg.you .bub code{background:#a1721e;color:#fff}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chips2 button{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--text);text-align:left}
+.chips2 button:hover{border-color:var(--acc2)}
+.chips2 .lbl{font-size:12px;color:var(--mute);width:100%;text-transform:uppercase;letter-spacing:.6px}
+.chatform{display:flex;gap:6px}.chatform input{flex:1}.chatform .big{width:auto;margin:0;padding:0 16px}
 </style>
 </head>
 <body>
@@ -147,10 +160,10 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
   <div class="dhead"><b id="dtitle"></b><button class="mini" id="dclose">✕</button></div>
 
   <div class="panel" data-panel="howto">
-    <h3 data-i18n="howto.title"></h3>
-    <ol class="steps"><li data-i18n="howto.s1"></li><li data-i18n="howto.s2"></li><li data-i18n="howto.s3"></li><li data-i18n="howto.s4"></li><li data-i18n="howto.s5"></li></ol>
-    <div class="hint" data-i18n="howto.tip"></div>
-    <p><a href="https://github.com/hugowallsten/askmessy/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="howto.guide"></a></p>
+    <div class="chatlog" id="chatLog"></div>
+    <div class="chips2" id="chatChips"></div>
+    <form id="chatForm" class="chatform"><input type="text" id="chatIn" autocomplete="off" data-i18n-ph="faq.placeholder"><button type="submit" class="big" id="chatSend" data-i18n="faq.send"></button></form>
+    <p><a href="https://github.com/hugowallsten/askmessy/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="faq.guide"></a></p>
   </div>
 
   <div class="panel" data-panel="styles">
@@ -347,7 +360,7 @@ let saveT;
 function changed() { try { renderPlan(); } catch (e) {} clearTimeout(saveT); saveT = setTimeout(() => fetch('/api/settings', { method: 'POST', body: JSON.stringify(settings) }).catch(() => {}), 300); render(); }
 BOOLS.forEach((k) => $(k).addEventListener('change', () => { settings[k] = $(k).checked; changed(); }));
 TEXTS.forEach((k) => $(k).addEventListener('input', () => { settings[k] = $(k).value; changed(); }));
-const setUiLang = (v) => { settings.uiLang = v; changed(); applyI18n(); $('uiLang').value = $('hdrLang').value = uiLang; if (drawerTab) $('dtitle').textContent = T('nav.' + drawerTab); };
+const setUiLang = (v) => { settings.uiLang = v; changed(); applyI18n(); $('uiLang').value = $('hdrLang').value = uiLang; if (drawerTab) $('dtitle').textContent = T('nav.' + drawerTab); if (drawerTab === 'howto') chatInit(); };
 $('uiLang').addEventListener('change', () => setUiLang($('uiLang').value));
 $('hdrLang').addEventListener('change', () => setUiLang($('hdrLang').value));
 $('phases').addEventListener('input', () => { settings.phases = Math.max(1, Math.min(7, +$('phases').value || 4)); changed(); });
@@ -614,6 +627,7 @@ function openDrawer(tab) {
   if (tab === 'line') renderLine();
   if (tab === 'budget') renderPlan();
   if (tab === 'styles') renderStyles();
+  if (tab === 'howto') { chatInit(); setTimeout(() => $('chatIn').focus(), 50); }
 }
 function closeDrawer() {
   drawerTab = null; clearInterval(connTimer);
@@ -624,6 +638,35 @@ document.querySelectorAll('.tabbtn').forEach((b) => { b.onclick = () => openDraw
 $('dclose').onclick = closeDrawer;
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerTab && !cdTimer) closeDrawer(); });
 
+
+
+/* ---------- Ask Messy: built-in help chat (no AI needed) ---------- */
+const FAQ_N = 23, FAQ_SUGGEST = [1, 2, 6, 9, 4, 5];
+let chatStarted = false, chatLang = '';
+const faqItems = () => Array.from({ length: FAQ_N }, (_, i) => { const k = 'faq.items.i' + String(i + 1).padStart(2, '0'); return { q: T(k + '.q'), a: T(k + '.a'), k: T(k + '.k') }; });
+const rich = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+function chatAdd(who, html) {
+  const d = document.createElement('div'); d.className = 'msg ' + who;
+  d.innerHTML = (who === 'messy' ? '<img src="/logo.svg" alt="">' : '') + '<div class="bub">' + html + '</div>';
+  $('chatLog').appendChild(d); $('chatLog').scrollTop = $('chatLog').scrollHeight;
+}
+function chatChips(ids, label) {
+  const items = faqItems(); $('chatChips').innerHTML = ids.length ? `<div class="lbl">${esc(label)}</div>` + ids.map((i) => `<button type="button" data-i="${i}">${esc(items[i].q)}</button>`).join('') : '';
+  $('chatChips').querySelectorAll('button').forEach((b) => { b.onclick = () => chatAsk(items[+b.dataset.i].q, +b.dataset.i); });
+}
+function chatAsk(q, forced) {
+  q = String(q || '').trim(); if (!q) return;
+  const items = faqItems(); chatAdd('you', esc(q));
+  const m = forced !== undefined ? { best: forced, related: E.faqMatch(q, items).related.filter((x) => x !== forced) } : E.faqMatch(q, items);
+  if (m.best >= 0) { chatAdd('messy', rich(items[m.best].a)); chatChips(m.related, T('faq.related')); }
+  else { chatAdd('messy', esc(T('faq.fallback'))); chatChips(FAQ_SUGGEST.map((n) => n - 1), T('faq.suggested')); }
+}
+function chatInit() {
+  if (chatStarted && chatLang === uiLang) return;
+  chatStarted = true; chatLang = uiLang; $('chatLog').innerHTML = '';
+  chatAdd('messy', esc(T('faq.greeting'))); chatChips(FAQ_SUGGEST.map((n) => n - 1), T('faq.suggested'));
+}
+$('chatForm').onsubmit = (e) => { e.preventDefault(); const v = $('chatIn').value; $('chatIn').value = ''; chatAsk(v); };
 
 /* ---------- your own styles ---------- */
 async function loadStyles() {

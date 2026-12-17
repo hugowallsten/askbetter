@@ -111,3 +111,14 @@ test('styles: custom style fills {{text}} and is protected from built-in names',
   assert.ok(E.validStyle({ name: 'Research', body: 'x' }).error);
   assert.equal(E.rewrite('research: best crm', {}).meta.template, 'research');
 });
+
+test('Ask Messy: FAQ matching finds the right answer without any AI, in both languages', () => {
+  const E = require('../engine.js');
+  for (const [lang, q, expect] of [['en', 'how do i install it', 'connect'], ['en', 'is it free', 'free'], ['sv', 'hur kopplar jag', 'kopplar'], ['en', 'window wont open', 'window']]) {
+    const items = Object.values(require(`../locales/${lang}.json`).ui.faq.items);
+    const m = E.faqMatch(q, items);
+    assert.ok(m.best >= 0, q); assert.match(items[m.best].q.toLowerCase(), new RegExp(expect));
+  }
+  assert.equal(E.faqMatch('gibberish xyz', Object.values(require('../locales/en.json').ui.faq.items)).best, -1);
+  assert.equal(Object.keys(require('../locales/en.json').ui.faq.items).length, 23);
+});
