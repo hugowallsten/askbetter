@@ -17,6 +17,8 @@ A free app that turns your rough message into a clear one, before it reaches Cha
 
 ## Meet Messy
 
+<p align="center"><a href="docs/demos/ASKmessy-tour.mp4"><img src="docs/demos/tour-poster.png" width="760" alt="Watch the 4-minute tour: Messy explains every feature"></a><br><sub><b>Watch the 4-minute tour</b>: Messy talks you through every feature, from connecting your AI to the monthly budget. (Click to play.)</sub></p>
+
 This is Messy. You write messy, and Messy does not mind. **Messy reads what you wrote, tidies it up, and hands your AI a clear task.** Every time you type `@messy`, Messy cleans up your sentence and sends it on.
 
 ## What does it do?
