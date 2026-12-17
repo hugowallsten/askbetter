@@ -79,7 +79,8 @@
       "symptom": "Symptom",
       "extra": "Extra instruktion",
       "aicontext": "Känd kontext (från AI:n)",
-      "answers": "Mina svar på frågor"
+      "answers": "Mina svar på frågor",
+      "thread": "Tidigare i den här linjen"
     },
     "phase": {
       "label": "Fas",
@@ -99,7 +100,8 @@
       "replyBudget": "Håll hela ditt svar inom ca {n} tokens: kortfattat, inga upprepningar eller utfyllnad. Räcker det inte: prioritera det viktigaste och säg vad du utelämnade.",
       "replyBudgetPhase": "Håll varje fas-svar inom ca {n} tokens: kortfattat, inga upprepningar eller utfyllnad. Räcker det inte: prioritera det viktigaste och säg vad du utelämnade.",
       "noScope": "Bygg inte mer än det som efterfrågas. Föreslå extra idéer i slutet istället för att bygga dem.",
-      "bugfixNoTouch": "Rör inget som inte hänger ihop med felet."
+      "bugfixNoTouch": "Rör inget som inte hänger ihop med felet.",
+      "continue": "Bygg vidare på förra resultatet: gör inte om det som är klart, behåll tidigare beslut om jag inte säger annat, och påpeka om min nya begäran krockar med dem."
     },
     "planDoc": "Förstå & planera",
     "planDesc": "Läs befintliga filer/kod, bekräfta hur du förstått målet, lista antaganden och öppna frågor, föreslå upplägg och fasplan. Skriv ingen kod ännu.",
@@ -172,6 +174,12 @@
         "Sammanfatta vad som byggts, hur man kör det, kända begränsningar och förslag på nästa steg.",
         "Jag kan börja använda det direkt."
       ]
+    },
+    "thread": {
+      "intro": "Det här är en uppföljning i linjen \"{title}\" (steg {n} är gjort). Fortsätt härifrån.",
+      "lastPrompt": "Min förra prompt:",
+      "lastReply": "Ditt resultat förra gången (sammanfattning):",
+      "next": "Återstår:"
     }
   },
   "ui": {
@@ -204,7 +212,9 @@
       "autoSendTip": "Skickar automatiskt efter N sekunder om du inte rör något. Allt du skriver eller klickar stoppar nedräkningen. 0 = av.",
       "detail": "Detalj",
       "phases": "Faser",
-      "off": "av"
+      "off": "av",
+      "tokModel": "Räkna för",
+      "tokModelTip": "Vilken modellfamilj token-uppskattningen är kalibrerad för. Uppskattningen är ca ±10–15 %."
     },
     "detail": {
       "short": "Kort",
@@ -222,21 +232,26 @@
       "keepOriginal": "Bifoga min ursprungliga text",
       "autoCopy": "Kopiera automatiskt vid Skicka",
       "llm": "AI-omskrivning (djupare)",
-      "llmModel": "Modell (tom = första)"
+      "llmModel": "Modell (tom = första)",
+      "ctxWindow": "Kontextfönster (tokens, 0 = typiskt för modellen)",
+      "priceIn": "Pris per 1M inmatnings-tokens (din valuta)",
+      "priceOut": "Pris per 1M utmatnings-tokens (din valuta)",
+      "mcpUrl": "MCP-adress för klienter som tar en länk"
     },
     "ph": {
       "role": "t.ex. senior Unity-utvecklare"
     },
     "opt": {
       "auto": "Auto",
-      "xml": "XML-taggar (Claude)",
+      "xml": "XML-taggar",
       "md": "Markdown-rubriker",
-      "chat": "Chatt (Claude/GPT)",
-      "agent": "Kodagent (Claude Code, Cursor)",
+      "chat": "Chatt (Claude, GPT, Gemini ...)",
+      "agent": "Kodagent (Claude Code, Cursor, Codex ...)",
       "llmOff": "Av – snabb mall, gratis",
       "llmOllama": "Ollama (lokal, gratis)",
       "llmLmstudio": "LM Studio (lokal, gratis)",
-      "llmAnthropic": "Anthropic API (kostar tokens)"
+      "llmAnthropic": "Anthropic API (kostar tokens)",
+      "llmOpenai": "OpenAI-kompatibelt API (kostar tokens)"
     },
     "llm": {
       "found": "Hittat på datorn → {list}",
@@ -246,7 +261,8 @@
       "noModels": "inga modeller",
       "notRunning": "ej igång",
       "keyFound": "finns",
-      "keyMissing": "saknas (sätt ANTHROPIC_API_KEY)"
+      "keyMissing": "saknas (sätt API-nyckeln, se README)",
+      "openai": "OpenAI-kompatibelt: {v}"
     },
     "in": {
       "heading": "Skriv slarvigt",
@@ -307,8 +323,8 @@
         "hint": "Plan → bygg → verifiera, med stopp mellan faser"
       },
       "claude": {
-        "name": "Claude XML",
-        "hint": "Anthropics rekommenderade struktur"
+        "name": "XML-taggar",
+        "hint": "Taggar i Anthropics stil; funkar bra med alla modeller"
       },
       "costar": {
         "name": "CO-STAR",
@@ -337,7 +353,8 @@
       "clean": {
         "name": "Bara städa",
         "hint": "Rättar och rensar, ändrar inte strukturen"
-      }
+      },
+      "more": "Fler mallar…"
     },
     "trimStep": {
       "keepOriginal": "tog bort ursprunglig text",
@@ -347,13 +364,133 @@
       "ctxShort": "kortade AI-kontexten",
       "phases2": "färre faser (2)",
       "rtf": "bytte till kort RTF-mall",
-      "ctxHard": "kortade AI-kontexten kraftigt"
+      "ctxHard": "kortade AI-kontexten kraftigt",
+      "threadShort": "kortade ned sammanfattningen av tidigare steg",
+      "threadMin": "kapade sammanfattningen av tidigare steg hårt"
     },
     "llmErr": {
       "no_model": "ingen modell hittades",
-      "no_key": "ANTHROPIC_API_KEY saknas",
+      "no_key": "API-nyckel saknas (se README)",
       "off": "AI-läge är avstängt",
       "http": "tjänsten svarade {status}"
+    },
+    "tok": {
+      "range": "prompt ~{mid} tokens ({lo}–{hi})",
+      "reply": "svar ≤ {n}",
+      "ctx": "{pct}% av {ctx} kontext",
+      "cost": "≈ {total} ({a} prompt + {b} svar)",
+      "noPrice": "ange priser under Budget för att se kostnad",
+      "exact": "Räkna exakt",
+      "exactDone": "exakt: {n} tokens (bara prompten, av Anthropic)",
+      "exactErr": "exakt räkning går inte: {msg}",
+      "parts": "Största delarna",
+      "estimate": "uppskattning ±{pct}%",
+      "free": "gratis",
+      "plan": "Månad: {pct}% förbrukat · {perDay} per dag",
+      "short": "~{mid} tokens"
+    },
+    "plan": {
+      "heading": "Månadsbudget & förbrukning",
+      "unit": "Planen är i",
+      "unitMoney": "pengar (använder dina priser)",
+      "unitTokens": "tokens",
+      "amount": "Budget per månad",
+      "resetDay": "Nollställs dag i månaden",
+      "ppd": "Prompter per dag (förväntat)",
+      "ratio": "Svaret är × promptens storlek",
+      "adjust": "Redan förbrukat i perioden",
+      "auto": "Anpassa prompt- och svarsbudget automatiskt efter min plan",
+      "apply": "Använd som budget",
+      "addPh": "förbrukning att lägga till",
+      "add": "Lägg till",
+      "undo": "Ångra senaste",
+      "clear": "Nollställ logg",
+      "confirmClear": "Radera all loggad förbrukning?",
+      "applied": "Budgetar satta från din plan",
+      "off": "Ange en månadsbudget ovan så följer Promptmeister din förbrukning och planerar resten av månaden.",
+      "used": "Förbrukat {used} av {amount} ({pct}%)",
+      "time": "{pct}% av perioden har gått · {days} dagar kvar · nollställs {date}",
+      "perDay": "Rättvis andel per dag: {perDay} · kvar idag: {today}",
+      "projected": "I den här takten förbrukar du {proj} ({pct}% av budgeten)",
+      "status": {
+        "ok": "På rätt spår: budgeten räcker hela perioden.",
+        "close": "Nära gränsen i den här takten. Överväg kortare prompter.",
+        "fast": "För snabbt: i den här takten tar budgeten slut före periodens slut.",
+        "over": "Budgeten är slut för den här perioden."
+      },
+      "suggest": "Förslag för {n} prompter per dag: prompt ≤ {p} tokens, svar ≤ {r} tokens.",
+      "tooSmall": "Din dagsandel är för liten för en användbar prompt. Sänk antalet prompter per dag eller höj budgeten.",
+      "needPrices": "Ange dina priser under Budget för att planera i pengar, eller byt planen till tokens.",
+      "note": "Räknar prompter som skickas eller kopieras här, med uppskattade svar. Förbrukning någon annanstans (andra chattar, abonnemang) syns inte: lägg till den manuellt eller under \"Redan förbrukat\". Verklig tokenåtgång varierar, så håll marginal."
+    },
+    "line": {
+      "heading": "Linje",
+      "new": "➕ Ny linje",
+      "none": "⛔ Spåra inte",
+      "titlePh": "namn på linjen",
+      "tagPh": "#tagg",
+      "details": "Detaljer",
+      "chat": "Chatt:",
+      "chatPh": "vilken chatt/konversation",
+      "ai": "AI",
+      "you": "Du",
+      "pasteLabel": "Vad AI:n svarade (klistra in, eller så rapporterar AI:n själv). Promptmeister sparar en kort sammanfattning så din nästa uppföljning bygger på den:",
+      "pastePh": "Klistra in AI:ns svar eller en sammanfattning…",
+      "nextPh": "Återstår / nästa steg (valfritt)",
+      "save": "Spara",
+      "done": "Markera klar",
+      "reopen": "Öppna igen",
+      "export": "Exportera (.md)",
+      "delete": "Radera linje",
+      "saved": "Sparat i linjen",
+      "confirmDelete": "Radera den här linjen och dess historik?",
+      "empty": "Välj eller starta en linje på Skriv-skärmen. En linje minns vad AI:n gjorde, så uppföljningar bygger vidare på det.",
+      "history": "Historik"
+    },
+    "nav": {
+      "line": "Linje",
+      "budget": "Budget",
+      "connect": "Koppla",
+      "settings": "Inställningar"
+    },
+    "firstRun": {
+      "text": "Inte kopplad till någon AI än.",
+      "btn": "Koppla en AI"
+    },
+    "budget": {
+      "limits": "Gränser",
+      "prices": "Priser och storlek"
+    },
+    "group": {
+      "how": "Hur AI:n ska jobba",
+      "look": "Språk och format",
+      "ai": "Smartare omskrivning (valfritt)"
+    },
+    "connect": {
+      "intro": "Koppla vilken AI-app som helst i 3 steg. Välj app, kopiera prompten, klistra in den i den AI:n.",
+      "pick": "Vilken app?",
+      "copy": "Kopiera prompten",
+      "test": "Testa sedan med:",
+      "connected": "Kopplad:",
+      "notYet": "Inte kopplad än. Gör stegen nedan och starta sedan om appen.",
+      "app": {
+        "other": "Annan AI-app (länk)",
+        "chat": "Chatbot utan verktyg"
+      },
+      "step1": "Kopiera prompten nedan.",
+      "step2": "Klistra in den i {app} och skicka.",
+      "step3": "Starta om {app} och skriv sedan: @ säg hej",
+      "step2chat": "Klistra in den som egna instruktioner, eller som första meddelandet i en chatt.",
+      "step3chat": "Skriv @ före ett slarvigt meddelande: AI:n visar en färdig prompt och väntar på ditt \"kör\".",
+      "alt": "Vill du göra det själv? Windows: dubbelklicka på setup.bat. Alla system: node setup.js --client={id}",
+      "altLink": "Länken fungerar bara medan Promptmeister körs (det här fönstret).",
+      "prompt": {
+        "agent": "Koppla den gratis MCP-servern Promptmeister till {app} åt mig.\n\nProgrammet finns på den här datorn (kräver Node.js 18 eller nyare): {dir}\n1. Kör i den mappen: node setup.js --client={id}\n2. Om mappen inte finns, kör först: git clone https://github.com/JARVD/promptmeister.git och använd den mappen.\n3. Om setup.js inte klarar det, lägg till en MCP-server för hand i {app}: namn \"at\", kommando \"{node}\", argument [\"{server}\", \"--mcp\"].\n\nÄndra inget annat. Säg åt mig att starta om {app} när du är klar. Jag testar sedan genom att skriva: @ säg hej",
+        "config": "Koppla den gratis MCP-servern Promptmeister till {app} åt mig.\n\nLägg till den här posten i objektet \"mcpServers\" i filen {file} (skapa filen om den saknas, behåll alla befintliga poster, gör en säkerhetskopia först):\n\n{json}\n\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
+        "link": "Lägg till en MCP-server i {app}.\nTyp: Streamable HTTP\nNamn: at\nURL: {url}\n\n(Promptmeister måste köra på min dator, vilket den gör just nu.)\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
+        "chat": "Agera som Promptmeister. När mitt meddelande börjar med @ ska du INTE utföra det än. Skriv i stället om min slarviga text till en utmärkt prompt åt dig själv, med taggarna <role>, <task>, <context>, <constraints>, <steps> (faser om det är ett bygge), <output>. Behåll min avsikt och alla detaljer, rätta stavning och markera allt du antar som antagande. Ställ högst 3 korta frågor bara om något viktigt saknas. Visa den färdiga prompten i ett kodblock och vänta på mitt \"kör\" innan du gör uppgiften."
+      },
+      "testText": "@ säg hej"
     }
   },
   "setup": {
@@ -372,6 +509,11 @@
     "launching": "Startar Promptmeister...",
     "appHint": "Appen finns nu som \"Promptmeister\" på skrivbordet och i Startmenyn.",
     "promptDesc": "Öppna Promptmeister och förfina din prompt innan den körs",
-    "promptArgText": "Din slarviga text"
+    "promptArgText": "Din slarviga text",
+    "clientOk": "✓ {name}: \"at\" tillagd i {file} (backup: .bak). Starta om {name}.",
+    "clientOkCli": "✓ {name}: \"at\" tillagd. Starta om {name}.",
+    "clientMissing": "– {name} hittades inte (hoppar över).",
+    "clientErr": "✗ {name}: {msg}",
+    "urlHint": "Andra MCP-klienter: peka dem på kommandot ovan, eller på länken http://127.0.0.1:4747/mcp medan Promptmeister körs. Se docs/CONNECT.md."
   }
 }

@@ -57,3 +57,72 @@ test('MCP handshake, tool call that waits, resumes and returns the sent prompt',
     assert.strictEqual(bad.status, 403);
   } finally { s.p.kill(); }
 });
+
+test('Streamable HTTP MCP at /mcp works without stdio (any client that takes a URL)', async () => {
+  const port = PORT + 100;
+  const p = spawn(process.execPath, [path.join(__dirname, '..', 'server.js'), '--ui'],
+    { env: { ...process.env, PM_NO_OPEN: '1', PM_PORT: String(port), PM_CALL_WAIT_S: '1', HOME: require('os').tmpdir(), USERPROFILE: require('os').tmpdir() } });
+  const url = `http://127.0.0.1:${port}/mcp`;
+  const rpc = async (o) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(o) }); return { status: r.status, body: r.status === 202 ? null : await r.json() }; };
+  try {
+    await sleep(600);
+    const init = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } } });
+    assert.ok(init.body.result.capabilities.tools);
+    assert.strictEqual((await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
+    assert.strictEqual((await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).body.result.tools[0].name, 'at');
+    const first = await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'at', arguments: { text: 'http hello' } } });
+    const sid = /session="([a-f0-9]+)"/.exec(first.body.result.content[0].text)[1];
+    const again = rpc({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'at', arguments: { session: sid } } });
+    await sleep(150);
+    await fetch(`http://127.0.0.1:${port}/api/send`, { method: 'POST', body: JSON.stringify({ id: sid, text: 'FINAL OVER HTTP' }) });
+    assert.match((await again).body.result.content[0].text, /FINAL OVER HTTP/);
+    assert.strictEqual((await fetch(url)).status, 405);
+    const batch = await fetch(url, { method: 'POST', body: JSON.stringify([{ jsonrpc: '2.0', id: 7, method: 'ping' }, { jsonrpc: '2.0', id: 8, method: 'tools/list' }]) });
+    assert.strictEqual((await batch.json()).length, 2);
+    const evil = await fetch(url, { method: 'POST', headers: { origin: 'http://evil.example' }, body: '{}' });
+    assert.strictEqual(evil.status, 403);
+  } finally { p.kill(); }
+});
+
+test('Lines: follow-ups remember the thread, AI reports back, state flows into the next prompt', async () => {
+  const port = PORT + 200, home = require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'pm-'));
+  const p = spawn(process.execPath, [path.join(__dirname, '..', 'server.js'), '--ui'],
+    { env: { ...process.env, PM_NO_OPEN: '1', PM_PORT: String(port), PM_CALL_WAIT_S: '1', HOME: home, USERPROFILE: home } });
+  const url = `http://127.0.0.1:${port}`;
+  const rpc = async (o) => (await (await fetch(url + '/mcp', { method: 'POST', body: JSON.stringify(o) })).json());
+  const post = async (u, b) => (await fetch(url + u, { method: 'POST', body: JSON.stringify(b) })).json();
+  try {
+    await sleep(600);
+    await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'TestClient' } } });
+    assert.ok((await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).result.tools.some((t) => t.name === 'at_report'));
+    // first prompt starts a new line
+    const a = await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'at', arguments: { text: 'build a shop', chat: 'Server shop', model: 'test-model' } } });
+    const sid = /session="([a-f0-9]+)"/.exec(a.result.content[0].text)[1];
+    const fin = rpc({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'at', arguments: { session: sid } } });
+    await sleep(150);
+    const sent = await post('/api/send', { id: sid, text: 'FIRST PROMPT', line: { mode: 'new', title: 'Shop', tag: 'webshop' } });
+    assert.strictEqual(sent.line.title, 'Shop');
+    const txt = (await fin).result.content[0].text;
+    assert.match(txt, /FIRST PROMPT/); assert.match(txt, /at_report/);
+    const tid = /id=([a-f0-9]+)\]/.exec(txt)[1];
+    // the AI reports what it did
+    const rep = await rpc({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'at_report', arguments: { thread: tid, summary: 'Made Next.js project with product list.', next: 'payments' } } });
+    assert.match(rep.result.content[0].text, /Saved/);
+    let list = (await (await fetch(url + '/api/threads')).json()).threads;
+    assert.strictEqual(list[0].turns, 1); assert.match(list[0].lastReply, /Next\.js/); assert.strictEqual(list[0].next, 'payments');
+    assert.strictEqual(list[0].chat.client, 'TestClient'); assert.strictEqual(list[0].chat.label, 'Server shop'); assert.strictEqual(list[0].tag, 'webshop');
+    // follow-up from the same chat is matched to the line automatically
+    const b = await rpc({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'at', arguments: { text: 'add stripe', chat: 'Server shop' } } });
+    const pend = (await (await fetch(url + '/api/pending')).json()).pending[0];
+    assert.strictEqual(pend.thread, tid); assert.strictEqual(pend.threadFound, true);
+    // ...and the engine builds a follow-up that carries the AI's result
+    const E = require('../engine.js');
+    const r = E.rewrite('add stripe', { thread: { title: 'Shop', turns: list[0].turns, lastReply: list[0].lastReply, next: list[0].next } });
+    assert.match(r.prompt, /Next\.js project/); assert.match(r.prompt, /<thread>/);
+    // explicit thread by tag, export, delete
+    const exp = await (await fetch(url + '/api/threads/export?id=' + tid)).text();
+    assert.match(exp, /FIRST PROMPT/);
+    await post('/api/threads', { action: 'delete', id: tid });
+    assert.strictEqual((await (await fetch(url + '/api/threads')).json()).threads.length, 0);
+  } finally { p.kill(); }
+});

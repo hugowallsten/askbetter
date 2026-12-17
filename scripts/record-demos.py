@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records the 10 README demos: scripted real sessions of the Promptmeister UI.
+"""Records the 13 README demos: scripted real sessions of the Promptmeister UI.
 
 Requires: python3, `pip install playwright && playwright install chromium`, ffmpeg, node.
 Usage:    python3 scripts/record-demos.py [demo-number ...]
@@ -16,9 +16,9 @@ INIT_JS = r"""
 (() => {
   const css = document.createElement('style');
   css.textContent = `
-  #pm-cur{position:fixed;z-index:100000;width:20px;height:20px;border-radius:50%;background:rgba(124,92,255,.85);border:2px solid #fff;pointer-events:none;transform:translate(-50%,-50%);transition:transform .08s;left:-50px;top:-50px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  #pm-cur{position:fixed;z-index:100000;width:20px;height:20px;border-radius:50%;background:rgba(123,83,17,.85);border:2px solid #fff;pointer-events:none;transform:translate(-50%,-50%);transition:transform .08s;left:-50px;top:-50px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
   #pm-cur.down{transform:translate(-50%,-50%) scale(.6)}
-  #pm-cap{position:fixed;z-index:100001;top:9px;left:50%;transform:translateX(-50%);background:#7c5cff;color:#fff;padding:7px 18px;border-radius:99px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);max-width:80vw;text-align:center;opacity:0;transition:opacity .25s}
+  #pm-cap{position:fixed;z-index:100001;top:9px;left:50%;transform:translateX(-50%);background:#7b5311;color:#fff;padding:7px 18px;border-radius:99px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);max-width:80vw;text-align:center;opacity:0;transition:opacity .25s}
   #pm-cap.on{opacity:1}
   #pm-ret{position:fixed;z-index:100002;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,86vw);background:#0b0d12;border:2px solid #2fd18a;border-radius:14px;padding:16px 20px;color:#e8eaf0;font:13px/1.5 ui-monospace,Consolas,monospace;box-shadow:0 10px 50px rgba(0,0,0,.7);white-space:pre-wrap;display:none}
   #pm-ret b{display:block;color:#2fd18a;font:700 14px system-ui,sans-serif;margin-bottom:8px}`;
@@ -121,11 +121,11 @@ def d02(pw):
     d.type('#in', 'write a short email to my landlord that the dishwasher is broken, polite but firm, i want it fixed this week', delay=32)
     d.pg.wait_for_timeout(1400)
     d.cap('Switch template with one click: RTF', 300)
-    d.click('.chip[data-id="rtf"]', 1500)
-    d.cap('Claude XML', 300)
+    d.pg.select_option('#tplMore', 'rtf'); d.pg.wait_for_timeout(1500)
+    d.cap('XML tags', 300)
     d.click('.chip[data-id="claude"]', 1500)
     d.cap('Or just clean up the text', 300)
-    d.click('.chip[data-id="clean"]', 1800)
+    d.pg.select_option('#tplMore', 'clean'); d.pg.wait_for_timeout(1800)
     d.finish()
 
 def d03(pw):
@@ -141,16 +141,21 @@ def d04(pw):
     d.cap('Research request', 700)
     d.type('#in', 'compare the best laptops for students under 800 usd and find sources', delay=32)
     d.cap('Multiple searches, primary sources, links and dates', 1800)
-    d.click('details.more summary', 500)
+    d.click('.tabbtn[data-tab="settings"]', 600)
     d.pg.select_option('#format', 'md'); d.cap('Prefer Markdown headings over XML tags?', 1700)
     d.scroll_out(300, 900)
     d.finish()
 
 def d05(pw):
-    d = Demo(pw, 5, 'token-budget', settings={'phases': 6})
+    d = Demo(pw, 5, 'token-budget', settings={'phases': 6, 'priceIn': 3, 'priceOut': 15, 'tokModel': 'claude', 'replyBudget': 1500})
     d.cap('A big phased prompt…', 500)
     d.type('#in', 'build a todo app with react and supabase, login with google, shared lists, must work on mobile', delay=26)
     d.pg.wait_for_timeout(900)
+    d.cap('Token calculator: range, context use and cost for your model', 1800)
+    d.pg.select_option('#tokModel', 'gpt'); d.pg.wait_for_timeout(1300)
+    d.cap('Pick another model: the numbers change', 400)
+    d.pg.select_option('#tokModel', 'llama'); d.pg.wait_for_timeout(1500)
+    d.click('.tabbtn[data-tab="budget"]', 600)
     d.cap('Set a token budget for the prompt: 600', 400)
     d.set_num('#budget', 600, 1500)
     d.cap('300: it trims the least important parts first', 400)
@@ -162,6 +167,7 @@ def d05(pw):
 def d06(pw):
     d = Demo(pw, 6, 'phases-and-pause')
     d.type('#in', 'build a personal finance tracker with python', delay=32)
+    d.click('.tabbtn[data-tab="settings"]', 600)
     d.cap('How many build phases? 2…', 400)
     d.set_num('#phases', 2, 1200)
     d.cap('…or 7', 300)
@@ -202,7 +208,7 @@ def d09(pw):
     d = Demo(pw, 9, 'any-language', locale='sv-SE')
     d.cap('Interface and prompt language are separate settings', 1500)
     d.type('#in', 'skriv ett kort och trevligt mejl till kunden att leveransen är försenad', delay=30)
-    d.click('details.more summary', 500)
+    d.click('.tabbtn[data-tab="settings"]', 600)
     d.cap('Interface language → English', 300)
     d.pg.select_option('#uiLang', 'en'); d.pg.wait_for_timeout(1600)
     d.cap('Prompt language → English (your Swedish text is kept)', 300)
@@ -213,7 +219,7 @@ def d09(pw):
 def d10(pw):
     d = Demo(pw, 10, 'coding-agent-copy')
     d.type('#in', 'refactor the payment module, keep the public api, add tests', delay=30)
-    d.click('details.more summary', 500)
+    d.click('.tabbtn[data-tab="settings"]', 600)
     d.cap('Target: a coding agent (Claude Code, Cursor)', 300)
     d.pg.select_option('#target', 'agent'); d.pg.wait_for_timeout(1000)
     d.scroll_out(2000, 1200)
@@ -224,11 +230,58 @@ def d10(pw):
     d.click('#copy', 1800)
     d.finish()
 
-DEMOS = [d01, d02, d03, d04, d05, d06, d07, d08, d09, d10]
+def d11(pw):
+    d = Demo(pw, 11, 'follow-up-lines')
+    d.cap('Start a line: name it and tag it', 900)
+    d.type('#in', 'build a webshop for selling servers with next.js and stripe', delay=26)
+    d.type('#lineTitle', 'Server shop', delay=40)
+    d.type('#lineTag', 'webshop', delay=40)
+    d.cap('Copy it (or press Send: the AI starts right away)', 500)
+    d.click('#copy', 1200)
+    d.cap('The AI answers. Paste its answer, or let it report back itself over MCP', 1200)
+    d.click('#lineMore', 500)
+    d.type('#lineReply', 'Created a Next.js project with a product list and cart.\n- pages done\n- still open: payments', delay=22)
+    d.click('#lineSave', 900)
+    d.click('#lineMore', 400)
+    d.cap('Now a short follow-up…', 500)
+    d.click('#clear', 300)
+    d.type('#in', 'add stripe payments', delay=45)
+    d.cap('…and the prompt carries what the AI already did: no repeated work', 2600)
+    d.scroll_out(300, 800)
+    d.finish()
+
+def d12(pw):
+    d = Demo(pw, 12, 'monthly-budget-plan', settings={'planAmount': 20, 'planUnit': 'money', 'priceIn': 3, 'priceOut': 15, 'tokModel': 'claude', 'planPromptsPerDay': 10})
+    now = int(time.time() * 1000)
+    ent = [{'t': now - (i + 1) * 86400000 + 3600000, 'pt': 1500, 'rt': 4500, 'c': 0.6, 'src': 'send', 'model': 'claude'} for i in range(12)]
+    json.dump(ent, open(os.path.join(d.home, '.promptmeister-at', 'usage.json'), 'w'))
+    d.pg.reload(); d.pg.wait_for_timeout(900)
+    d.cap('Tell it your monthly budget and prices once', 700)
+    d.click('.tabbtn[data-tab="budget"]', 1500)
+    d.cap('It tracks usage and shows your pace for the month', 2200)
+    d.cap('Fair share per day, and the budgets that make it last', 2200)
+    d.click('#autoBudget', 900)
+    d.click('.tabbtn[data-tab="budget"]', 500)
+    d.type('#in', 'summarize this contract and list the risks', delay=38)
+    d.cap('Auto-fit: prompt and reply budgets follow your plan', 2200)
+    d.finish()
+
+def d13(pw):
+    d = Demo(pw, 13, 'connect-any-ai')
+    d.cap('Connect any AI in 3 steps', 800)
+    d.click('.tabbtn[data-tab="connect"]', 900)
+    d.cap('1. Pick your app', 400)
+    d.click('.appbtn:nth-child(3)', 1200)
+    d.cap('2. Copy the ready-made prompt…', 400)
+    d.click('#connCopy', 1400)
+    d.cap('3. Paste it into that AI, restart it, type: @ say hello', 2600)
+    d.finish()
+
+DEMOS = [d01, d02, d03, d04, d05, d06, d07, d08, d09, d10, d11, d12, d13]
 
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
-    want = {int(a) for a in sys.argv[1:]} or set(range(1, 11))
+    want = {int(a) for a in sys.argv[1:]} or set(range(1, 14))
     with sync_playwright() as pw:
         for i, fn in enumerate(DEMOS, 1):
             if i in want:

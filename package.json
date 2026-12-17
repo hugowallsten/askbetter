@@ -1,7 +1,7 @@
 {
   "name": "promptmeister",
   "version": "1.0.0",
-  "description": "@ Promptmeister: write sloppy, get a great prompt. An MCP server and desktop window that rewrites your rough message with proven templates before your AI sees it.",
+  "description": "@ Promptmeister: free local MCP server for any AI model (Claude, GPT, Gemini, Llama). Write sloppy, get a great prompt, with templates, token counter and budget.",
   "license": "MIT",
   "author": "JARVD",
   "private": true,
@@ -40,7 +40,15 @@
     "token-budget",
     "developer-tools",
     "desktop-app",
-    "zero-dependencies"
+    "zero-dependencies",
+    "token-counter",
+    "token-calculator",
+    "openai",
+    "gemini",
+    "llama",
+    "ollama",
+    "chatgpt",
+    "mcp-client"
   ],
   "homepage": "https://github.com/JARVD/promptmeister#readme",
   "repository": {

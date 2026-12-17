@@ -70,7 +70,8 @@
       "symptom": "Symptom",
       "extra": "Extra instruction",
       "aicontext": "Known context (from the AI)",
-      "answers": "My answers to questions"
+      "answers": "My answers to questions",
+      "thread": "Earlier in this line"
     },
     "phase": {
       "label": "Phase",
@@ -90,7 +91,8 @@
       "replyBudget": "Keep your whole answer within about {n} tokens: concise, no repetition or filler. If that is not enough, prioritize what matters most and say what you left out.",
       "replyBudgetPhase": "Keep each phase reply within about {n} tokens: concise, no repetition or filler. If that is not enough, prioritize what matters most and say what you left out.",
       "noScope": "Do not build more than what is asked. Suggest extra ideas at the end instead of building them.",
-      "bugfixNoTouch": "Do not touch anything unrelated to the bug."
+      "bugfixNoTouch": "Do not touch anything unrelated to the bug.",
+      "continue": "Build on the previous result: do not redo finished work, keep earlier decisions unless I say otherwise, and point out if my new request conflicts with them."
     },
     "planDoc": "Understand and plan",
     "planDesc": "Read existing files/code, confirm how you understood the goal, list assumptions and open questions, propose the approach and phase plan. Write no code yet.",
@@ -163,6 +165,12 @@
         "Summarize what was built, how to run it, known limitations and suggested next steps.",
         "I can start using it right away."
       ]
+    },
+    "thread": {
+      "intro": "This is a follow-up in the line \"{title}\" (step {n} done). Continue from here.",
+      "lastPrompt": "My previous prompt:",
+      "lastReply": "Your result last time (summary):",
+      "next": "Still open:"
     }
   },
   "ui": {
@@ -195,7 +203,9 @@
       "autoSendTip": "Sends automatically after N seconds if you touch nothing. Any typing or click stops the countdown. 0 = off.",
       "detail": "Detail",
       "phases": "Phases",
-      "off": "off"
+      "off": "off",
+      "tokModel": "Count for",
+      "tokModelTip": "Which model family the token estimate is calibrated for. Estimates are about ±10–15 %."
     },
     "detail": {
       "short": "Short",
@@ -213,21 +223,26 @@
       "keepOriginal": "Attach my original text",
       "autoCopy": "Copy automatically on Send",
       "llm": "AI rewrite (deeper)",
-      "llmModel": "Model (empty = first)"
+      "llmModel": "Model (empty = first)",
+      "ctxWindow": "Context window (tokens, 0 = typical for model)",
+      "priceIn": "Price per 1M input tokens (your currency)",
+      "priceOut": "Price per 1M output tokens (your currency)",
+      "mcpUrl": "MCP URL for clients that take a link"
     },
     "ph": {
       "role": "e.g. senior Unity developer"
     },
     "opt": {
       "auto": "Auto",
-      "xml": "XML tags (Claude)",
+      "xml": "XML tags",
       "md": "Markdown headings",
-      "chat": "Chat (Claude/GPT)",
-      "agent": "Coding agent (Claude Code, Cursor)",
+      "chat": "Chat (Claude, GPT, Gemini ...)",
+      "agent": "Coding agent (Claude Code, Cursor, Codex ...)",
       "llmOff": "Off – fast template, free",
       "llmOllama": "Ollama (local, free)",
       "llmLmstudio": "LM Studio (local, free)",
-      "llmAnthropic": "Anthropic API (costs tokens)"
+      "llmAnthropic": "Anthropic API (costs tokens)",
+      "llmOpenai": "OpenAI-compatible API (costs tokens)"
     },
     "llm": {
       "found": "Found on this computer → {list}",
@@ -237,7 +252,8 @@
       "noModels": "no models",
       "notRunning": "not running",
       "keyFound": "found",
-      "keyMissing": "missing (set ANTHROPIC_API_KEY)"
+      "keyMissing": "missing (set the API key, see README)",
+      "openai": "OpenAI-compatible: {v}"
     },
     "in": {
       "heading": "Write sloppy",
@@ -298,8 +314,8 @@
         "hint": "Plan → build → verify, with stops between phases"
       },
       "claude": {
-        "name": "Claude XML",
-        "hint": "Anthropic's recommended structure"
+        "name": "XML tags",
+        "hint": "Anthropic-style tags; works well with any model"
       },
       "costar": {
         "name": "CO-STAR",
@@ -328,7 +344,8 @@
       "clean": {
         "name": "Just clean up",
         "hint": "Fixes and tidies, keeps the structure"
-      }
+      },
+      "more": "More templates…"
     },
     "trimStep": {
       "keepOriginal": "dropped original text",
@@ -338,13 +355,133 @@
       "ctxShort": "shortened AI context",
       "phases2": "fewer phases (2)",
       "rtf": "switched to short RTF template",
-      "ctxHard": "cut AI context hard"
+      "ctxHard": "cut AI context hard",
+      "threadShort": "shortened earlier-steps summary",
+      "threadMin": "cut earlier-steps summary hard"
     },
     "llmErr": {
       "no_model": "no model found",
-      "no_key": "ANTHROPIC_API_KEY is missing",
+      "no_key": "API key is missing (see README)",
       "off": "AI mode is off",
       "http": "the service answered {status}"
+    },
+    "tok": {
+      "range": "prompt ~{mid} tokens ({lo}–{hi})",
+      "reply": "reply ≤ {n}",
+      "ctx": "{pct}% of {ctx} context",
+      "cost": "≈ {total} ({a} prompt + {b} reply)",
+      "noPrice": "add prices under Budget to see cost",
+      "exact": "Count exactly",
+      "exactDone": "exact: {n} tokens (prompt only, by Anthropic)",
+      "exactErr": "exact count unavailable: {msg}",
+      "parts": "Biggest parts",
+      "estimate": "estimate ±{pct}%",
+      "free": "free",
+      "plan": "Month: {pct}% used · {perDay} per day",
+      "short": "~{mid} tokens"
+    },
+    "plan": {
+      "heading": "Monthly budget & usage",
+      "unit": "Plan is in",
+      "unitMoney": "money (uses your prices)",
+      "unitTokens": "tokens",
+      "amount": "Budget per month",
+      "resetDay": "Resets on day of month",
+      "ppd": "Prompts per day (expected)",
+      "ratio": "Reply is × the prompt size",
+      "adjust": "Already used this period",
+      "auto": "Auto-fit prompt and reply budgets to my plan",
+      "apply": "Apply to budgets",
+      "addPh": "usage to add",
+      "add": "Add usage",
+      "undo": "Undo last",
+      "clear": "Reset log",
+      "confirmClear": "Delete all logged usage?",
+      "applied": "Budgets set from your plan",
+      "off": "Enter a monthly budget above and Promptmeister will track your usage and plan the rest of the month.",
+      "used": "Used {used} of {amount} ({pct}%)",
+      "time": "{pct}% of the period has passed · {days} days left · resets {date}",
+      "perDay": "Fair share per day: {perDay} · left today: {today}",
+      "projected": "At this pace you will use {proj} ({pct}% of the budget)",
+      "status": {
+        "ok": "On track: the budget will last the whole period.",
+        "close": "Close to the limit at this pace. Consider shorter prompts.",
+        "fast": "Too fast: at this pace the budget runs out before the period ends.",
+        "over": "Budget used up for this period."
+      },
+      "suggest": "Suggested for {n} prompts per day: prompt ≤ {p} tokens, reply ≤ {r} tokens.",
+      "tooSmall": "Your daily share is too small for a useful prompt. Lower the prompts per day or raise the budget.",
+      "needPrices": "Enter your prices under Budget to plan in money, or switch the plan to tokens.",
+      "note": "Counts prompts sent or copied here, with replies estimated. Usage elsewhere (other chats, subscriptions) is not seen: add it manually or in \"Already used\". Real token use varies, so keep a margin."
+    },
+    "line": {
+      "heading": "Line",
+      "new": "➕ New line",
+      "none": "⛔ Don't track",
+      "titlePh": "name of this line",
+      "tagPh": "#tag",
+      "details": "Details",
+      "chat": "Chat:",
+      "chatPh": "which chat/conversation",
+      "ai": "AI",
+      "you": "You",
+      "pasteLabel": "What the AI answered (paste it, or the AI reports it itself). Promptmeister keeps a short summary so your next follow-up builds on it:",
+      "pastePh": "Paste the AI's answer or a summary…",
+      "nextPh": "Still open / next step (optional)",
+      "save": "Save",
+      "done": "Mark done",
+      "reopen": "Reopen",
+      "export": "Export (.md)",
+      "delete": "Delete line",
+      "saved": "Saved to the line",
+      "confirmDelete": "Delete this line and its history?",
+      "empty": "Pick or start a line on the Write screen. A line remembers what the AI did, so follow-ups build on it.",
+      "history": "History"
+    },
+    "nav": {
+      "line": "Line",
+      "budget": "Budget",
+      "connect": "Connect",
+      "settings": "Settings"
+    },
+    "firstRun": {
+      "text": "Not connected to an AI yet.",
+      "btn": "Connect an AI"
+    },
+    "budget": {
+      "limits": "Limits",
+      "prices": "Prices and size"
+    },
+    "group": {
+      "how": "How the AI should work",
+      "look": "Language and format",
+      "ai": "Smarter rewrite (optional)"
+    },
+    "connect": {
+      "intro": "Connect any AI app in 3 steps. Pick your app, copy the prompt, paste it into that AI.",
+      "pick": "Which app?",
+      "copy": "Copy the prompt",
+      "test": "Then test with:",
+      "connected": "Connected:",
+      "notYet": "Not connected yet. Do the steps below, then restart your app.",
+      "app": {
+        "other": "Other AI app (link)",
+        "chat": "Chatbot without tools"
+      },
+      "step1": "Copy the prompt below.",
+      "step2": "Paste it into {app} and send it.",
+      "step3": "Restart {app}, then type: @ say hello",
+      "step2chat": "Paste it as custom instructions, or as the first message of a chat.",
+      "step3chat": "Type @ before a rough message: the AI shows a finished prompt and waits for your \"go\".",
+      "alt": "Prefer to do it yourself? Windows: double-click setup.bat. Any system: node setup.js --client={id}",
+      "altLink": "The link only works while Promptmeister is running (this window).",
+      "prompt": {
+        "agent": "Please connect the free Promptmeister MCP server to {app} for me.\n\nThe program is on this computer (needs Node.js 18 or newer): {dir}\n1. In that folder run: node setup.js --client={id}\n2. If the folder does not exist, first run: git clone https://github.com/JARVD/promptmeister.git and use that folder.\n3. If setup.js cannot do it, add an MCP server by hand in {app}: name \"at\", command \"{node}\", arguments [\"{server}\", \"--mcp\"].\n\nChange nothing else. When done, tell me to restart {app}. I will then test it by typing: @ say hello",
+        "config": "Please connect the free Promptmeister MCP server to {app} for me.\n\nAdd this entry to the \"mcpServers\" object in the file {file} (create the file if it is missing, keep every existing entry, make a backup first):\n\n{json}\n\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
+        "link": "Please add an MCP server to {app}.\nType: Streamable HTTP\nName: at\nURL: {url}\n\n(Promptmeister must be running on my computer, which it is right now.)\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
+        "chat": "Act as Promptmeister. When my message starts with @, do NOT carry it out yet. Instead rewrite my rough text into one excellent prompt for yourself, using these tags: <role>, <task>, <context>, <constraints>, <steps> (phases if it is a build), <output>. Keep my intent and every detail, fix spelling, and mark anything you assume as an assumption. Ask at most 3 short questions only if something essential is missing. Show the finished prompt in a code block and wait for my \"go\" before doing the task."
+      },
+      "testText": "@ say hello"
     }
   },
   "setup": {
@@ -363,6 +500,11 @@
     "launching": "Starting Promptmeister...",
     "appHint": "The app is now available as \"Promptmeister\" on your desktop and in the Start menu.",
     "promptDesc": "Open Promptmeister and refine your prompt before it runs",
-    "promptArgText": "Your rough text"
+    "promptArgText": "Your rough text",
+    "clientOk": "✓ {name}: \"at\" added to {file} (backup: .bak). Restart {name}.",
+    "clientOkCli": "✓ {name}: \"at\" added. Restart {name}.",
+    "clientMissing": "– {name} not found (skipping).",
+    "clientErr": "✗ {name}: {msg}",
+    "urlHint": "Other MCP clients: point them at the command above, or at the link http://127.0.0.1:4747/mcp while Promptmeister is running. See docs/CONNECT.md."
   }
 }

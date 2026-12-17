@@ -8,10 +8,13 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  const TK = (typeof module === 'object' && module.exports) ? require('./tokens.js') : globalThis.PMTokens;
+
   const DEFAULTS = {
     template: 'auto', lang: 'auto', detail: 'normal', role: '', tone: '',
     phases: 4, pause: true, askFirst: true, verify: true, sources: false,
-    format: 'xml', target: 'claude', extra: '', keepOriginal: true, budget: 0, replyBudget: 0, autoSend: 0,
+    format: 'xml', target: 'claude', extra: '', keepOriginal: true, budget: 0, replyBudget: 0, autoSend: 0, tokModel: 'generic', ctxWindow: 0, priceIn: 0, priceOut: 0,
+    planUnit: 'money', planAmount: 0, planResetDay: 1, planPromptsPerDay: 10, planReplyRatio: 3, planAdjust: 0, autoBudget: false, threadReport: true,
   };
   const TEMPLATE_IDS = ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'clean'];
   const FALLBACK_LANG = 'en';
@@ -137,7 +140,7 @@
   function phasesBlock(P, s) {
     const seq = PHASE_SEQ[Math.max(1, Math.min(7, +s.phases || 4))];
     const ph = P.phase;
-    const lines = [`${ph.label} 0 — ${P.planDoc}\n${ph.deliver}: ${P.planDesc}\n${ph.done}: ${P.planDone}`];
+    const lines = (s.thread && s.thread.turns > 0) ? [] : [`${ph.label} 0 — ${P.planDoc}\n${ph.deliver}: ${P.planDesc}\n${ph.done}: ${P.planDone}`];
     seq.forEach((k, i) => {
       const [name, deliver, done] = P.phaseLib[k];
       lines.push(`${ph.label} ${i + 1} — ${name}\n${ph.deliver}: ${deliver}\n${ph.done}: ${done}`);
@@ -151,7 +154,8 @@
     const lang = s.lang === 'auto' ? detectLang(text) : s.lang;
     const P = loc(lang).prompt;
     const intent = detectIntent(text);
-    const tpl = s.template === 'auto' ? AUTO[intent] : s.template;
+    const followUp = !!(s.thread && s.thread.turns > 0);
+    const tpl = s.template === 'auto' ? (followUp && AUTO[intent] === 'phased' ? 'claude' : AUTO[intent]) : s.template; // a follow-up is not a new project: no fresh phase plan
     const meta = { lang, intent, template: tpl };
     if (!text) return { prompt: '', meta };
     if (tpl === 'clean') {
@@ -214,6 +218,16 @@
         break;
     }
 
+    const th = s.thread;
+    if (th && th.turns > 0) { // a follow-up in an existing line: tell the model where we are
+      const cut = (x, n) => { x = String(x || '').trim(); return x.length > n ? x.slice(0, n - 1).trim() + '…' : x; };
+      const T = P.thread, lim = +th.limit || 700;
+      const parts = [fmt(T.intro, { title: th.title || '', n: th.turns })];
+      if (th.lastPrompt) parts.push(T.lastPrompt + ' ' + cut(th.lastPrompt, Math.round(lim / 2)));
+      if (th.lastReply) parts.push(T.lastReply + '\n' + cut(th.lastReply, lim));
+      if (th.next) parts.push(T.next + ' ' + cut(th.next, 200));
+      S.unshift({ tag: 'thread', title: P.sections.thread, body: parts.join('\n') });
+    }
     const ai = (s.aiContext || '').trim();
     if (ai) add('aicontext', ai);
     const ans = (s.answers || []).filter((x) => x && x.a && String(x.a).trim());
@@ -224,6 +238,7 @@
     if (tpl === 'phased') rules.push(s.pause ? R.pause : R.noPause);
     if (s.askFirst && !short && tpl !== 'cot') rules.push(R.askFirst);
     if (!short) rules.push(R.assume);
+    if (th && th.turns > 0) rules.push(R.continue);
     if (s.verify && codeish) rules.push(R.verify);
     if (s.sources || tpl === 'research') rules.push(R.sources);
     if (s.target === 'agent' && codeish) rules.push(R.agent);
@@ -240,10 +255,24 @@
     return { prompt, meta, parsed: p };
   }
 
-  const estimateTokens = (s) => Math.ceil((s || '').length / 3.6);
+  /** Short extractive summary of a long AI answer: headings, bullets and first sentences, up to `max` chars. Deterministic, no AI. */
+  function summarize(text, max) {
+    max = max || 700;
+    const t = String(text || '').replace(/```[\s\S]*?```/g, ' [code] ').replace(/\r/g, '').trim();
+    if (t.length <= max) return t;
+    const lines = t.split('\n').map((l) => l.trim()).filter(Boolean);
+    const key = lines.filter((l) => /^(#{1,4}\s|[-*•]\s|\d+[.)]\s)/.test(l));
+    const first = lines.filter((l) => !/^(#{1,4}\s|[-*•]\s|\d+[.)]\s)/.test(l)).slice(0, 2);
+    let out = first.join(' ');
+    for (const l of key) { if ((out + '\n' + l).length > max) break; out += '\n' + l; }
+    return out.length > max ? out.slice(0, max - 1).trim() + '…' : out;
+  }
+
+  const estimateTokens = (s, model) => TK.estimate(s, model || 'generic');
 
   // Token budget: drop the least valuable parts step by step. Returns step ids (UI translates them).
   const TRIM_STEPS = [
+    { id: 'threadShort', apply: (s) => { s.thread = Object.assign({}, s.thread, { limit: 300 }); }, when: (s) => s.thread && s.thread.turns > 0 && (+s.thread.limit || 700) > 300 },
     { id: 'keepOriginal', apply: (s) => { s.keepOriginal = false; } },
     { id: 'verifyAsk', apply: (s) => { s.verify = false; s.askFirst = false; } },
     { id: 'phases3', apply: (s) => { if (s.phases > 3) s.phases = 3; }, when: (s, tpl) => tpl === 'phased' },
@@ -251,6 +280,7 @@
     { id: 'ctxShort', apply: (s) => { s.aiContext = (s.aiContext || '').slice(0, Math.max(200, Math.floor((s.aiContext || '').length / 2))); }, when: (s) => (s.aiContext || '').length > 300 },
     { id: 'phases2', apply: (s) => { if (s.phases > 2) s.phases = 2; }, when: (s, tpl) => tpl === 'phased' },
     { id: 'rtf', apply: (s) => { s.template = 'rtf'; }, when: (s) => s.template !== 'rtf' && s.template !== 'clean' },
+    { id: 'threadMin', apply: (s) => { s.thread = Object.assign({}, s.thread, { limit: 120 }); }, when: (s) => s.thread && s.thread.turns > 0 && (+s.thread.limit || 700) > 120 },
     { id: 'ctxHard', apply: (s) => { s.aiContext = (s.aiContext || '').slice(0, 250); }, when: (s) => (s.aiContext || '').length > 250 },
   ];
 
@@ -258,7 +288,7 @@
     const s = Object.assign({}, DEFAULTS, settings || {});
     let r = build(raw, s);
     const budget = Math.round(+s.budget || 0);
-    r.meta.budget = budget; r.meta.trimmed = []; r.meta.tokens = estimateTokens(r.prompt); r.meta.over = false;
+    r.meta.budget = budget; r.meta.trimmed = []; r.meta.tokens = estimateTokens(r.prompt, s.tokModel); r.meta.over = false;
     if (budget > 0 && r.meta.tokens > budget && r.meta.template !== 'clean') {
       const w = Object.assign({}, s, { template: r.meta.template });
       const steps = [];
@@ -267,7 +297,7 @@
         const before = r.prompt; st.apply(w);
         const next = build(raw, w);
         if (next.prompt === before) continue;
-        r = next; steps.push(st.id); r.meta.tokens = estimateTokens(r.prompt);
+        r = next; steps.push(st.id); r.meta.tokens = estimateTokens(r.prompt, s.tokModel);
         if (r.meta.tokens <= budget) break;
       }
       r.meta.budget = budget; r.meta.trimmed = steps; r.meta.over = r.meta.tokens > budget;
@@ -275,5 +305,5 @@
     return r;
   }
 
-  return { DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, detectLang, detectIntent, clean, estimateTokens };
+  return { tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, detectLang, detectIntent, clean, estimateTokens, summarize };
 });

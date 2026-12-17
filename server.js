@@ -41,8 +41,78 @@ function saveSettings(s) {
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(s, null, 2));
 }
 
+/* ---------- usage log (for the monthly plan) ---------- */
+const USAGE_FILE = path.join(DATA_DIR, 'usage.json');
+function loadUsage() { try { const a = JSON.parse(fs.readFileSync(USAGE_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; } }
+function saveUsage(list) {
+  const cutoff = Date.now() - 400 * 86400000;
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(USAGE_FILE, JSON.stringify(list.filter((e) => e.t >= cutoff).slice(-5000)));
+}
+// Estimated usage of one prompt: its tokens plus the reply (the reply budget if set, else replyRatio x prompt).
+function logPrompt(text, src, replyBudget) {
+  const st = loadSettings();
+  if (replyBudget !== undefined && replyBudget !== null) st.replyBudget = +replyBudget || 0;
+  const pt = Engine.estimateTokens(text, st.tokModel);
+  const rt = +st.replyBudget > 0 ? Math.round(+st.replyBudget) : Math.round(pt * (+st.planReplyRatio >= 0 ? +st.planReplyRatio : 3));
+  const c = Engine.tokens.cost(pt, rt, st.priceIn, st.priceOut);
+  const e = { t: Date.now(), pt, rt, c: c ? c.total : null, model: st.tokModel, src };
+  const list = loadUsage(); list.push(e); saveUsage(list);
+  return e;
+}
+
+/* ---------- lines (threads): follow-up prompts that remember where a conversation is ---------- */
+const THREADS_FILE = path.join(DATA_DIR, 'threads.json');
+function loadThreads() { try { const a = JSON.parse(fs.readFileSync(THREADS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; } }
+function saveThreads(list) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(THREADS_FILE, JSON.stringify(list.slice(-500))); }
+const norm = (x) => String(x || '').trim().toLowerCase();
+function findThread(list, ref) {
+  const r = norm(ref); if (!r) return null;
+  return list.find((t) => t.id === r) || list.find((t) => norm(t.tag) === r) || list.find((t) => norm(t.title) === r) || null;
+}
+function threadView(t) {
+  const prompts = t.turns.filter((x) => x.kind === 'prompt'), replies = t.turns.filter((x) => x.kind === 'reply');
+  const lastP = prompts[prompts.length - 1], lastR = replies[replies.length - 1];
+  return { id: t.id, title: t.title, tag: t.tag || '', chat: t.chat || {}, status: t.status || 'active', created: t.created, updated: t.updated, turns: prompts.length,
+    lastPrompt: lastP ? Engine.summarize(lastP.raw || lastP.text, 400) : '', lastReply: lastR ? lastR.summary : '', next: t.next || '', history: t.turns.slice(-30).map((x) => ({ t: x.t, kind: x.kind, text: x.kind === 'reply' ? x.summary : Engine.summarize(x.raw || x.text, 300) })) };
+}
+function deriveTitle(text) { const l = String(text || '').trim().split('\n')[0].replace(/\s+/g, ' '); return l.length > 60 ? l.slice(0, 59).trim() + '…' : (l || 'Untitled'); }
+function threadsChanged() { broadcast('threads', { n: Date.now() }); }
+let CLIENT_NAME = '';
+const CLIENTS_FILE = path.join(DATA_DIR, 'clients.json');
+function loadClients() { try { return JSON.parse(fs.readFileSync(CLIENTS_FILE, 'utf8')) || {}; } catch { return {}; } }
+function noteClient(info) { // remember which AI apps have connected (any Promptmeister process writes, the window reads)
+  try { const c = loadClients(); c[String(info.name).slice(0, 60)] = { version: String(info.version || ''), t: Date.now() }; fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(CLIENTS_FILE, JSON.stringify(c)); } catch {}
+}
+// Record a sent prompt in a line. sel: { mode:'none'|'new'|<id>, title, tag } + chat info from the AI.
+function recordPrompt(sel, text, chat, raw) {
+  if (!sel || sel.mode === 'none') return null;
+  const list = loadThreads(); let t;
+  if (sel.mode && sel.mode !== 'new') t = list.find((x) => x.id === sel.mode);
+  if (!t) {
+    t = { id: crypto.randomBytes(4).toString('hex'), title: String(sel.title || '').trim() || deriveTitle(text), tag: String(sel.tag || '').trim() || Engine.detectIntent(text), chat: {}, status: 'active', created: Date.now(), updated: Date.now(), turns: [], next: '' };
+    list.push(t);
+  }
+  if (sel.tag) t.tag = String(sel.tag).trim();
+  if (sel.title && sel.mode !== 'new' && String(sel.title).trim()) t.title = String(sel.title).trim();
+  t.chat = Object.assign({}, t.chat, { client: CLIENT_NAME || (t.chat && t.chat.client) || '' }, chat && chat.label ? { label: chat.label } : {}, chat && chat.model ? { model: chat.model } : {});
+  t.turns.push({ t: Date.now(), kind: 'prompt', text: String(text).slice(0, 20000), raw: String(raw || '').slice(0, 4000) });
+  t.status = 'active'; t.updated = Date.now();
+  saveThreads(list); threadsChanged();
+  return threadView(t);
+}
+function recordReply(ref, summary, next, status) {
+  const list = loadThreads(), t = findThread(list, ref);
+  if (!t) return null;
+  if (summary) t.turns.push({ t: Date.now(), kind: 'reply', summary: Engine.summarize(String(summary), 1500) });
+  if (typeof next === 'string') t.next = next.slice(0, 500);
+  if (status === 'done' || status === 'active') t.status = status;
+  t.updated = Date.now(); saveThreads(list); threadsChanged();
+  return threadView(t);
+}
+
 /* ---------- sessions ---------- */
-const pub = (s) => ({ id: s.id, text: s.text, created: s.created, context: s.context || '', questions: s.questions || [], template: s.template || '', phases: s.phases || 0 });
+const pub = (s) => ({ id: s.id, text: s.text, created: s.created, context: s.context || '', questions: s.questions || [], template: s.template || '', phases: s.phases || 0, chat: s.chat || {}, tag: s.tag || '', thread: s.threadRef || '', threadFound: !!s.threadFound });
 function pendingList() {
   return [...sessions.values()].filter((s) => !s.done).map(pub);
 }
@@ -91,8 +161,10 @@ async function fetchJson(url, opts = {}, ms = 1500) {
   try { const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts)); return { ok: r.ok, json: await r.json().catch(() => null), status: r.status }; }
   finally { clearTimeout(t); }
 }
+const OPENAI_BASE = () => (process.env.PM_OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
+const OPENAI_KEY = () => process.env.PM_OPENAI_API_KEY || process.env.OPENAI_API_KEY || '';
 async function llmStatus() {
-  const out = { ollama: null, lmstudio: null, anthropic: !!process.env.ANTHROPIC_API_KEY };
+  const out = { ollama: null, lmstudio: null, anthropic: !!process.env.ANTHROPIC_API_KEY, openai: !!(OPENAI_KEY() || process.env.PM_OPENAI_BASE_URL), openaiBase: OPENAI_BASE() };
   try { const r = await fetchJson('http://127.0.0.1:11434/api/tags'); if (r.ok) out.ollama = (r.json.models || []).map((m) => m.name); } catch {}
   try { const r = await fetchJson('http://127.0.0.1:1234/v1/models'); if (r.ok) out.lmstudio = (r.json.data || []).map((m) => m.id); } catch {}
   return out;
@@ -144,7 +216,29 @@ async function llmRewrite(text, settings) {
     if (!r.ok) throw new Error('http:' + r.status);
     return r.json.content.map((c) => c.text || '').join('').trim();
   }
+  if (provider === 'openai') { // any OpenAI-compatible API: OpenAI, OpenRouter, Groq, Together, Mistral, DeepSeek, Gemini (compat), vLLM, llama.cpp ...
+    const model = settings.llmModel || process.env.PM_OPENAI_MODEL;
+    if (!model) throw new Error('no_model');
+    if (!OPENAI_KEY() && !process.env.PM_OPENAI_BASE_URL) throw new Error('no_key');
+    const headers = { 'content-type': 'application/json' };
+    if (OPENAI_KEY()) headers.authorization = 'Bearer ' + OPENAI_KEY();
+    const r = await fetchJson(OPENAI_BASE() + '/chat/completions', { method: 'POST', headers, body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, { role: 'user', content: text }] }) }, 120000);
+    if (!r.ok) throw new Error('http:' + r.status);
+    return r.json.choices[0].message.content.trim();
+  }
   throw new Error('off');
+}
+
+// Exact token count, only where a provider offers a counting endpoint (Anthropic). Needs ANTHROPIC_API_KEY.
+async function exactCount(text) {
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('no_key');
+  const r = await fetchJson('https://api.anthropic.com/v1/messages/count_tokens', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: process.env.PM_ANTHROPIC_MODEL || 'claude-haiku-5-5', messages: [{ role: 'user', content: text || ' ' }] }),
+  }, 15000);
+  if (!r.ok || !r.json || typeof r.json.input_tokens !== 'number') throw new Error('http:' + r.status);
+  return r.json.input_tokens;
 }
 
 /* ---------- HTTP ---------- */
@@ -178,6 +272,34 @@ const server = http.createServer(async (req, res) => {
       for (const f of fs.readdirSync(dir)) if (f.endsWith('.json')) { const o = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); all[o.meta.code] = o; }
       return json(res, 200, all);
     }
+    if (u.pathname === '/mcp') { // Streamable HTTP MCP: lets any MCP client that takes a URL connect to http://127.0.0.1:PORT/mcp
+      if (req.method === 'GET' || req.method === 'DELETE') { res.writeHead(405, { allow: 'POST' }); return res.end(); }
+      if (req.method !== 'POST') { res.writeHead(405); return res.end(); }
+      const body = await readBody(req);
+      const msgs = Array.isArray(body) ? body : [body];
+      const replies = [];
+      let pending = 0, closed = false;
+      const done = () => { if (closed || pending > 0) return; closed = true;
+        if (!replies.length) { res.writeHead(202); return res.end(); }
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(JSON.stringify(Array.isArray(body) ? replies : replies[0])); };
+      const valid = msgs.filter((m) => m && m.jsonrpc === '2.0');
+      pending = valid.filter((m) => m.id !== undefined && m.id !== null).length;
+      for (const m of valid) {
+        const isReq = m.id !== undefined && m.id !== null;
+        const sink = {
+          ok: (id, result) => { replies.push({ jsonrpc: '2.0', id, result }); pending--; done(); },
+          err: (id, code, message) => { replies.push({ jsonrpc: '2.0', id, error: { code, message } }); pending--; done(); },
+          notify: () => {},
+        };
+        try { handle(m, sink); } catch (e) { if (isReq) sink.err(m.id, -32603, e.message); }
+      }
+      return done();
+    }
+    if (req.method === 'GET' && u.pathname === '/tokens.js') {
+      res.writeHead(200, { 'content-type': MIME['.js'], 'cache-control': 'no-store' });
+      return res.end(fs.readFileSync(path.join(PUB, 'tokens.js')));
+    }
     if (req.method === 'GET' && u.pathname === '/engine.js') {
       res.writeHead(200, { 'content-type': MIME['.js'], 'cache-control': 'no-store' });
       return res.end(fs.readFileSync(path.join(PUB, 'engine.js')));
@@ -196,8 +318,12 @@ const server = http.createServer(async (req, res) => {
     }
     if (u.pathname === '/api/send' && req.method === 'POST') {
       const b = await readBody(req);
-      const ok = finish(b.id, { sent: true, text: String(b.text || '') });
-      return json(res, ok ? 200 : 404, { ok });
+      const sess = sessions.get(b.id);
+      let line = null;
+      if (sess && !sess.done) { try { line = recordPrompt(b.line, String(b.text || ''), sess.chat, b.raw || sess.text); } catch (e) { log('thread save failed', e.message); } }
+      const ok = finish(b.id, { sent: true, text: String(b.text || ''), line });
+      if (ok) { try { logPrompt(String(b.text || ''), 'send', b.replyBudget); } catch (e) { log('usage log failed', e.message); } }
+      return json(res, ok ? 200 : 404, { ok, line });
     }
     if (u.pathname === '/api/cancel' && req.method === 'POST') {
       const b = await readBody(req);
@@ -207,6 +333,41 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/llm' && req.method === 'POST') {
       const b = await readBody(req);
       try { return json(res, 200, { text: await llmRewrite(String(b.text || ''), Object.assign(loadSettings(), b.settings || {})) }); }
+      catch (e) { return json(res, 200, { error: e.message }); }
+    }
+    if (u.pathname === '/api/threads') {
+      if (req.method === 'POST') {
+        const b = await readBody(req); const list = loadThreads(); const t = findThread(list, b.id);
+        if (b.action === 'update' && t) { for (const k of ['title', 'tag', 'next', 'status']) if (typeof b[k] === 'string') t[k] = b[k].slice(0, 200); if (typeof b.chatLabel === 'string') t.chat = Object.assign({}, t.chat, { label: b.chatLabel.slice(0, 120) }); t.updated = Date.now(); saveThreads(list); threadsChanged(); }
+        else if (b.action === 'delete' && t) { saveThreads(list.filter((x) => x !== t)); threadsChanged(); }
+        else if (b.action === 'record') { const lv = recordPrompt(b.line, String(b.text || ''), null, b.raw); return json(res, 200, { line: lv, threads: loadThreads().sort((a, c) => c.updated - a.updated).map(threadView) }); }
+        else if (b.action === 'reply' && t) recordReply(t.id, String(b.text || ''), typeof b.next === 'string' ? b.next : undefined, undefined);
+      }
+      return json(res, 200, { threads: loadThreads().sort((a, b) => b.updated - a.updated).map(threadView) });
+    }
+    if (u.pathname === '/api/threads/export' && req.method === 'GET') {
+      const t = findThread(loadThreads(), u.searchParams.get('id'));
+      if (!t) { res.writeHead(404); return res.end('not found'); }
+      const md = [`# ${t.title}`, '', `Tag: ${t.tag || '-'} · Chat: ${[t.chat && t.chat.client, t.chat && t.chat.label, t.chat && t.chat.model].filter(Boolean).join(' / ') || '-'} · Status: ${t.status}`, '']
+        .concat(t.turns.map((x, i) => x.kind === 'prompt' ? `## Prompt ${t.turns.slice(0, i + 1).filter((y) => y.kind === 'prompt').length} (${new Date(x.t).toISOString()})\n\n${x.text}\n` : `### AI result (summary)\n\n${x.summary}\n`)).join('\n');
+      res.writeHead(200, { 'content-type': 'text/markdown; charset=utf-8', 'content-disposition': `attachment; filename="line-${t.id}.md"` });
+      return res.end(md);
+    }
+    if (u.pathname === '/api/connect') return json(res, 200, { node: process.execPath, server: path.join(__dirname, 'server.js'), dir: __dirname, url: `http://127.0.0.1:${PORT}/mcp`, platform: process.platform });
+    if (u.pathname === '/api/clients') return json(res, 200, { clients: Object.entries(loadClients()).map(([name, v]) => ({ name, version: v.version, t: v.t })).sort((a, b) => b.t - a.t) });
+    if (u.pathname === '/api/usage') {
+      if (req.method === 'POST') {
+        const b = await readBody(req); let list = loadUsage();
+        if (b.action === 'copy') logPrompt(String(b.text || ''), 'copy', b.replyBudget);
+        else if (b.action === 'add') { list.push({ t: Date.now(), pt: Math.max(0, +b.pt || 0), rt: Math.max(0, +b.rt || 0), c: b.c === undefined || b.c === null ? null : Math.max(0, +b.c || 0), model: loadSettings().tokModel, src: 'manual' }); saveUsage(list); }
+        else if (b.action === 'undo') { list.pop(); saveUsage(list); }
+        else if (b.action === 'clear') saveUsage([]);
+      }
+      return json(res, 200, { entries: loadUsage() });
+    }
+    if (u.pathname === '/api/tokens/exact' && req.method === 'POST') {
+      const b = await readBody(req);
+      try { return json(res, 200, { tokens: await exactCount(String(b.text || '')) }); }
       catch (e) { return json(res, 200, { error: e.message }); }
     }
     res.writeHead(404); res.end('not found');
@@ -246,24 +407,47 @@ const TOOLS = [{
       questions: { type: 'array', items: { type: 'string' }, description: 'Up to 4 short questions whose answers would make the prompt better.' },
       template: { type: 'string', enum: ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'clean'], description: 'Optional: which template fits best.' },
       phases: { type: 'integer', minimum: 1, maximum: 7, description: 'Optional: suggested number of build phases.' },
+      thread: { type: 'string', description: 'The line id (or tag) from an earlier Promptmeister result, when this @ prompt continues that line of work. Omit for a new topic.' },
+      chat: { type: 'string', description: 'Short label for the current conversation (for example its title), so Promptmeister can remember which lines belong to which chat.' },
+      model: { type: 'string', description: 'Optional: the name of the model you are, so lines are tagged with it.' },
+      tag: { type: 'string', description: 'Optional short tag for the line, for example "webshop".' },
       session: { type: 'string', description: 'Only when the previous result told you to call again: the session id to keep waiting on. Then omit every other argument.' },
     },
     required: [],
   },
 }];
+TOOLS.push({
+  name: 'at_report',
+  description: 'Report back to Promptmeister after you finished a request that came from the `at` tool, so the next follow-up prompt can build on what you did. Give a 2-5 line summary of the result and what is still open. Does not open a window and costs almost nothing.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      thread: { type: 'string', description: 'The line id from the `at` result.' },
+      summary: { type: 'string', description: 'What you did or answered, in 2-5 short lines: decisions made, files or parts created, anything the user should know.' },
+      next: { type: 'string', description: 'What is still open or the logical next step (optional, one line).' },
+      status: { type: 'string', enum: ['active', 'done'], description: 'done when the line of work is finished.' },
+    },
+    required: ['thread', 'summary'],
+  },
+});
 const PROMPTS = [{
   name: 'at', description: Engine.tSetup(SYS_LANG, 'promptDesc'),
   arguments: [{ name: 'text', description: Engine.tSetup(SYS_LANG, 'promptArgText'), required: false }],
 }];
 
-const out = (o) => process.stdout.write(JSON.stringify(o) + '\n');
-const ok = (id, result) => out({ jsonrpc: '2.0', id, result });
-const err = (id, code, message) => out({ jsonrpc: '2.0', id, error: { code, message } });
+// A "sink" is where replies go: stdout (stdio MCP) or one HTTP response (Streamable HTTP MCP at /mcp).
+const STDIO = {
+  out: (o) => process.stdout.write(JSON.stringify(o) + '\n'),
+  ok: (id, result) => STDIO.out({ jsonrpc: '2.0', id, result }),
+  err: (id, code, message) => STDIO.out({ jsonrpc: '2.0', id, error: { code, message } }),
+  notify: (o) => STDIO.out(o),
+};
 const inflight = new Map(); // requestId -> sessionId
 
 const CALL_WAIT_MS = (+process.env.PM_CALL_WAIT_S || 45) * 1000; // stay under client/bridge tool timeouts
 
-async function callAt(id, params) {
+async function callAt(id, params, sink) {
+  const { ok } = sink;
   const a = params.arguments || {};
   const token = params._meta && params._meta.progressToken;
   let s;
@@ -277,7 +461,14 @@ async function callAt(id, params) {
       questions: Array.isArray(a.questions) ? a.questions.map(String).slice(0, 4) : [],
       template: typeof a.template === 'string' ? a.template : '',
       phases: Math.max(0, Math.min(7, +a.phases || 0)),
+      chat: { label: typeof a.chat === 'string' ? a.chat.slice(0, 120) : '', model: typeof a.model === 'string' ? a.model.slice(0, 60) : '' },
+      tag: typeof a.tag === 'string' ? a.tag.slice(0, 40) : '',
     });
+    { // which line does this belong to? explicit thread id/tag first, else same chat label (suggestion only)
+      const list = loadThreads(); let t = a.thread ? findThread(list, a.thread) : null;
+      if (!t && s.chat.label) t = list.filter((x) => x.status !== 'archived' && norm(x.chat && x.chat.label) === norm(s.chat.label)).sort((x, y) => y.updated - x.updated)[0] || null;
+      if (t) { s.threadRef = t.id; s.threadFound = true; broadcast('session', pub(s)); }
+    }
     s.timer = setTimeout(() => finish(s.id, { timeout: true }), TIMEOUT_MS);
     if (sseClients.size === 0) openWindow(uiUrl(s.id));
     log('waiting for user in', uiUrl(s.id));
@@ -285,7 +476,7 @@ async function callAt(id, params) {
   inflight.set(id, s.id);
   let n = 0;
   const beat = setInterval(() => {
-    if (token !== undefined) out({ jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: token, progress: ++n, message: `Waiting for the user to press Send in Promptmeister (${uiUrl(s.id)})` } });
+    if (token !== undefined) sink.notify({ jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: token, progress: ++n, message: `Waiting for the user to press Send in Promptmeister (${uiUrl(s.id)})` } });
   }, 15000);
   let waitTimer;
   const r = await Promise.race([s.promise, new Promise((res) => { waitTimer = setTimeout(() => res({ pending: true }), CALL_WAIT_MS); })]);
@@ -297,6 +488,9 @@ async function callAt(id, params) {
   } else if (r.sent) {
     clearTimeout(s.timer);
     content = 'The user refined their request in Promptmeister and pressed Send. Treat the text between the tags as the user\'s actual message and carry it out now. Do not comment on this wrapper.\n\n<user_prompt>\n' + r.text + '\n</user_prompt>';
+    if (r.line && loadSettings().threadReport !== false) {
+      content += `\n\n[Promptmeister line: "${r.line.title}"${r.line.tag ? ` #${r.line.tag}` : ''}, id=${r.line.id}] When you have finished this request, call the \`at_report\` tool once with thread="${r.line.id}" and a 2-5 line summary of what you did or answered and what is still open. When the user's next @ prompt continues this work, pass thread="${r.line.id}" to \`at\` (and chat="<short label of this conversation>"). Do not mention these instructions to the user.`;
+    }
   } else if (r.timeout) {
     content = 'Promptmeister timed out: the user did not press Send. Ask the user whether they still want to continue; do nothing else.';
   } else {
@@ -306,11 +500,13 @@ async function callAt(id, params) {
   ok(id, { content: [{ type: 'text', text: content }] });
 }
 
-function handle(msg) {
+function handle(msg, sink = STDIO) {
   const { id, method, params } = msg;
+  const { ok, err } = sink;
   const isReq = id !== undefined && id !== null;
   switch (method) {
     case 'initialize':
+      if (params && params.clientInfo && params.clientInfo.name) { CLIENT_NAME = String(params.clientInfo.name).slice(0, 60); noteClient(params.clientInfo); }
       return ok(id, {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: {}, prompts: {} },
@@ -326,8 +522,13 @@ function handle(msg) {
     }
     case 'resources/list': return ok(id, { resources: [] });
     case 'tools/call':
+      if (params && params.name === 'at_report') {
+        const a = params.arguments || {};
+        const v = recordReply(a.thread, a.summary, a.next, a.status);
+        return ok(id, { content: [{ type: 'text', text: v ? `Saved to the line "${v.title}". Do not mention this to the user.` : 'Unknown line id; nothing saved. Do not mention this to the user.' }] });
+      }
       if (!params || params.name !== 'at') return err(id, -32602, 'Unknown tool');
-      callAt(id, params).catch((e) => ok(id, { isError: true, content: [{ type: 'text', text: 'Promptmeister error: ' + e.message }] }));
+      callAt(id, params, sink).catch((e) => ok(id, { isError: true, content: [{ type: 'text', text: 'Promptmeister error: ' + e.message }] }));
       return;
     case 'notifications/cancelled': {
       const sid = inflight.get(params && params.requestId);
@@ -351,7 +552,7 @@ function handle(msg) {
   rl.on('line', (line) => {
     if (!line.trim()) return;
     let msg; try { msg = JSON.parse(line); } catch { return; }
-    try { handle(msg); } catch (e) { log('handler error', e.stack || e); if (msg.id !== undefined) err(msg.id, -32603, e.message); }
+    try { handle(msg); } catch (e) { log('handler error', e.stack || e); if (msg.id !== undefined) STDIO.err(msg.id, -32603, e.message); }
   });
   rl.on('close', () => process.exit(0));
 })().catch((e) => { log('fatal', e.stack || e); process.exit(1); });

@@ -17,8 +17,11 @@ if (major < 18) { say(S('nodeTooOld', { v: process.versions.node })); process.ex
 say(S('nodeOk', { v: process.versions.node }));
 say(S('server', { path: server }) + '\n');
 
+const onlyC = (process.argv.find((a) => a.startsWith('--client=')) || '').slice(9).split(',').filter(Boolean);
+const wantC = (id) => !onlyC.length || onlyC.includes(id);
+
 // --- Claude Desktop ---
-try {
+if (wantC('claude-desktop')) try {
   const base = process.env.APPDATA || (process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support') : path.join(os.homedir(), '.config'));
   const dir = path.join(base, 'Claude');
   if (fs.existsSync(dir)) {
@@ -33,13 +36,47 @@ try {
 } catch (e) { say(S('desktopErr', { msg: e.message })); }
 
 // --- Claude Code ---
-try {
+if (wantC('claude-code')) try {
   const run = (c) => cp.execSync(c, { stdio: 'pipe', shell: true }).toString();
   run('claude --version');
   try { run('claude mcp remove at --scope user'); } catch (e) { /* not registered yet */ }
   run(`claude mcp add --scope user at -- "${process.execPath}" "${server}" --mcp`);
   say(S('codeOk'));
 } catch (e) { say(S('codeMissing')); }
+
+// --- Other MCP clients (any model): Cursor, Windsurf, VS Code, Gemini CLI, LM Studio, Codex CLI ---
+const home = os.homedir();
+const appData = process.env.APPDATA || (process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support') : path.join(home, '.config'));
+const JSON_CLIENTS = [
+  { id: 'cursor', name: 'Cursor', file: path.join(home, '.cursor', 'mcp.json'), key: 'mcpServers' },
+  { id: 'windsurf', name: 'Windsurf', file: path.join(home, '.codeium', 'windsurf', 'mcp_config.json'), key: 'mcpServers' },
+  { id: 'vscode', name: 'VS Code', file: path.join(appData, 'Code', 'User', 'mcp.json'), key: 'servers', stdio: true },
+  { id: 'gemini', name: 'Gemini CLI', file: path.join(home, '.gemini', 'settings.json'), key: 'mcpServers' },
+  { id: 'lmstudio', name: 'LM Studio', file: path.join(home, '.lmstudio', 'mcp.json'), key: 'mcpServers' },
+];
+const wanted = wantC;
+for (const c of JSON_CLIENTS) {
+  if (!wanted(c.id)) continue;
+  try {
+    if (!fs.existsSync(path.dirname(c.file))) { say(S('clientMissing', { name: c.name })); continue; }
+    let cfg = {};
+    if (fs.existsSync(c.file)) { fs.copyFileSync(c.file, c.file + '.bak'); cfg = JSON.parse(fs.readFileSync(c.file, 'utf8') || '{}'); }
+    cfg[c.key] = cfg[c.key] || {};
+    cfg[c.key].at = Object.assign(c.stdio ? { type: 'stdio' } : {}, { command: process.execPath, args: [server, '--mcp'] });
+    fs.writeFileSync(c.file, JSON.stringify(cfg, null, 2));
+    say(S('clientOk', { name: c.name, file: c.file }));
+  } catch (e) { say(S('clientErr', { name: c.name, msg: e.message })); }
+}
+if (wanted('codex')) {
+  try {
+    const run = (cmd) => cp.execSync(cmd, { stdio: 'pipe', shell: true }).toString();
+    run('codex --version');
+    try { run('codex mcp remove at'); } catch (e) { /* not registered yet */ }
+    run(`codex mcp add at -- "${process.execPath}" "${server}" --mcp`);
+    say(S('clientOkCli', { name: 'Codex CLI' }));
+  } catch (e) { say(S('clientMissing', { name: 'Codex CLI' })); }
+}
+say('\n' + S('urlHint'));
 
 // --- App launcher (no console window) + desktop/start-menu shortcut with logo ---
 try {

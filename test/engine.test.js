@@ -78,3 +78,17 @@ test('"add ..." and "lägg till ..." count as build requests', () => {
   assert.strictEqual(E.rewrite('add dark mode to my settings page', {}).meta.template, 'phased');
   assert.strictEqual(E.rewrite('lägg till mörkt läge i inställningarna', {}).meta.template, 'phased');
 });
+
+test('follow-up in a line: thread section first, no fresh phase 0, trims under budget, continue rule', () => {
+  const th = { title: 'Shop', turns: 2, lastPrompt: 'build shop', lastReply: 'Created project. ' + 'detail '.repeat(200), next: 'payments' };
+  const r = E.rewrite('add stripe payments', { lang: 'en', thread: th });
+  assert.ok(r.prompt.startsWith('<thread>'));
+  assert.strictEqual(r.meta.template, 'claude');
+  assert.match(r.prompt, /do not redo finished work/i);
+  const ph = E.rewrite('add stripe payments', { lang: 'en', template: 'phased', thread: th });
+  assert.doesNotMatch(ph.prompt, /Phase 0/);
+  const tight = E.rewrite('add stripe payments', { lang: 'en', thread: th, budget: 150 });
+  assert.ok(tight.meta.trimmed.some((x) => x.startsWith('thread')) || !tight.meta.over);
+  assert.ok(E.summarize('# H\nSentence one. Two.\n- a\n- b\n' + 'x '.repeat(600), 100).length <= 100);
+  assert.strictEqual(E.rewrite('hello', { lang: 'en' }).prompt.includes('<thread>'), false);
+});

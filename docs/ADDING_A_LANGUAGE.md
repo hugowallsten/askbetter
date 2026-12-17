@@ -12,5 +12,5 @@ Everything a person can read lives in `locales/<code>.json`. No code changes are
    - `filler` / `constraint`: filler words to drop, and words that mark a limit ("never", "only", "must").
 5. Run `npm test`. A test checks that your file has exactly the same keys as English.
 
-The interface language follows the browser language, and can be changed under "More settings".
+The interface language follows the browser language, and can be changed in the Settings tab.
 The prompt language is detected from what you write, or fixed in the same panel.

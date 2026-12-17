@@ -3,7 +3,7 @@
 <h1 align="center">@ Promptmeister</h1>
 
 <p align="center"><b>Skriv slarvigt till din AI. Få en toppprompt.</b><br>
-En gratis, lokal <b>MCP-server</b> och skrivbordsapp som skriver om ditt slarviga meddelande till en beprövad <b>promptmall</b> innan <b>Claude</b> (eller annan AI) ser det.</p>
+En gratis, lokal <b>MCP-server</b> och skrivbordsapp som skriver om ditt slarviga meddelande till en beprövad <b>promptmall</b> innan din AI ser det: <b>Claude, GPT, Gemini, Llama</b> eller vilken modell som helst.</p>
 
 <p align="center">
 <img alt="Licens: MIT" src="https://img.shields.io/badge/license-MIT-blue">
@@ -29,7 +29,7 @@ Du skriver en rörig mening till din AI, till exempel *"fixa login bugg kraschar
 
 Medan fönstret är öppet **väntar din AI och förbrukar inga tokens**. Allt körs på din egen dator. Det är gratis, kräver inget konto och skickar ingenting någonstans.
 
-Bra för: **promptengineering**, **Claude Desktop**, **Claude Code**, **Cursor**, **CO-STAR**, **RISEN**, **RTF**, **XML-prompter i Anthropics stil**, **tokenbudget** och **fasade byggplaner** för AI-kodagenter.
+Bra för: **promptengineering**, **tokenkalkylator**, **ChatGPT**, **Gemini**, **Llama**, **Ollama**, **Claude Desktop**, **Claude Code**, **Cursor**, **CO-STAR**, **RISEN**, **RTF**, **XML-prompter i Anthropics stil**, **tokenbudget** och **fasade byggplaner** för AI-kodagenter.
 
 ## Installera i 3 steg (ingen erfarenhet behövs)
 
@@ -48,6 +48,10 @@ Bra för: **promptengineering**, **Claude Desktop**, **Claude Code**, **Cursor**
 ```
 
 > `setup.bat` lägger till `@` i Claude Desktop och Claude Code (vilken du än har), öppnar appen och lägger på Windows även en **Promptmeister**-genväg med logotypen på skrivbordet och i Startmenyn.
+
+### Enklast: använd Koppla-fliken
+
+Öppna Promptmeister, klicka på **Koppla**, välj din app (Claude Desktop, Claude Code, Cursor, VS Code, Gemini CLI, LM Studio, ...), tryck **Kopiera prompten** och klistra in den i den AI:n. Prompten innehåller redan rätt mapp och inställningar för din dator. Koppla-fliken visar en grön **Kopplad** när din AI har nått Promptmeister. Ingen MCP-app? Välj **Chatbot utan verktyg** för en färdig instruktion som får vilken chattbot som helst att bete sig som Promptmeister.
 
 ### Eller låt din AI installera åt dig
 
@@ -99,14 +103,65 @@ Om din app inte reagerar på ett inledande `@`, skriv "kör @ på: ..." i ställ
 
 - **Beprövade mallar:** fasade byggplaner, XML i Anthropics stil, CO-STAR, RISEN, RTF, felsökning, research med källor, steg-för-steg-tänkande.
 - **Din AI hjälper till:** den fyller i vad den redan vet om ditt projekt och ställer frågorna den behöver få svar på.
-- **Tokenbudget:** sätt ett tak för prompt och svar; Promptmeister kapar det minst viktiga först och berättar vad som togs bort.
+- **Tokenkalkylator och budget:** uppskattning per modell, mätare för kontextfönstret, kostnad och tak för prompt och svar; Promptmeister kapar det minst viktiga först och berättar vad som togs bort.
+- **Uppföljningslinjer:** den minns vad AI:n gjorde i varje chatt, så korta uppföljningar bygger vidare på det.
+- **Månadsbudget-planerare:** ange din budget en gång; den följer förbrukningen och anpassar dina prompter så månaden räcker.
 - **Du styr:** redigera allt live, välj språk, auto-skicka efter en kort nedräkning.
 - **Privat och gratis:** ingen molntjänst, inget konto, ingen telemetri, inga beroenden.
 - **Vilket språk som helst:** svenska och engelska ingår, lägg till fler med en JSON-fil.
 
-## 10 sätt att använda den
+## Funkar med vilken AI-modell som helst
 
-Tio korta demos, inspelade från den riktiga appen. (Varje demo finns även som MP4 i `docs/demos/`.)
+Promptmeister är en vanlig **MCP-server**, så den är inte bunden till Claude. Alla appar som stöder MCP-verktyg kan använda den, oavsett modell: **Claude, GPT, Gemini, Llama, Mistral, Qwen, DeepSeek** med flera. Samma fönster, mallar och tokenbudget fungerar överallt.
+
+- `node setup.js` lägger till den i alla stödda appar den hittar: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Gemini CLI, LM Studio och Codex CLI.
+- Appar som tar en länk kan använda `http://127.0.0.1:4747/mcp` (Streamable HTTP) medan Promptmeister körs.
+- Använder du inte MCP? Kopiera den färdiga prompten till valfri chattbot.
+- Valfri djupare omskrivning med vilken modell som helst: Ollama, LM Studio, Anthropic eller **valfritt OpenAI-kompatibelt API** (OpenAI, OpenRouter, Groq, Mistral, DeepSeek, Gemini, vLLM ...).
+
+Steg för steg per app: **[docs/CONNECT.md](docs/CONNECT.md)** (på engelska). Testat med Claude; de andra apparna använder samma standard men är inte alla testade än.
+
+## Tokenkalkylator
+
+Längst ner visas live hur stor din prompt är **för den modell du väljer** (Claude, GPT, Gemini, Llama, Mistral, Qwen, DeepSeek, Grok eller en liten lokal modell):
+
+- tokens med ett spann från–till, inte ett låtsas-exakt tal
+- hur stor del av modellens **kontextfönster** prompten och din svarsbudget tar
+- **kostnad**, om du anger ditt eget pris per 1M tokens (priser ändras, så inga är inbyggda)
+- de **största delarna** av prompten, så du ser vad som kan kapas
+- **Prompt ≤**-budgeten använder samma uppskattning för vald modell
+- **Räkna exakt** frågar Anthropics räkne-endpoint om ett riktigt tal (kräver `ANTHROPIC_API_KEY`; gratis att anropa, bara Claude)
+
+Det är en uppskattning (oftast inom 10–15 %), eftersom riktiga tokenizers kräver stora ordlistfiler och Promptmeister inte har några beroenden. Se det som en bra vägledning och lämna marginal när du ligger nära en gräns.
+
+## Uppföljningslinjer: Promptmeister minns konversationen
+
+En **linje** är en tråd av arbete, till exempel "Server-shop". Varje prompt du skickar sparas i en linje med en **tagg** och den **chatt** den hör till (klient, chattnamn, modell), så du kan ha flera linjer igång i olika chattar.
+
+- Välj **Ny linje**, en befintlig linje eller "Spåra inte" i Linje-raden ovanför din text.
+- När AI:n är klar anropar den `at_report` med en sammanfattning på 2–5 rader, så Promptmeister vet vad som är gjort och vad som återstår. (Kör du fristående? Klistra in AI:ns svar i linjen så sammanfattar Promptmeister det.)
+- Din nästa korta uppföljning ("lägg till stripe-betalning") skrivs om **med den sammanfattningen med**: AI:n bygger vidare på det som finns i stället för att börja om. En uppföljning får ingen ny "Fas 0", och en automatisk mall gör den aldrig till ett nytt projekt.
+- Samma chatt? AI:n skickar chattnamnet och Promptmeister **föreslår rätt linje automatiskt**.
+- Sammanfattningen av tidigare steg kortas först när du sätter en tokenbudget.
+- Exportera en linje som Markdown (`Exportera (.md)`) för att spara din promphistorik i ditt repo. Datan ligger i `~/.promptmeister-at/threads.json`.
+
+AI:n behöver bara göra två små saker, och båda står i verktygssvaret: anropa `at_report` när den är klar, och skicka med linjens id vid nästa `@`.
+
+## Månadsbudget-planerare
+
+Ange din **månadsbudget** (i pengar, med dina egna priser, eller i tokens), när den **nollställs** och hur många **prompter per dag** du räknar med. Då följer Promptmeister förbrukningen automatiskt och visar:
+
+- hur mycket du förbrukat och hur stor del av perioden som gått (ligger du före eller efter?)
+- din **rättvisa andel per dag** och vad som är kvar idag
+- en prognos: "i den här takten förbrukar du X"
+- en status: på rätt spår, nära gränsen, för snabbt eller slut
+- **budgetar per prompt** (prompt ≤ N tokens, svar ≤ M tokens) som gör att budgeten räcker hela månaden
+
+Kryssa i **Anpassa automatiskt** så följer prompt- och svarsbudgeten din plan av sig själv, inklusive den automatiska trimningen. Förbrukning räknas när du trycker Skicka eller Kopiera, med svaret uppskattat (din svarsbudget, eller en multipel av prompten). Den ser inte förbrukning utanför Promptmeister (andra chattar, abonnemangens meddelandegränser), så lägg till den manuellt eller under "Redan förbrukat". Planerna gäller token-/pengabudgetar (API-liknande användning), inte abonnemang med meddelandegränser.
+
+## 13 sätt att använda den
+
+Tretton korta demos, inspelade från den riktiga appen. (Varje demo finns även som MP4 i `docs/demos/`.)
 
 ### 1. Slarvig svenska in, fasad byggplan ut
 ![Demo 1](docs/demos/01-sloppy-to-build-plan.gif)
@@ -114,7 +169,7 @@ Skriv som det kommer. Promptmeister känner igen en byggförfrågan och gör en 
 
 ### 2. Inte kod? Den byter mall
 ![Demo 2](docs/demos/02-email-costar-templates.gif)
-Ett mejl får en skrivmall (CO-STAR). Ett klick byter till RTF, Claude XML eller "bara städa". [MP4](docs/demos/02-email-costar-templates.mp4)
+Ett mejl får en skrivmall (CO-STAR). Ett klick byter till RTF, XML-taggar eller "bara städa". [MP4](docs/demos/02-email-costar-templates.mp4)
 
 ### 3. Rörig buggrapport, felsökningsflöde
 ![Demo 3](docs/demos/03-bug-report-debug-template.gif)
@@ -149,6 +204,18 @@ Gränssnittsspråk och promptspråk är separata. Lägg till ett språk genom at
 Rikta mot Claude Code eller Cursor, redigera resultatet och kopiera det. Fungerar fristående utan ansluten AI. [MP4](docs/demos/10-coding-agent-copy.mp4)
 
 
+### 11. Uppföljningslinjer
+![Demo 11](docs/demos/11-follow-up-lines.gif)
+Namnge och tagga en linje, klistra in (eller låt AI:n rapportera) vad den gjorde, så bär en kort uppföljning med sig resultatet. [MP4](docs/demos/11-follow-up-lines.mp4)
+
+### 12. Månadsbudget-planerare
+![Demo 12](docs/demos/12-monthly-budget-plan.gif)
+Ange din månadsbudget en gång. Den följer förbrukningen, visar takt och dagsandel och anpassar prompt- och svarsbudget automatiskt. [MP4](docs/demos/12-monthly-budget-plan.mp4)
+
+### 13. Koppla vilken AI som helst
+![Demo 13](docs/demos/13-connect-any-ai.gif)
+Välj din app, kopiera den färdiga prompten och klistra in den i den AI:n. [MP4](docs/demos/13-connect-any-ai.mp4)
+
 ## Vanliga frågor
 
 **Är det verkligen gratis?** Ja. MIT-licens, inget konto, ingen betalversion.
@@ -157,7 +224,7 @@ Rikta mot Claude Code eller Cursor, redigera resultatet och kopiera det. Fungera
 
 **Kostar det tokens?** Omskrivningen görs av appen, inte din AI, så den är gratis. Medan du redigerar väntar din AI (några få tokens per 45 sekunder).
 
-**Vilka AI:er funkar?** Allt som stöder MCP-verktyg, till exempel Claude Desktop och Claude Code. Utan MCP kan du kopiera resultatet till vilken chattbot som helst.
+**Vilka AI:er funkar?** Alla appar som stöder MCP-verktyg, med vilken modell som helst bakom (Claude, GPT, Gemini, Llama med flera), se [docs/CONNECT.md](docs/CONNECT.md). Utan MCP kan du kopiera resultatet till vilken chattbot som helst.
 
 **Det står "node is not recognized".** Installera Node.js från nodejs.org och stäng och öppna terminalen igen.
 
@@ -180,7 +247,7 @@ Vissa klienter och bryggor kapar långa verktygsanrop. Därför svarar servern "
 | Mall | Används för |
 |---|---|
 | Bygg i faser | Appar, funktioner, verktyg: plan, sedan numrerade faser med leveranser, "klart när" och stopp |
-| Claude XML | Allmänna uppgifter, taggar i Anthropics stil |
+| XML-taggar | Allmänna uppgifter, taggar i Anthropics stil |
 | CO-STAR | Skrivande: kontext, mål, stil, ton, målgrupp, svar |
 | RISEN | Analys och planering: roll, instruktioner, steg, slutmål, avgränsning |
 | RTF | Kort och snabbt: roll, uppgift, format |
@@ -210,7 +277,7 @@ Fönstret och API:t lyssnar bara på `127.0.0.1` och nekar förfrågningar från
 ## Begränsningar
 
 - Mallmotorn strukturerar och städar din text men förstår den inte. AI:ns kontext och den valfria AI-omskrivningen bidrar med förståelsen. Din ursprungliga text kan alltid bifogas.
-- Token-siffror är uppskattningar (ca 3,6 tecken per token).
+- Token-siffror är uppskattningar per modell (oftast inom 10–15 %), inte exakta; "Räkna exakt" funkar bara för Claude.
 - Svars-budgeten är en instruktion till AI:n, inte en hård gräns.
 - Testad med simulerade MCP-klienter, headless-webbläsare och en live Claude-session. Inte testad på macOS- eller Linux-skrivbord.
 - Ett inledande `@` kan tolkas som filomnämnande av vissa klienter.
