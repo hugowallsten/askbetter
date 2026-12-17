@@ -85,13 +85,10 @@ class Demo:
         self.pg.evaluate("([to, ms]) => { const o = document.getElementById('out'); const from = o.scrollTop, t0 = performance.now(); (function s(){ const k = Math.min(1, (performance.now()-t0)/ms); o.scrollTop = from + (to-from)*k; if (k<1) requestAnimationFrame(s); })(); }", [to, ms])
         self.pg.wait_for_timeout(ms + 200)
     def show_returned(self, hold=3200):
-        """Show what the connected AI received (verbatim from the MCP server's reply)."""
+        """Consume the MCP reply (the prompt going back to the AI). Nothing is drawn on screen."""
         line = self.srv.stdout.readline()
         text = json.loads(line)['result']['content'][0]['text']
-        body = text.split('<user_prompt>')[-1].replace('</user_prompt>', '').strip()
-        shown = '\n'.join(body.splitlines()[:14]) + ('\n…' if len(body.splitlines()) > 14 else '')
-        self.pg.evaluate("t => { const r = document.getElementById('pm-ret'); r.innerHTML = '<b>↩ The connected AI received this and starts working right away</b>'; r.appendChild(document.createTextNode(t)); r.style.display = 'block'; }", shown)
-        self.pg.wait_for_timeout(hold)
+        self.pg.wait_for_timeout(300)  # the AI's reply is read (proves the prompt came back) but not drawn over the app
     def finish(self):
         self.pg.wait_for_timeout(500)
         vpath = self.pg.video.path()
@@ -192,7 +189,7 @@ def d07(pw):
     d.type('.q input >> nth=1', 'Yes, store it in the user profile', delay=30)
     d.cap('Your answers become part of the prompt. Claude waits, no tokens spent', 1900)
     d.click('#send', 3100)
-    d.show_returned(3600)
+    d.show_returned()
     d.finish()
 
 def d08(pw):
@@ -202,7 +199,7 @@ def d08(pw):
         'template': 'rtf'})
     d.cap('Auto-send: nothing to fix? Do nothing, and it sends', 1700)
     d.pg.wait_for_timeout(3300)
-    d.show_returned(3600)
+    d.show_returned()
     d.finish()
 
 def d09(pw):
@@ -215,8 +212,8 @@ def d09(pw):
     d.cap('Tweak anything you like, then press Send', 1200)
     d.click('#send', 500)
     d.cap('Your finished prompt becomes a letter. Messy eats it and delivers it', 2700)
-    d.show_returned(3800)
-    d.cap('It goes straight back to your AI, which starts working', 1500)
+    d.show_returned()
+    d.cap('It goes straight back to your AI, which starts working', 2400)
     d.finish()
 
 def d10(pw):
