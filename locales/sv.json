@@ -184,13 +184,13 @@
   },
   "ui": {
     "status": {
-      "standalone": "Fristående",
+      "standalone": "Redo",
       "waiting": "⏸ AI väntar på dig",
       "sent": "✓ Skickat – AI jobbar"
     },
     "title": {
-      "idle": "@ Promptmeister",
-      "waiting": "⏸ @ Promptmeister – AI väntar"
+      "idle": "@ AskBetter",
+      "waiting": "⏸ @ AskBetter – AI väntar"
     },
     "banner": "⏸ AI:n står still och väntar på dig – inga tokens går åt medan du skriver. Tryck <b>Skicka</b> (Ctrl+Enter) när du är nöjd.",
     "history": {
@@ -205,7 +205,7 @@
     },
     "label": {
       "promptBudget": "Prompt ≤",
-      "promptBudgetTip": "Max längd på prompten. Promptmeister kapar det minst viktiga tills den ryms.",
+      "promptBudgetTip": "Max längd på prompten. AskBetter kapar det minst viktiga tills den ryms.",
       "replyBudget": "Svar ≤",
       "replyBudgetTip": "AI:n instrueras att hålla sitt svar inom detta (per fas vid fasbygge).",
       "autoSend": "Auto-skicka",
@@ -265,10 +265,10 @@
       "openai": "OpenAI-kompatibelt: {v}"
     },
     "in": {
-      "heading": "Skriv slarvigt",
+      "heading": "Skriv det slarvigt",
       "paste": "Klistra in",
       "clear": "Rensa",
-      "placeholder": "Skriv eller klistra in precis som det kommer. Fel, förkortningar, halva meningar – det är lugnt. Jag gör det till en riktig prompt."
+      "placeholder": "Skriv som det kommer. Stavfel och halva meningar går bra. Jag gör det tydligt."
     },
     "ai": {
       "heading": "🧠 Det AI:n redan förstår",
@@ -281,10 +281,10 @@
       "placeholder": "Extra instruktion (valfritt) – t.ex. 'använd TypeScript' eller 'max 5 punkter'"
     },
     "out": {
-      "heading": "Färdig prompt",
+      "heading": "Ditt förbättrade meddelande",
       "dirty": "• redigerad manuellt",
       "reset": "↺ Återskapa",
-      "placeholder": "Här dyker den färdiga prompten upp live medan du skriver. Du kan också redigera den direkt."
+      "placeholder": "Ditt förbättrade meddelande visas här medan du skriver. Du kan redigera det också."
     },
     "btn": {
       "cancel": "Avbryt",
@@ -319,42 +319,42 @@
         "hint": "Väljer bästa mall själv"
       },
       "phased": {
-        "name": "Bygg i faser",
+        "name": "Bygg steg för steg",
         "hint": "Plan → bygg → verifiera, med stopp mellan faser"
       },
       "claude": {
-        "name": "XML-taggar",
+        "name": "Strukturerad",
         "hint": "Taggar i Anthropics stil; funkar bra med alla modeller"
       },
       "costar": {
-        "name": "CO-STAR",
+        "name": "Skriva (CO-STAR)",
         "hint": "Context, Objective, Style, Tone, Audience, Response"
       },
       "risen": {
-        "name": "RISEN",
+        "name": "Analysera",
         "hint": "Role, Instructions, Steps, End goal, Narrowing"
       },
       "rtf": {
-        "name": "RTF",
+        "name": "Snabb",
         "hint": "Role, Task, Format – kort och snabb"
       },
       "bugfix": {
-        "name": "Felsök",
+        "name": "Fixa ett problem",
         "hint": "Reproducera → rotorsak → minimal fix → verifiera"
       },
       "research": {
-        "name": "Research + källor",
+        "name": "Research",
         "hint": "Flera sökningar, primärkällor, länkar och datum"
       },
       "cot": {
-        "name": "Tänk steg för steg",
+        "name": "Tänk igenom",
         "hint": "Resonemang i <thinking>, svar i <answer>"
       },
       "clean": {
         "name": "Bara städa",
         "hint": "Rättar och rensar, ändrar inte strukturen"
       },
-      "more": "Fler mallar…"
+      "more": "Fler stilar…"
     },
     "trimStep": {
       "keepOriginal": "tog bort ursprunglig text",
@@ -407,7 +407,7 @@
       "clear": "Nollställ logg",
       "confirmClear": "Radera all loggad förbrukning?",
       "applied": "Budgetar satta från din plan",
-      "off": "Ange en månadsbudget ovan så följer Promptmeister din förbrukning och planerar resten av månaden.",
+      "off": "Ange en månadsbudget ovan så följer AskBetter din förbrukning och planerar resten av månaden.",
       "used": "Förbrukat {used} av {amount} ({pct}%)",
       "time": "{pct}% av perioden har gått · {days} dagar kvar · nollställs {date}",
       "perDay": "Rättvis andel per dag: {perDay} · kvar idag: {today}",
@@ -424,17 +424,17 @@
       "note": "Räknar prompter som skickas eller kopieras här, med uppskattade svar. Förbrukning någon annanstans (andra chattar, abonnemang) syns inte: lägg till den manuellt eller under \"Redan förbrukat\". Verklig tokenåtgång varierar, så håll marginal."
     },
     "line": {
-      "heading": "Linje",
-      "new": "➕ Ny linje",
-      "none": "⛔ Spåra inte",
-      "titlePh": "namn på linjen",
+      "heading": "Projekt",
+      "new": "➕ Nytt projekt",
+      "none": "⛔ Minns inte",
+      "titlePh": "projektnamn",
       "tagPh": "#tagg",
-      "details": "Detaljer",
+      "details": "Mer",
       "chat": "Chatt:",
       "chatPh": "vilken chatt/konversation",
       "ai": "AI",
       "you": "Du",
-      "pasteLabel": "Vad AI:n svarade (klistra in, eller så rapporterar AI:n själv). Promptmeister sparar en kort sammanfattning så din nästa uppföljning bygger på den:",
+      "pasteLabel": "Vad AI:n svarade (klistra in, eller så rapporterar AI:n själv). AskBetter sparar en kort sammanfattning så din nästa uppföljning bygger på den:",
       "pastePh": "Klistra in AI:ns svar eller en sammanfattning…",
       "nextPh": "Återstår / nästa steg (valfritt)",
       "save": "Spara",
@@ -444,18 +444,18 @@
       "delete": "Radera linje",
       "saved": "Sparat i linjen",
       "confirmDelete": "Radera den här linjen och dess historik?",
-      "empty": "Välj eller starta en linje på Skriv-skärmen. En linje minns vad AI:n gjorde, så uppföljningar bygger vidare på det.",
+      "empty": "Välj eller starta ett projekt på huvudskärmen. Ett projekt minns vad AI:n gjorde, så ditt nästa meddelande bygger vidare på det.",
       "history": "Historik"
     },
     "nav": {
-      "line": "Linje",
+      "line": "Projekt",
       "budget": "Budget",
       "connect": "Koppla",
       "settings": "Inställningar"
     },
     "firstRun": {
       "text": "Inte kopplad till någon AI än.",
-      "btn": "Koppla en AI"
+      "btn": "Koppla min AI"
     },
     "budget": {
       "limits": "Gränser",
@@ -463,12 +463,12 @@
     },
     "group": {
       "how": "Hur AI:n ska jobba",
-      "look": "Språk och format",
+      "look": "Språk och utseende",
       "ai": "Smartare omskrivning (valfritt)"
     },
     "connect": {
-      "intro": "Koppla vilken AI-app som helst i 3 steg. Välj app, kopiera prompten, klistra in den i den AI:n.",
-      "pick": "Vilken app?",
+      "intro": "Koppla din AI i 3 enkla steg.",
+      "pick": "Vilken AI-app använder du?",
       "copy": "Kopiera prompten",
       "test": "Testa sedan med:",
       "connected": "Kopplad:",
@@ -483,12 +483,12 @@
       "step2chat": "Klistra in den som egna instruktioner, eller som första meddelandet i en chatt.",
       "step3chat": "Skriv @ före ett slarvigt meddelande: AI:n visar en färdig prompt och väntar på ditt \"kör\".",
       "alt": "Vill du göra det själv? Windows: dubbelklicka på setup.bat. Alla system: node setup.js --client={id}",
-      "altLink": "Länken fungerar bara medan Promptmeister körs (det här fönstret).",
+      "altLink": "Länken fungerar bara medan AskBetter körs (det här fönstret).",
       "prompt": {
-        "agent": "Koppla den gratis MCP-servern Promptmeister till {app} åt mig.\n\nProgrammet finns på den här datorn (kräver Node.js 18 eller nyare): {dir}\n1. Kör i den mappen: node setup.js --client={id}\n2. Om mappen inte finns, kör först: git clone https://github.com/JARVD/promptmeister.git och använd den mappen.\n3. Om setup.js inte klarar det, lägg till en MCP-server för hand i {app}: namn \"at\", kommando \"{node}\", argument [\"{server}\", \"--mcp\"].\n\nÄndra inget annat. Säg åt mig att starta om {app} när du är klar. Jag testar sedan genom att skriva: @ säg hej",
-        "config": "Koppla den gratis MCP-servern Promptmeister till {app} åt mig.\n\nLägg till den här posten i objektet \"mcpServers\" i filen {file} (skapa filen om den saknas, behåll alla befintliga poster, gör en säkerhetskopia först):\n\n{json}\n\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
-        "link": "Lägg till en MCP-server i {app}.\nTyp: Streamable HTTP\nNamn: at\nURL: {url}\n\n(Promptmeister måste köra på min dator, vilket den gör just nu.)\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
-        "chat": "Agera som Promptmeister. När mitt meddelande börjar med @ ska du INTE utföra det än. Skriv i stället om min slarviga text till en utmärkt prompt åt dig själv, med taggarna <role>, <task>, <context>, <constraints>, <steps> (faser om det är ett bygge), <output>. Behåll min avsikt och alla detaljer, rätta stavning och markera allt du antar som antagande. Ställ högst 3 korta frågor bara om något viktigt saknas. Visa den färdiga prompten i ett kodblock och vänta på mitt \"kör\" innan du gör uppgiften."
+        "agent": "Koppla den gratis MCP-servern AskBetter till {app} åt mig.\n\nProgrammet finns på den här datorn (kräver Node.js 18 eller nyare): {dir}\n1. Kör i den mappen: node setup.js --client={id}\n2. Om mappen inte finns, kör först: git clone https://github.com/JARVD/askbetter.git och använd den mappen.\n3. Om setup.js inte klarar det, lägg till en MCP-server för hand i {app}: namn \"at\", kommando \"{node}\", argument [\"{server}\", \"--mcp\"].\n\nÄndra inget annat. Säg åt mig att starta om {app} när du är klar. Jag testar sedan genom att skriva: @ säg hej",
+        "config": "Koppla den gratis MCP-servern AskBetter till {app} åt mig.\n\nLägg till den här posten i objektet \"mcpServers\" i filen {file} (skapa filen om den saknas, behåll alla befintliga poster, gör en säkerhetskopia först):\n\n{json}\n\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
+        "link": "Lägg till en MCP-server i {app}.\nTyp: Streamable HTTP\nNamn: at\nURL: {url}\n\n(AskBetter måste köra på min dator, vilket den gör just nu.)\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
+        "chat": "Agera som AskBetter. När mitt meddelande börjar med @ ska du INTE utföra det än. Skriv i stället om min slarviga text till en utmärkt prompt åt dig själv, med taggarna <role>, <task>, <context>, <constraints>, <steps> (faser om det är ett bygge), <output>. Behåll min avsikt och alla detaljer, rätta stavning och markera allt du antar som antagande. Ställ högst 3 korta frågor bara om något viktigt saknas. Visa den färdiga prompten i ett kodblock och vänta på mitt \"kör\" innan du gör uppgiften."
       },
       "testText": "@ säg hej"
     }
@@ -506,14 +506,14 @@
     "shortcutOnlyWin": "– Genväg skapas bara på Windows. Starta appen med: node server.js --app",
     "shortcutErr": "✗ Genväg: {msg}",
     "done": "Klart. Skriv:  @ din slarviga text",
-    "launching": "Startar Promptmeister...",
-    "appHint": "Appen finns nu som \"Promptmeister\" på skrivbordet och i Startmenyn.",
-    "promptDesc": "Öppna Promptmeister och förfina din prompt innan den körs",
+    "launching": "Startar AskBetter...",
+    "appHint": "Appen finns nu som \"AskBetter\" på skrivbordet och i Startmenyn.",
+    "promptDesc": "Öppna AskBetter och förfina din prompt innan den körs",
     "promptArgText": "Din slarviga text",
     "clientOk": "✓ {name}: \"at\" tillagd i {file} (backup: .bak). Starta om {name}.",
     "clientOkCli": "✓ {name}: \"at\" tillagd. Starta om {name}.",
     "clientMissing": "– {name} hittades inte (hoppar över).",
     "clientErr": "✗ {name}: {msg}",
-    "urlHint": "Andra MCP-klienter: peka dem på kommandot ovan, eller på länken http://127.0.0.1:4747/mcp medan Promptmeister körs. Se docs/CONNECT.md."
+    "urlHint": "Andra MCP-klienter: peka dem på kommandot ovan, eller på länken http://127.0.0.1:4747/mcp medan AskBetter körs. Se docs/CONNECT.md."
   }
 }

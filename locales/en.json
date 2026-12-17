@@ -175,13 +175,13 @@
   },
   "ui": {
     "status": {
-      "standalone": "Standalone",
+      "standalone": "Ready",
       "waiting": "⏸ AI is waiting for you",
       "sent": "✓ Sent – AI is working"
     },
     "title": {
-      "idle": "@ Promptmeister",
-      "waiting": "⏸ @ Promptmeister – AI waiting"
+      "idle": "@ AskBetter",
+      "waiting": "⏸ @ AskBetter – AI waiting"
     },
     "banner": "⏸ The AI is paused and waiting for you – no tokens are spent while you write. Press <b>Send</b> (Ctrl+Enter) when you are happy.",
     "history": {
@@ -196,7 +196,7 @@
     },
     "label": {
       "promptBudget": "Prompt ≤",
-      "promptBudgetTip": "Max length of the prompt. Promptmeister trims the least important parts until it fits.",
+      "promptBudgetTip": "Max length of the prompt. AskBetter trims the least important parts until it fits.",
       "replyBudget": "Reply ≤",
       "replyBudgetTip": "The AI is told to keep its reply within this (per phase for phased builds).",
       "autoSend": "Auto-send",
@@ -256,10 +256,10 @@
       "openai": "OpenAI-compatible: {v}"
     },
     "in": {
-      "heading": "Write sloppy",
+      "heading": "Type it messy",
       "paste": "Paste",
       "clear": "Clear",
-      "placeholder": "Type or paste exactly as it comes. Typos, shorthand, half sentences – it is fine. I will turn it into a proper prompt."
+      "placeholder": "Write it however it comes. Typos and half sentences are fine. I will make it clear."
     },
     "ai": {
       "heading": "🧠 What the AI already understands",
@@ -272,10 +272,10 @@
       "placeholder": "Extra instruction (optional) – e.g. 'use TypeScript' or 'max 5 bullets'"
     },
     "out": {
-      "heading": "Finished prompt",
+      "heading": "Your improved message",
       "dirty": "• edited manually",
       "reset": "↺ Regenerate",
-      "placeholder": "The finished prompt appears here live as you type. You can also edit it directly."
+      "placeholder": "Your improved message appears here as you type. You can edit it too."
     },
     "btn": {
       "cancel": "Cancel",
@@ -310,42 +310,42 @@
         "hint": "Picks the best template itself"
       },
       "phased": {
-        "name": "Build in phases",
+        "name": "Build step by step",
         "hint": "Plan → build → verify, with stops between phases"
       },
       "claude": {
-        "name": "XML tags",
+        "name": "Structured",
         "hint": "Anthropic-style tags; works well with any model"
       },
       "costar": {
-        "name": "CO-STAR",
+        "name": "Write (CO-STAR)",
         "hint": "Context, Objective, Style, Tone, Audience, Response"
       },
       "risen": {
-        "name": "RISEN",
+        "name": "Analyze",
         "hint": "Role, Instructions, Steps, End goal, Narrowing"
       },
       "rtf": {
-        "name": "RTF",
+        "name": "Quick",
         "hint": "Role, Task, Format – short and fast"
       },
       "bugfix": {
-        "name": "Debug",
+        "name": "Fix a problem",
         "hint": "Reproduce → root cause → minimal fix → verify"
       },
       "research": {
-        "name": "Research + sources",
+        "name": "Research",
         "hint": "Several searches, primary sources, links and dates"
       },
       "cot": {
-        "name": "Think step by step",
+        "name": "Think it through",
         "hint": "Reasoning in <thinking>, answer in <answer>"
       },
       "clean": {
-        "name": "Just clean up",
+        "name": "Just tidy up",
         "hint": "Fixes and tidies, keeps the structure"
       },
-      "more": "More templates…"
+      "more": "More styles…"
     },
     "trimStep": {
       "keepOriginal": "dropped original text",
@@ -398,7 +398,7 @@
       "clear": "Reset log",
       "confirmClear": "Delete all logged usage?",
       "applied": "Budgets set from your plan",
-      "off": "Enter a monthly budget above and Promptmeister will track your usage and plan the rest of the month.",
+      "off": "Enter a monthly budget above and AskBetter will track your usage and plan the rest of the month.",
       "used": "Used {used} of {amount} ({pct}%)",
       "time": "{pct}% of the period has passed · {days} days left · resets {date}",
       "perDay": "Fair share per day: {perDay} · left today: {today}",
@@ -415,17 +415,17 @@
       "note": "Counts prompts sent or copied here, with replies estimated. Usage elsewhere (other chats, subscriptions) is not seen: add it manually or in \"Already used\". Real token use varies, so keep a margin."
     },
     "line": {
-      "heading": "Line",
-      "new": "➕ New line",
-      "none": "⛔ Don't track",
-      "titlePh": "name of this line",
+      "heading": "Project",
+      "new": "➕ New project",
+      "none": "⛔ Don't remember",
+      "titlePh": "project name",
       "tagPh": "#tag",
-      "details": "Details",
+      "details": "More",
       "chat": "Chat:",
       "chatPh": "which chat/conversation",
       "ai": "AI",
       "you": "You",
-      "pasteLabel": "What the AI answered (paste it, or the AI reports it itself). Promptmeister keeps a short summary so your next follow-up builds on it:",
+      "pasteLabel": "What the AI answered (paste it, or the AI reports it itself). AskBetter keeps a short summary so your next follow-up builds on it:",
       "pastePh": "Paste the AI's answer or a summary…",
       "nextPh": "Still open / next step (optional)",
       "save": "Save",
@@ -435,18 +435,18 @@
       "delete": "Delete line",
       "saved": "Saved to the line",
       "confirmDelete": "Delete this line and its history?",
-      "empty": "Pick or start a line on the Write screen. A line remembers what the AI did, so follow-ups build on it.",
+      "empty": "Pick or start a project on the main screen. A project remembers what the AI did, so your next message builds on it.",
       "history": "History"
     },
     "nav": {
-      "line": "Line",
+      "line": "Project",
       "budget": "Budget",
       "connect": "Connect",
       "settings": "Settings"
     },
     "firstRun": {
       "text": "Not connected to an AI yet.",
-      "btn": "Connect an AI"
+      "btn": "Connect my AI"
     },
     "budget": {
       "limits": "Limits",
@@ -454,12 +454,12 @@
     },
     "group": {
       "how": "How the AI should work",
-      "look": "Language and format",
+      "look": "Language and look",
       "ai": "Smarter rewrite (optional)"
     },
     "connect": {
-      "intro": "Connect any AI app in 3 steps. Pick your app, copy the prompt, paste it into that AI.",
-      "pick": "Which app?",
+      "intro": "Connect your AI in 3 easy steps.",
+      "pick": "Which AI app do you use?",
       "copy": "Copy the prompt",
       "test": "Then test with:",
       "connected": "Connected:",
@@ -474,12 +474,12 @@
       "step2chat": "Paste it as custom instructions, or as the first message of a chat.",
       "step3chat": "Type @ before a rough message: the AI shows a finished prompt and waits for your \"go\".",
       "alt": "Prefer to do it yourself? Windows: double-click setup.bat. Any system: node setup.js --client={id}",
-      "altLink": "The link only works while Promptmeister is running (this window).",
+      "altLink": "The link only works while AskBetter is running (this window).",
       "prompt": {
-        "agent": "Please connect the free Promptmeister MCP server to {app} for me.\n\nThe program is on this computer (needs Node.js 18 or newer): {dir}\n1. In that folder run: node setup.js --client={id}\n2. If the folder does not exist, first run: git clone https://github.com/JARVD/promptmeister.git and use that folder.\n3. If setup.js cannot do it, add an MCP server by hand in {app}: name \"at\", command \"{node}\", arguments [\"{server}\", \"--mcp\"].\n\nChange nothing else. When done, tell me to restart {app}. I will then test it by typing: @ say hello",
-        "config": "Please connect the free Promptmeister MCP server to {app} for me.\n\nAdd this entry to the \"mcpServers\" object in the file {file} (create the file if it is missing, keep every existing entry, make a backup first):\n\n{json}\n\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
-        "link": "Please add an MCP server to {app}.\nType: Streamable HTTP\nName: at\nURL: {url}\n\n(Promptmeister must be running on my computer, which it is right now.)\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
-        "chat": "Act as Promptmeister. When my message starts with @, do NOT carry it out yet. Instead rewrite my rough text into one excellent prompt for yourself, using these tags: <role>, <task>, <context>, <constraints>, <steps> (phases if it is a build), <output>. Keep my intent and every detail, fix spelling, and mark anything you assume as an assumption. Ask at most 3 short questions only if something essential is missing. Show the finished prompt in a code block and wait for my \"go\" before doing the task."
+        "agent": "Please connect the free AskBetter MCP server to {app} for me.\n\nThe program is on this computer (needs Node.js 18 or newer): {dir}\n1. In that folder run: node setup.js --client={id}\n2. If the folder does not exist, first run: git clone https://github.com/JARVD/askbetter.git and use that folder.\n3. If setup.js cannot do it, add an MCP server by hand in {app}: name \"at\", command \"{node}\", arguments [\"{server}\", \"--mcp\"].\n\nChange nothing else. When done, tell me to restart {app}. I will then test it by typing: @ say hello",
+        "config": "Please connect the free AskBetter MCP server to {app} for me.\n\nAdd this entry to the \"mcpServers\" object in the file {file} (create the file if it is missing, keep every existing entry, make a backup first):\n\n{json}\n\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
+        "link": "Please add an MCP server to {app}.\nType: Streamable HTTP\nName: at\nURL: {url}\n\n(AskBetter must be running on my computer, which it is right now.)\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
+        "chat": "Act as AskBetter. When my message starts with @, do NOT carry it out yet. Instead rewrite my rough text into one excellent prompt for yourself, using these tags: <role>, <task>, <context>, <constraints>, <steps> (phases if it is a build), <output>. Keep my intent and every detail, fix spelling, and mark anything you assume as an assumption. Ask at most 3 short questions only if something essential is missing. Show the finished prompt in a code block and wait for my \"go\" before doing the task."
       },
       "testText": "@ say hello"
     }
@@ -497,14 +497,14 @@
     "shortcutOnlyWin": "– Shortcuts are only created on Windows. Start the app with: node server.js --app",
     "shortcutErr": "✗ Shortcut: {msg}",
     "done": "Done. Type:  @ your sloppy text",
-    "launching": "Starting Promptmeister...",
-    "appHint": "The app is now available as \"Promptmeister\" on your desktop and in the Start menu.",
-    "promptDesc": "Open Promptmeister and refine your prompt before it runs",
+    "launching": "Starting AskBetter...",
+    "appHint": "The app is now available as \"AskBetter\" on your desktop and in the Start menu.",
+    "promptDesc": "Open AskBetter and refine your prompt before it runs",
     "promptArgText": "Your rough text",
     "clientOk": "✓ {name}: \"at\" added to {file} (backup: .bak). Restart {name}.",
     "clientOkCli": "✓ {name}: \"at\" added. Restart {name}.",
     "clientMissing": "– {name} not found (skipping).",
     "clientErr": "✗ {name}: {msg}",
-    "urlHint": "Other MCP clients: point them at the command above, or at the link http://127.0.0.1:4747/mcp while Promptmeister is running. See docs/CONNECT.md."
+    "urlHint": "Other MCP clients: point them at the command above, or at the link http://127.0.0.1:4747/mcp while AskBetter is running. See docs/CONNECT.md."
   }
 }

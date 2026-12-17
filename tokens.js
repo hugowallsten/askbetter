@@ -1,4 +1,4 @@
-/* Promptmeister token estimator: pure JS, no dependencies, browser + Node.
+/* AskBetter token estimator: pure JS, no dependencies, browser + Node.
  *
  * Real tokenizers need big vocabulary files, so this is a calibrated ESTIMATE, not an exact count.
  * It splits text into words, numbers, symbols, whitespace, CJK, other scripts and emoji, and prices each

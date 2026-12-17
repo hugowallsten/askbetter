@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<title>@ Promptmeister</title>
+<title>@ AskBetter</title>
 <style>
 /* Light, faded yellow with a fine grit: easy on the eyes. High text contrast on purpose. */
 :root{--bg:#ece3bf;--panel:#f4edcf;--panel2:#fbf7e4;--line:#d6c993;--text:#2e2819;--mute:#72674a;--acc:#7b5311;--acc2:#a1721e;--ok:#3d7a37;--warn:#a65a05;--bad:#a8281f}
@@ -99,7 +99,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 </head>
 <body>
 <header>
-  <div class="logo"><img src="/logo.svg" width="26" height="26" alt=""> Promptmeister</div>
+  <div class="logo"><img src="/logo.svg" width="26" height="26" alt=""> AskBetter</div>
   <span id="pill" class="pill"></span>
   <span class="sp"></span>
   <nav id="nav">
@@ -602,7 +602,7 @@ const APPS = [
   { id: 'codex', name: 'Codex CLI', kind: 'agent' }, { id: 'lmstudio', name: 'LM Studio', kind: 'config' },
   { id: 'other', name: null, kind: 'link' }, { id: 'chat', name: null, kind: 'chat' },
 ];
-let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/promptmeister/server.js', dir: '/path/to/promptmeister', url: location.origin + '/mcp', platform: '' };
+let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/askbetter/server.js', dir: '/path/to/askbetter', url: location.origin + '/mcp', platform: '' };
 const appName = (a) => a.name || T('connect.app.' + a.id);
 function configFile(id) {
   const win = connInfo.platform === 'win32', mac = connInfo.platform === 'darwin';

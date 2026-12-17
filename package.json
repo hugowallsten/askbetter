@@ -1,7 +1,7 @@
 {
-  "name": "promptmeister",
+  "name": "askbetter",
   "version": "1.0.0",
-  "description": "@ Promptmeister: free local MCP server for any AI model (Claude, GPT, Gemini, Llama). Write sloppy, get a great prompt, with templates, token counter and budget.",
+  "description": "AskBetter: a free app that turns your rough message into a clear one before it reaches ChatGPT, Claude, Gemini or any AI. MCP server with token calculator and budget planner.",
   "license": "MIT",
   "author": "JARVD",
   "private": true,
@@ -9,7 +9,7 @@
     "node": ">=18"
   },
   "bin": {
-    "promptmeister": "server.js"
+    "askbetter": "server.js"
   },
   "scripts": {
     "start": "node server.js --app",
@@ -50,12 +50,12 @@
     "chatgpt",
     "mcp-client"
   ],
-  "homepage": "https://github.com/JARVD/promptmeister#readme",
+  "homepage": "https://github.com/JARVD/askbetter#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JARVD/promptmeister.git"
+    "url": "git+https://github.com/JARVD/askbetter.git"
   },
   "bugs": {
-    "url": "https://github.com/JARVD/promptmeister/issues"
+    "url": "https://github.com/JARVD/askbetter/issues"
   }
 }

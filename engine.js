@@ -1,4 +1,4 @@
-/* Promptmeister rewrite engine — pure JS, no dependencies, runs in browser and Node.
+/* AskBetter rewrite engine — pure JS, no dependencies, runs in browser and Node.
  * All human-readable text lives in locales/*.json (add a language = add one file).
  * Takes sloppy text + settings and returns a structured, proven-template prompt.
  * Templates: phased build plan, Anthropic XML, CO-STAR, RISEN, RTF, bugfix, research, chain-of-thought, clean. */

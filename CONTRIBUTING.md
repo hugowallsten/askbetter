@@ -1,11 +1,11 @@
 # Contributing
 
-Thanks for helping! Promptmeister has zero dependencies on purpose, please keep it that way.
+Thanks for helping! AskBetter has zero dependencies on purpose, please keep it that way.
 
 ## Quick start
 ```sh
-git clone https://github.com/JARVD/promptmeister.git
-cd promptmeister
+git clone https://github.com/JARVD/askbetter.git
+cd askbetter
 npm test        # must pass before you open a pull request
 npm run app     # opens the window
 ```

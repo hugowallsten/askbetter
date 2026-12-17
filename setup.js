@@ -82,7 +82,7 @@ say('\n' + S('urlHint'));
 try {
   const q = '"';
   const vbs = [
-    "' Starts Promptmeister without a console window",
+    "' Starts AskBetter without a console window",
     'Set fso = CreateObject("Scripting.FileSystemObject")',
     'Set sh = CreateObject("WScript.Shell")',
     'sh.CurrentDirectory = fso.GetParentFolderName(WScript.ScriptFullName)',
@@ -97,12 +97,12 @@ try {
       '$sh=New-Object -ComObject WScript.Shell',
       "foreach($folder in @('Desktop','Programs')){",
       '  $d=[Environment]::GetFolderPath($folder)',
-      "  $l=$sh.CreateShortcut((Join-Path $d 'Promptmeister.lnk'))",
+      "  $l=$sh.CreateShortcut((Join-Path $d 'AskBetter.lnk'))",
       "  $l.TargetPath='wscript.exe'",
       "  $l.Arguments='\"'+(Join-Path $dir 'launch.vbs')+'\"'",
       '  $l.WorkingDirectory=$dir',
       "  $l.IconLocation=(Join-Path $dir 'assets\\logo.ico')+',0'",
-      "  $l.Description='Promptmeister @'",
+      "  $l.Description='AskBetter @'",
       '  $l.Save()',
       "  Write-Output ('OK '+$folder+': '+$l.FullName)",
       '}',

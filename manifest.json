@@ -1,10 +1,10 @@
 {
   "manifest_version": "0.3",
-  "name": "promptmeister-at",
-  "display_name": "@ Promptmeister",
+  "name": "askbetter",
+  "display_name": "AskBetter",
   "version": "1.0.0",
-  "description": "Type @ before a rough message: Promptmeister rewrites it into a top prompt, you polish it in a window, then it is sent. Works with any AI model. Your AI waits without spending tokens.",
-  "long_description": "Start a message with @ to call the tool. Your AI first adds what it knows about the project, then Promptmeister opens a window with templates (phases, CO-STAR, RISEN, RTF, debug, research), live settings, a per-model token calculator and a token budget. When you press Send (or the auto-send countdown ends) the finished prompt goes back to your AI, which carries it out right away. Works with any MCP-capable app and any model.",
+  "description": "Type @ before a rough message. AskBetter turns it into a clear one, you check it, and it goes to your AI. Works with any AI. Free, and everything stays on your computer.",
+  "long_description": "Start a message with @ to call the tool. Your AI first adds what it knows about the project, then AskBetter opens a window with templates (phases, CO-STAR, RISEN, RTF, debug, research), live settings, a per-model token calculator and a token budget. When you press Send (or the auto-send countdown ends) the finished prompt goes back to your AI, which carries it out right away. Works with any MCP-capable app and any model.",
   "author": {
     "name": "JARVD"
   },
@@ -23,12 +23,12 @@
   "tools": [
     {
       "name": "at",
-      "description": "Öppnar Promptmeister, väntar tills du skickar och returnerar den färdiga prompten."
+      "description": "Öppnar AskBetter, väntar tills du skickar och returnerar den färdiga prompten."
     }
   ],
   "keywords": [
     "prompt",
-    "promptmeister",
+    "askbetter",
     "prompt engineering"
   ],
   "compatibility": {
@@ -41,5 +41,5 @@
       "node": ">=18.0.0"
     }
   },
-  "homepage": "https://github.com/JARVD/promptmeister"
+  "homepage": "https://github.com/JARVD/askbetter"
 }

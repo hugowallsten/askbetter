@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records the 13 README demos: scripted real sessions of the Promptmeister UI.
+"""Records the 13 README demos: scripted real sessions of the AskBetter UI.
 
 Requires: python3, `pip install playwright && playwright install chromium`, ffmpeg, node.
 Usage:    python3 scripts/record-demos.py [demo-number ...]
@@ -40,8 +40,8 @@ class Demo:
         self.port = 4950 + n
         self.home = tempfile.mkdtemp(prefix='pm-demo-')
         if settings:
-            os.makedirs(os.path.join(self.home, '.promptmeister-at'), exist_ok=True)
-            json.dump(settings, open(os.path.join(self.home, '.promptmeister-at', 'settings.json'), 'w'))
+            os.makedirs(os.path.join(self.home, '.askbetter'), exist_ok=True)
+            json.dump(settings, open(os.path.join(self.home, '.askbetter', 'settings.json'), 'w'))
         env = dict(os.environ, HOME=self.home, USERPROFILE=self.home, PM_NO_OPEN='1', PM_PORT=str(self.port), PM_CALL_WAIT_S='120')
         args = ['node', os.path.join(ROOT, 'server.js'), '--mcp' if mcp else '--app']
         self.srv = subprocess.Popen(args, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
@@ -108,7 +108,7 @@ class Demo:
 # ------------------------------------------------------------------ demos
 def d01(pw):
     d = Demo(pw, 1, 'sloppy-to-build-plan', locale='sv-SE')
-    d.cap('Write it sloppy, in your own language', 900)
+    d.cap('Type it messy, in your own language', 900)
     d.type('#in', 'bygg en app som funkar liksom som en todo lista med react och supabase. den ska inte vara krånglig. måste funka på mobil\n- logga in med google\n- dela listor', delay=30)
     d.cap('Live: a phased build plan with stop points', 1800)
     d.scroll_out(520, 1400)
@@ -117,12 +117,12 @@ def d01(pw):
 
 def d02(pw):
     d = Demo(pw, 2, 'email-costar-templates')
-    d.cap('Not code? It picks a writing template', 900)
+    d.cap('Not code? It picks a writing style', 900)
     d.type('#in', 'write a short email to my landlord that the dishwasher is broken, polite but firm, i want it fixed this week', delay=32)
     d.pg.wait_for_timeout(1400)
-    d.cap('Switch template with one click: RTF', 300)
+    d.cap('Switch style with one click: Quick', 300)
     d.pg.select_option('#tplMore', 'rtf'); d.pg.wait_for_timeout(1500)
-    d.cap('XML tags', 300)
+    d.cap('Structured', 300)
     d.click('.chip[data-id="claude"]', 1500)
     d.cap('Or just clean up the text', 300)
     d.pg.select_option('#tplMore', 'clean'); d.pg.wait_for_timeout(1800)
@@ -142,13 +142,13 @@ def d04(pw):
     d.type('#in', 'compare the best laptops for students under 800 usd and find sources', delay=32)
     d.cap('Multiple searches, primary sources, links and dates', 1800)
     d.click('.tabbtn[data-tab="settings"]', 600)
-    d.pg.select_option('#format', 'md'); d.cap('Prefer Markdown headings over XML tags?', 1700)
+    d.pg.select_option('#format', 'md'); d.cap('Prefer plain headings over tags?', 1700)
     d.scroll_out(300, 900)
     d.finish()
 
 def d05(pw):
     d = Demo(pw, 5, 'token-budget', settings={'phases': 6, 'priceIn': 3, 'priceOut': 15, 'tokModel': 'claude', 'replyBudget': 1500})
-    d.cap('A big phased prompt…', 500)
+    d.cap('A big step-by-step message…', 500)
     d.type('#in', 'build a todo app with react and supabase, login with google, shared lists, must work on mobile', delay=26)
     d.pg.wait_for_timeout(900)
     d.cap('Token calculator: range, context use and cost for your model', 1800)
@@ -156,11 +156,11 @@ def d05(pw):
     d.cap('Pick another model: the numbers change', 400)
     d.pg.select_option('#tokModel', 'llama'); d.pg.wait_for_timeout(1500)
     d.click('.tabbtn[data-tab="budget"]', 600)
-    d.cap('Set a token budget for the prompt: 600', 400)
+    d.cap('Set a size limit for the message: 600', 400)
     d.set_num('#budget', 600, 1500)
     d.cap('300: it trims the least important parts first', 400)
     d.set_num('#budget', 300, 1900)
-    d.cap('150: falls back to a short template', 400)
+    d.cap('150: falls back to a short style', 400)
     d.set_num('#budget', 150, 2100)
     d.finish()
 
@@ -185,7 +185,7 @@ def d07(pw):
         'context': 'Repo: shop-dashboard. Stack: Next.js 15, TypeScript strict, Tailwind. Theme tokens live in /styles/tokens.css. Settings page: /app/settings/page.tsx. Rule from CLAUDE.md: no new dependencies without asking.',
         'questions': ['Follow the system theme or only a manual toggle?', 'Should the choice persist per user?'],
         'template': 'phased', 'phases': 3})
-    d.cap('You typed "@ add dark mode…" in Claude. It opens Promptmeister', 1700)
+    d.cap('You typed "@ add dark mode…" in Claude. It opens AskBetter', 1700)
     d.cap('Claude already filled in what it knows about your project', 2000)
     d.type('.q input >> nth=0', 'Follow the system theme, with a manual override', delay=30)
     d.type('.q input >> nth=1', 'Yes, store it in the user profile', delay=30)
@@ -196,8 +196,8 @@ def d07(pw):
 
 def d08(pw):
     d = Demo(pw, 8, 'auto-send-countdown', settings={'autoSend': 4}, mcp={
-        'text': 'write a friendly welcome message for my app promptmeister, not too long',
-        'context': 'Promptmeister: a local MCP server + window that rewrites sloppy prompts. Users write Swedish or English.',
+        'text': 'write a friendly welcome message for my app askbetter, not too long',
+        'context': 'AskBetter: a local MCP server + window that rewrites sloppy prompts. Users write Swedish or English.',
         'template': 'rtf'})
     d.cap('Auto-send: nothing to fix? Do nothing, and it sends', 1700)
     d.pg.wait_for_timeout(3300)
@@ -206,12 +206,12 @@ def d08(pw):
 
 def d09(pw):
     d = Demo(pw, 9, 'any-language', locale='sv-SE')
-    d.cap('Interface and prompt language are separate settings', 1500)
+    d.cap('App language and message language are separate', 1500)
     d.type('#in', 'skriv ett kort och trevligt mejl till kunden att leveransen är försenad', delay=30)
     d.click('.tabbtn[data-tab="settings"]', 600)
     d.cap('Interface language → English', 300)
     d.pg.select_option('#uiLang', 'en'); d.pg.wait_for_timeout(1600)
-    d.cap('Prompt language → English (your Swedish text is kept)', 300)
+    d.cap('Message language → English (your Swedish text is kept)', 300)
     d.pg.select_option('#lang', 'en'); d.pg.wait_for_timeout(1800)
     d.cap('Add a language = add one JSON file in /locales', 2000)
     d.finish()
@@ -232,7 +232,7 @@ def d10(pw):
 
 def d11(pw):
     d = Demo(pw, 11, 'follow-up-lines')
-    d.cap('Start a line: name it and tag it', 900)
+    d.cap('Start a project: name it and tag it', 900)
     d.type('#in', 'build a webshop for selling servers with next.js and stripe', delay=26)
     d.type('#lineTitle', 'Server shop', delay=40)
     d.type('#lineTag', 'webshop', delay=40)
@@ -246,7 +246,7 @@ def d11(pw):
     d.cap('Now a short follow-up…', 500)
     d.click('#clear', 300)
     d.type('#in', 'add stripe payments', delay=45)
-    d.cap('…and the prompt carries what the AI already did: no repeated work', 2600)
+    d.cap('…and the message carries what the AI already did: no repeated work', 2600)
     d.scroll_out(300, 800)
     d.finish()
 
@@ -254,7 +254,7 @@ def d12(pw):
     d = Demo(pw, 12, 'monthly-budget-plan', settings={'planAmount': 20, 'planUnit': 'money', 'priceIn': 3, 'priceOut': 15, 'tokModel': 'claude', 'planPromptsPerDay': 10})
     now = int(time.time() * 1000)
     ent = [{'t': now - (i + 1) * 86400000 + 3600000, 'pt': 1500, 'rt': 4500, 'c': 0.6, 'src': 'send', 'model': 'claude'} for i in range(12)]
-    json.dump(ent, open(os.path.join(d.home, '.promptmeister-at', 'usage.json'), 'w'))
+    json.dump(ent, open(os.path.join(d.home, '.askbetter', 'usage.json'), 'w'))
     d.pg.reload(); d.pg.wait_for_timeout(900)
     d.cap('Tell it your monthly budget and prices once', 700)
     d.click('.tabbtn[data-tab="budget"]', 1500)
@@ -263,7 +263,7 @@ def d12(pw):
     d.click('#autoBudget', 900)
     d.click('.tabbtn[data-tab="budget"]', 500)
     d.type('#in', 'summarize this contract and list the risks', delay=38)
-    d.cap('Auto-fit: prompt and reply budgets follow your plan', 2200)
+    d.cap('Auto-fit: message and reply limits follow your plan', 2200)
     d.finish()
 
 def d13(pw):
@@ -272,7 +272,7 @@ def d13(pw):
     d.click('.tabbtn[data-tab="connect"]', 900)
     d.cap('1. Pick your app', 400)
     d.click('.appbtn:nth-child(3)', 1200)
-    d.cap('2. Copy the ready-made prompt…', 400)
+    d.cap('2. Copy the ready-made message…', 400)
     d.click('#connCopy', 1400)
     d.cap('3. Paste it into that AI, restart it, type: @ say hello', 2600)
     d.finish()
