@@ -114,7 +114,7 @@ login crashes on mobile @messy-bug
 @messy-clean   (only tidies the wording)
 ```
 
-In the ASKmessy window, type `@messy-` and **every option pops up as a list** you can pick from (arrow keys and Enter, or click).
+**See every option:** In the ASKmessy window, type `@messy-` and every style pops up as a list. In your AI app, ASKmessy also registers each style as an MCP *prompt* and *resource* named `messy-research`, `messy-bug` and so on, so apps that list MCP items (for example Claude Code's `/` and `@` menus, or Claude Desktop's **+** menu) show them. What the chat box itself suggests is up to each app. If it shows nothing, you can always just type `@messy-research` yourself.
 
 No style? Just write `@messy` and Messy chooses. Once ASKmessy is installed, your AI sees the full list of styles (yours included) and can tell you what exists.
 

@@ -570,9 +570,9 @@ function handle(msg, sink = STDIO) {
       if (params && params.clientInfo && params.clientInfo.name) { CLIENT_NAME = String(params.clientInfo.name).slice(0, 60); noteClient(params.clientInfo); }
       return ok(id, {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
-        capabilities: { tools: {}, prompts: {} },
+        capabilities: { tools: {}, prompts: {}, resources: {} },
         serverInfo: { name: 'askmessy', version: '1.0.0' },
-        instructions: 'Use tool `at` whenever the user message starts with "@".',
+        instructions: 'Use tool `at` whenever the user message contains "@messy" or "@messy-<style>" (or starts with "@"). Keep the marker in `text`. If the user attached an ASKmessy style resource (messy://style/<name>), call `at` and add @messy-<name> to the text.',
       });
     case 'ping': return ok(id, {});
     case 'tools/list': return ok(id, { tools: toolsNow() });
@@ -583,7 +583,14 @@ function handle(msg, sink = STDIO) {
       const full = pn.startsWith('messy-') ? `${t} @messy-${pn.slice(6)}`.trim() : t;
       return ok(id, { messages: [{ role: 'user', content: { type: 'text', text: `Call the \`at\` tool right away with text=${JSON.stringify(full)} and then carry out whatever it returns.` } }] });
     }
-    case 'resources/list': return ok(id, { resources: [] });
+    case 'resources/list': return ok(id, { resources: Engine.styleList(loadStyles()).map((x) => ({
+      uri: 'messy://style/' + x.name, name: 'messy-' + x.name, title: '@messy-' + x.name, description: x.desc, mimeType: 'text/plain' })) });
+    case 'resources/read': {
+      const uri = String((params && params.uri) || ''), name = uri.replace(/^messy:\/\/style\//, '');
+      const st = Engine.styleList(loadStyles()).find((x) => x.name === name);
+      if (!st) return err(id, -32002, 'Unknown ASKmessy style: ' + name);
+      return ok(id, { contents: [{ uri, mimeType: 'text/plain', text: `ASKmessy style "${st.name}" (${st.desc}) is selected. Call the \`at\` tool with the user's message as \`text\` and add the marker @messy-${st.name} to it. Do not do the task yourself first.` }] });
+    }
     case 'tools/call':
       if (params && params.name === 'at_report') {
         const a = params.arguments || {};
