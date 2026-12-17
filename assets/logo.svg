@@ -1,16 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AskBetter logo: a chat bubble with an @ sign">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Messy, the ASKmessy mascot: a chat bubble with messy hair">
   <defs>
-    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="470" y2="500">
-      <stop offset="0" stop-color="#b5832a"/><stop offset="1" stop-color="#5e3d08"/>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="40" y1="90" x2="470" y2="500">
+      <stop offset="0" stop-color="#c0902f"/><stop offset="1" stop-color="#6a4409"/>
     </linearGradient>
   </defs>
-  <!-- chat bubble with tail -->
-  <path d="M136 28 H376 C440 28 484 72 484 136 V320 C484 384 440 428 376 428 H212 L96 492 L124 418 C68 402 28 366 28 312 V136 C28 72 72 28 136 28 Z" fill="url(#b)"/>
-  <!-- @ sign -->
-  <g transform="translate(0 -34)" fill="none" stroke="#fbf5da" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="250" cy="262" r="46"/>
-    <path d="M296 224 V290 C296 332 364 334 364 268 A114 114 0 1 0 312 362"/>
+  <g fill="none" stroke="#4a2f08" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M176 98 C160 52 196 18 226 38 C246 52 226 76 208 64"/>
+    <path d="M254 94 C258 46 300 10 334 32 C356 48 336 76 314 62"/>
+    <path d="M334 100 C366 72 410 74 424 104"/>
+    <path d="M128 106 C96 88 82 54 112 40"/>
   </g>
-  <!-- small "better" spark -->
-  <path d="M414 78 L424 108 L454 118 L424 128 L414 158 L404 128 L374 118 L404 108 Z" fill="#f6d366"/>
+  <path d="M136 92 H376 C440 92 484 136 484 200 V330 C484 394 440 438 376 438 H212 L96 500 L124 428 C68 412 28 376 28 322 V200 C28 136 72 92 136 92 Z" fill="url(#b)"/>
+  <g fill="none" stroke="#2e1d05" stroke-width="13" stroke-linecap="round">
+    <path d="M146 188 Q182 160 222 180"/>
+    <path d="M292 190 L356 172"/>
+  </g>
+  <circle cx="186" cy="246" r="48" fill="#fbf5da"/>
+  <circle cx="326" cy="250" r="42" fill="#fbf5da"/>
+  <circle cx="198" cy="254" r="20" fill="#2e1d05"/>
+  <circle cx="334" cy="256" r="18" fill="#2e1d05"/>
+  <circle cx="205" cy="246" r="6.5" fill="#fbf5da"/>
+  <circle cx="340" cy="249" r="5.5" fill="#fbf5da"/>
+  <path d="M190 338 Q246 384 318 326" fill="none" stroke="#2e1d05" stroke-width="14" stroke-linecap="round"/>
+  <path d="M440 150 L449 176 L475 185 L449 194 L440 220 L431 194 L405 185 L431 176 Z" fill="#f6d366" transform="translate(6 -12) scale(.9)"/>
 </svg>

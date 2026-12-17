@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records the 13 README demos: scripted real sessions of the AskBetter UI.
+"""Records the 13 README demos: scripted real sessions of the ASKmessy UI.
 
 Requires: python3, `pip install playwright && playwright install chromium`, ffmpeg, node.
 Usage:    python3 scripts/record-demos.py [demo-number ...]
@@ -40,8 +40,8 @@ class Demo:
         self.port = 4950 + n
         self.home = tempfile.mkdtemp(prefix='pm-demo-')
         if settings:
-            os.makedirs(os.path.join(self.home, '.askbetter'), exist_ok=True)
-            json.dump(settings, open(os.path.join(self.home, '.askbetter', 'settings.json'), 'w'))
+            os.makedirs(os.path.join(self.home, '.askmessy'), exist_ok=True)
+            json.dump(settings, open(os.path.join(self.home, '.askmessy', 'settings.json'), 'w'))
         env = dict(os.environ, HOME=self.home, USERPROFILE=self.home, PM_NO_OPEN='1', PM_PORT=str(self.port), PM_CALL_WAIT_S='120')
         args = ['node', os.path.join(ROOT, 'server.js'), '--mcp' if mcp else '--app']
         self.srv = subprocess.Popen(args, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
@@ -186,7 +186,7 @@ def d07(pw):
         'context': 'Repo: shop-dashboard. Stack: Next.js 15, TypeScript strict, Tailwind. Theme tokens live in /styles/tokens.css. Settings page: /app/settings/page.tsx. Rule from CLAUDE.md: no new dependencies without asking.',
         'questions': ['Follow the system theme or only a manual toggle?', 'Should the choice persist per user?'],
         'template': 'phased', 'phases': 3})
-    d.cap('You typed "@ add dark mode…" in Claude. It opens AskBetter', 1700)
+    d.cap('You typed "@ add dark mode…" in Claude. It opens ASKmessy', 1700)
     d.cap('Claude already filled in what it knows about your project', 2000)
     d.type('.q input >> nth=0', 'Follow the system theme, with a manual override', delay=30)
     d.type('.q input >> nth=1', 'Yes, store it in the user profile', delay=30)
@@ -197,8 +197,8 @@ def d07(pw):
 
 def d08(pw):
     d = Demo(pw, 8, 'auto-send-countdown', settings={'autoSend': 4}, mcp={
-        'text': 'write a friendly welcome message for my app askbetter, not too long',
-        'context': 'AskBetter: a local MCP server + window that rewrites sloppy prompts. Users write in any language.',
+        'text': 'write a friendly welcome message for my app askmessy, not too long',
+        'context': 'ASKmessy: a local MCP server + window that rewrites sloppy prompts. Users write in any language.',
         'template': 'rtf'})
     d.cap('Auto-send: nothing to fix? Do nothing, and it sends', 1700)
     d.pg.wait_for_timeout(3300)
@@ -210,7 +210,7 @@ def d09(pw):
         'text': 'summarize this contract and tell me the risks',
         'template': 'auto'})
     d.cap('In your AI chat, type:  @ summarize this contract and tell me the risks', 2200)
-    d.cap('AskBetter opens with a clear version. Your AI waits and uses no tokens', 2000)
+    d.cap('ASKmessy opens with a clear version. Your AI waits and uses no tokens', 2000)
     d.type('#extra', 'focus on payment terms and termination', delay=30)
     d.cap('Tweak anything you like, then press Send', 1200)
     d.click('#send', 700)
@@ -256,7 +256,7 @@ def d12(pw):
     d = Demo(pw, 12, 'monthly-budget-plan', settings={'planAmount': 20, 'planUnit': 'money', 'priceIn': 3, 'priceOut': 15, 'tokModel': 'claude', 'planPromptsPerDay': 10})
     now = int(time.time() * 1000)
     ent = [{'t': now - (i + 1) * 86400000 + 3600000, 'pt': 1500, 'rt': 4500, 'c': 0.6, 'src': 'send', 'model': 'claude'} for i in range(12)]
-    json.dump(ent, open(os.path.join(d.home, '.askbetter', 'usage.json'), 'w'))
+    json.dump(ent, open(os.path.join(d.home, '.askmessy', 'usage.json'), 'w'))
     d.pg.reload(); d.pg.wait_for_timeout(900)
     d.cap('Tell it your monthly budget and prices once', 700)
     d.click('.tabbtn[data-tab="budget"]', 1500)
@@ -279,11 +279,26 @@ def d13(pw):
     d.cap('3. Paste it into that AI, restart it, type: @ say hello', 2600)
     d.finish()
 
-DEMOS = [d01, d02, d03, d04, d05, d06, d07, d08, d09, d10, d11, d12, d13]
+def d14(pw):
+    d = Demo(pw, 14, 'pick-a-style-with-at')
+    d.cap('Start with a style name to pick how Messy rewrites it', 1600)
+    d.type('#in', 'research: best CRM for a small coffee shop', delay=30)
+    d.cap('@ research: ...  gives a research prompt with sources', 2200)
+    d.pg.fill('#in', ''); d.pg.wait_for_timeout(300)
+    d.type('#in', 'messy bug login crashes on mobile after the update', delay=30)
+    d.cap('@ messy bug ...  gives a debugging workflow', 2200)
+    d.pg.fill('#in', ''); d.pg.wait_for_timeout(300)
+    d.type('#in', '/write email to Anna, the delivery is two days late', delay=30)
+    d.cap('@ /write ...  gives a well-structured email prompt', 2200)
+    d.click('.tabbtn[data-tab="styles"]', 900)
+    d.cap('Or save your own styles. Your AI can write them for you', 2400)
+    d.finish()
+
+DEMOS = [d01, d02, d03, d04, d05, d06, d07, d08, d09, d10, d11, d12, d13, d14]
 
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
-    want = {int(a) for a in sys.argv[1:]} or set(range(1, 14))
+    want = {int(a) for a in sys.argv[1:]} or set(range(1, 15))
     with sync_playwright() as pw:
         for i, fn in enumerate(DEMOS, 1):
             if i in want:

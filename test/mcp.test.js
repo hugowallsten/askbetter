@@ -126,3 +126,23 @@ test('Lines: follow-ups remember the thread, AI reports back, state flows into t
     assert.strictEqual((await (await fetch(url + '/api/threads')).json()).threads.length, 0);
   } finally { p.kill(); }
 });
+
+test('Styles: the AI saves a custom style with at_style and it shows up for the user', async () => {
+  const port = PORT + 300, home = require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'pm-'));
+  const p = spawn(process.execPath, [path.join(__dirname, '..', 'server.js'), '--ui'],
+    { env: { ...process.env, PM_NO_OPEN: '1', PM_PORT: String(port), HOME: home, USERPROFILE: home } });
+  const url = `http://127.0.0.1:${port}`;
+  const rpc = async (o) => (await (await fetch(url + '/mcp', { method: 'POST', body: JSON.stringify(o) })).json());
+  try {
+    await sleep(600);
+    assert.ok((await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/list' })).result.tools.some((t) => t.name === 'at_style'));
+    const ok = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'at_style', arguments: { name: 'Weekly report', instructions: 'Write a report.\n{{text}}' } } });
+    assert.match(ok.result.content[0].text, /weekly-report/);
+    const bad = await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'at_style', arguments: { name: 'research', instructions: 'x' } } });
+    assert.ok(bad.result.isError);
+    const list = (await (await fetch(url + '/api/styles')).json()).styles;
+    assert.strictEqual(list.length, 1); assert.strictEqual(list[0].id, 'weekly-report');
+    // autoOpen is a normal setting that defaults to on
+    assert.strictEqual((await (await fetch(url + '/api/settings')).json()).autoOpen, true);
+  } finally { p.kill(); }
+});

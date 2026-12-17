@@ -180,8 +180,8 @@
       "sent": "✓ Sent – AI is working"
     },
     "title": {
-      "idle": "@ AskBetter",
-      "waiting": "⏸ @ AskBetter – AI waiting"
+      "idle": "@ ASKmessy",
+      "waiting": "⏸ @ ASKmessy – AI waiting"
     },
     "banner": "⏸ The AI is paused and waiting for you – no tokens are spent while you write. Press <b>Send</b> (Ctrl+Enter) when you are happy.",
     "history": {
@@ -196,7 +196,7 @@
     },
     "label": {
       "promptBudget": "Prompt ≤",
-      "promptBudgetTip": "Max length of the prompt. AskBetter trims the least important parts until it fits.",
+      "promptBudgetTip": "Max length of the prompt. ASKmessy trims the least important parts until it fits.",
       "replyBudget": "Reply ≤",
       "replyBudgetTip": "The AI is told to keep its reply within this (per phase for phased builds).",
       "autoSend": "Auto-send",
@@ -227,7 +227,8 @@
       "ctxWindow": "Context window (tokens, 0 = typical for model)",
       "priceIn": "Price per 1M input tokens (your currency)",
       "priceOut": "Price per 1M output tokens (your currency)",
-      "mcpUrl": "MCP URL for clients that take a link"
+      "mcpUrl": "MCP URL for clients that take a link",
+      "autoOpen": "Open this window by itself when I type @ (turn off to review first: open ASKmessy from the shortcut when you are ready)"
     },
     "ph": {
       "role": "e.g. senior Unity developer"
@@ -398,7 +399,7 @@
       "clear": "Reset log",
       "confirmClear": "Delete all logged usage?",
       "applied": "Budgets set from your plan",
-      "off": "Enter a monthly budget above and AskBetter will track your usage and plan the rest of the month.",
+      "off": "Enter a monthly budget above and ASKmessy will track your usage and plan the rest of the month.",
       "used": "Used {used} of {amount} ({pct}%)",
       "time": "{pct}% of the period has passed · {days} days left · resets {date}",
       "perDay": "Fair share per day: {perDay} · left today: {today}",
@@ -425,7 +426,7 @@
       "chatPh": "which chat/conversation",
       "ai": "AI",
       "you": "You",
-      "pasteLabel": "What the AI answered (paste it, or the AI reports it itself). AskBetter keeps a short summary so your next follow-up builds on it:",
+      "pasteLabel": "What the AI answered (paste it, or the AI reports it itself). ASKmessy keeps a short summary so your next follow-up builds on it:",
       "pastePh": "Paste the AI's answer or a summary…",
       "nextPh": "Still open / next step (optional)",
       "save": "Save",
@@ -443,7 +444,8 @@
       "budget": "Budget",
       "connect": "Connect",
       "settings": "Settings",
-      "howto": "How to"
+      "howto": "How to",
+      "styles": "Styles"
     },
     "firstRun": {
       "text": "Not connected to an AI yet.",
@@ -474,18 +476,18 @@
       "step3": "Restart {app}, then type: @ say hello",
       "step2chat": "Paste it as custom instructions, or as the first message of a chat.",
       "step3chat": "Type @ before a rough message: the AI shows a finished prompt and waits for your \"go\".",
-      "alt": "Prefer to do it yourself? Windows: double-click AskBetter.bat. Any system: node setup.js --client={id}",
-      "altLink": "The link only works while AskBetter is running (this window).",
+      "alt": "Prefer to do it yourself? Windows: double-click ASKmessy.bat. Any system: node setup.js --client={id}",
+      "altLink": "The link only works while ASKmessy is running (this window).",
       "prompt": {
-        "agent": "Please connect the free AskBetter MCP server to {app} for me.\n\nThe program is on this computer (needs Node.js 18 or newer): {dir}\n1. In that folder run: node setup.js --client={id}\n2. If the folder does not exist, first run: git clone https://github.com/hugowallsten/askbetter.git and use that folder.\n3. If setup.js cannot do it, add an MCP server by hand in {app}: name \"at\", command \"{node}\", arguments [\"{server}\", \"--mcp\"].\n\nChange nothing else. When done, tell me to restart {app}. I will then test it by typing: @ say hello",
-        "config": "Please connect the free AskBetter MCP server to {app} for me.\n\nAdd this entry to the \"mcpServers\" object in the file {file} (create the file if it is missing, keep every existing entry, make a backup first):\n\n{json}\n\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
-        "link": "Please add an MCP server to {app}.\nType: Streamable HTTP\nName: at\nURL: {url}\n\n(AskBetter must be running on my computer, which it is right now.)\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
-        "chat": "Act as AskBetter. When my message starts with @, do NOT carry it out yet. Instead rewrite my rough text into one excellent prompt for yourself, using these tags: <role>, <task>, <context>, <constraints>, <steps> (phases if it is a build), <output>. Keep my intent and every detail, fix spelling, and mark anything you assume as an assumption. Ask at most 3 short questions only if something essential is missing. Show the finished prompt in a code block and wait for my \"go\" before doing the task."
+        "agent": "Please connect the free ASKmessy MCP server to {app} for me.\n\nThe program is on this computer (needs Node.js 18 or newer): {dir}\n1. In that folder run: node setup.js --client={id}\n2. If the folder does not exist, first run: git clone https://github.com/hugowallsten/askmessy.git and use that folder.\n3. If setup.js cannot do it, add an MCP server by hand in {app}: name \"at\", command \"{node}\", arguments [\"{server}\", \"--mcp\"].\n\nChange nothing else. When done, tell me to restart {app}. I will then test it by typing: @ say hello",
+        "config": "Please connect the free ASKmessy MCP server to {app} for me.\n\nAdd this entry to the \"mcpServers\" object in the file {file} (create the file if it is missing, keep every existing entry, make a backup first):\n\n{json}\n\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
+        "link": "Please add an MCP server to {app}.\nType: Streamable HTTP\nName: at\nURL: {url}\n\n(ASKmessy must be running on my computer, which it is right now.)\nChange nothing else. Then tell me to restart {app}. I will test it by typing: @ say hello",
+        "chat": "Act as ASKmessy. When my message starts with @, do NOT carry it out yet. Instead rewrite my rough text into one excellent prompt for yourself, using these tags: <role>, <task>, <context>, <constraints>, <steps> (phases if it is a build), <output>. Keep my intent and every detail, fix spelling, and mark anything you assume as an assumption. Ask at most 3 short questions only if something essential is missing. Show the finished prompt in a code block and wait for my \"go\" before doing the task."
       },
       "testText": "@ say hello"
     },
     "howto": {
-      "title": "How to use AskBetter",
+      "title": "How Messy helps you",
       "s1": "Type @ before a rough message in your AI chat, then send it.",
       "s2": "This window opens with your message rewritten. The AI waits, so no tokens are spent.",
       "s3": "Edit the text, pick a style, set a token budget if you like.",
@@ -496,6 +498,24 @@
     },
     "lang": {
       "label": "Language"
+    },
+    "styles": {
+      "title": "Your styles",
+      "intro": "Pick how Messy rewrites a message by starting it with a style. Examples:\n@ research: best CRM for a small shop\n@ messy write: email to Anna\n@ /bug: login crashes on mobile",
+      "builtin": "Built in",
+      "add": "Add a style",
+      "name": "Name",
+      "namePh": "weekly report",
+      "body": "Instructions (put {{text}} where your message goes)",
+      "bodyPh": "Write a weekly report from these notes. Keep it under 150 words.\n\nNotes:\n{{text}}",
+      "save": "Save style",
+      "askAi": "Ask my AI to write one",
+      "askCopied": "Copied. Paste it into your AI chat and describe the style you want.",
+      "askPrompt": "Please create an ASKmessy style for me with the at_style tool. Write the instructions as a ready-to-use prompt template and put {{text}} where my message goes. Pick a short name. The style I want:\n\n(describe it here)",
+      "empty": "No styles of your own yet.",
+      "delete": "Delete",
+      "saved": "Saved. Use it with: @ {id}: your message",
+      "err": "Add a name and instructions."
     }
   },
   "setup": {
@@ -511,14 +531,14 @@
     "shortcutOnlyWin": "– Shortcuts are only created on Windows. Start the app with: node server.js --app",
     "shortcutErr": "✗ Shortcut: {msg}",
     "done": "Done. Type:  @ your sloppy text",
-    "launching": "Starting AskBetter...",
-    "appHint": "The app is now available as \"AskBetter\" on your desktop and in the Start menu.",
-    "promptDesc": "Open AskBetter and refine your prompt before it runs",
+    "launching": "Starting ASKmessy...",
+    "appHint": "The app is now available as \"ASKmessy\" on your desktop and in the Start menu.",
+    "promptDesc": "Open ASKmessy and refine your prompt before it runs",
     "promptArgText": "Your rough text",
     "clientOk": "✓ {name}: \"at\" added to {file} (backup: .bak). Restart {name}.",
     "clientOkCli": "✓ {name}: \"at\" added. Restart {name}.",
     "clientMissing": "– {name} not found (skipping).",
     "clientErr": "✗ {name}: {msg}",
-    "urlHint": "Other MCP clients: point them at the command above, or at the link http://127.0.0.1:4747/mcp while AskBetter is running. See docs/CONNECT.md."
+    "urlHint": "Other MCP clients: point them at the command above, or at the link http://127.0.0.1:4747/mcp while ASKmessy is running. See docs/CONNECT.md."
   }
 }

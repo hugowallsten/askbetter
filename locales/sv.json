@@ -189,8 +189,8 @@
       "sent": "✓ Skickat – AI jobbar"
     },
     "title": {
-      "idle": "@ AskBetter",
-      "waiting": "⏸ @ AskBetter – AI väntar"
+      "idle": "@ ASKmessy",
+      "waiting": "⏸ @ ASKmessy – AI väntar"
     },
     "banner": "⏸ AI:n står still och väntar på dig – inga tokens går åt medan du skriver. Tryck <b>Skicka</b> (Ctrl+Enter) när du är nöjd.",
     "history": {
@@ -205,7 +205,7 @@
     },
     "label": {
       "promptBudget": "Prompt ≤",
-      "promptBudgetTip": "Max längd på prompten. AskBetter kapar det minst viktiga tills den ryms.",
+      "promptBudgetTip": "Max längd på prompten. ASKmessy kapar det minst viktiga tills den ryms.",
       "replyBudget": "Svar ≤",
       "replyBudgetTip": "AI:n instrueras att hålla sitt svar inom detta (per fas vid fasbygge).",
       "autoSend": "Auto-skicka",
@@ -236,7 +236,8 @@
       "ctxWindow": "Kontextfönster (tokens, 0 = typiskt för modellen)",
       "priceIn": "Pris per 1M inmatnings-tokens (din valuta)",
       "priceOut": "Pris per 1M utmatnings-tokens (din valuta)",
-      "mcpUrl": "MCP-adress för klienter som tar en länk"
+      "mcpUrl": "MCP-adress för klienter som tar en länk",
+      "autoOpen": "Öppna det här fönstret av sig självt när jag skriver @ (stäng av för att granska först: öppna ASKmessy från genvägen när du är redo)"
     },
     "ph": {
       "role": "t.ex. senior Unity-utvecklare"
@@ -407,7 +408,7 @@
       "clear": "Nollställ logg",
       "confirmClear": "Radera all loggad förbrukning?",
       "applied": "Budgetar satta från din plan",
-      "off": "Ange en månadsbudget ovan så följer AskBetter din förbrukning och planerar resten av månaden.",
+      "off": "Ange en månadsbudget ovan så följer ASKmessy din förbrukning och planerar resten av månaden.",
       "used": "Förbrukat {used} av {amount} ({pct}%)",
       "time": "{pct}% av perioden har gått · {days} dagar kvar · nollställs {date}",
       "perDay": "Rättvis andel per dag: {perDay} · kvar idag: {today}",
@@ -434,7 +435,7 @@
       "chatPh": "vilken chatt/konversation",
       "ai": "AI",
       "you": "Du",
-      "pasteLabel": "Vad AI:n svarade (klistra in, eller så rapporterar AI:n själv). AskBetter sparar en kort sammanfattning så din nästa uppföljning bygger på den:",
+      "pasteLabel": "Vad AI:n svarade (klistra in, eller så rapporterar AI:n själv). ASKmessy sparar en kort sammanfattning så din nästa uppföljning bygger på den:",
       "pastePh": "Klistra in AI:ns svar eller en sammanfattning…",
       "nextPh": "Återstår / nästa steg (valfritt)",
       "save": "Spara",
@@ -452,7 +453,8 @@
       "budget": "Budget",
       "connect": "Koppla",
       "settings": "Inställningar",
-      "howto": "Guide"
+      "howto": "Guide",
+      "styles": "Stilar"
     },
     "firstRun": {
       "text": "Inte kopplad till någon AI än.",
@@ -483,18 +485,18 @@
       "step3": "Starta om {app} och skriv sedan: @ säg hej",
       "step2chat": "Klistra in den som egna instruktioner, eller som första meddelandet i en chatt.",
       "step3chat": "Skriv @ före ett slarvigt meddelande: AI:n visar en färdig prompt och väntar på ditt \"kör\".",
-      "alt": "Vill du göra det själv? Windows: dubbelklicka på AskBetter.bat. Alla system: node setup.js --client={id}",
-      "altLink": "Länken fungerar bara medan AskBetter körs (det här fönstret).",
+      "alt": "Vill du göra det själv? Windows: dubbelklicka på ASKmessy.bat. Alla system: node setup.js --client={id}",
+      "altLink": "Länken fungerar bara medan ASKmessy körs (det här fönstret).",
       "prompt": {
-        "agent": "Koppla den gratis MCP-servern AskBetter till {app} åt mig.\n\nProgrammet finns på den här datorn (kräver Node.js 18 eller nyare): {dir}\n1. Kör i den mappen: node setup.js --client={id}\n2. Om mappen inte finns, kör först: git clone https://github.com/hugowallsten/askbetter.git och använd den mappen.\n3. Om setup.js inte klarar det, lägg till en MCP-server för hand i {app}: namn \"at\", kommando \"{node}\", argument [\"{server}\", \"--mcp\"].\n\nÄndra inget annat. Säg åt mig att starta om {app} när du är klar. Jag testar sedan genom att skriva: @ säg hej",
-        "config": "Koppla den gratis MCP-servern AskBetter till {app} åt mig.\n\nLägg till den här posten i objektet \"mcpServers\" i filen {file} (skapa filen om den saknas, behåll alla befintliga poster, gör en säkerhetskopia först):\n\n{json}\n\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
-        "link": "Lägg till en MCP-server i {app}.\nTyp: Streamable HTTP\nNamn: at\nURL: {url}\n\n(AskBetter måste köra på min dator, vilket den gör just nu.)\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
-        "chat": "Agera som AskBetter. När mitt meddelande börjar med @ ska du INTE utföra det än. Skriv i stället om min slarviga text till en utmärkt prompt åt dig själv, med taggarna <role>, <task>, <context>, <constraints>, <steps> (faser om det är ett bygge), <output>. Behåll min avsikt och alla detaljer, rätta stavning och markera allt du antar som antagande. Ställ högst 3 korta frågor bara om något viktigt saknas. Visa den färdiga prompten i ett kodblock och vänta på mitt \"kör\" innan du gör uppgiften."
+        "agent": "Koppla den gratis MCP-servern ASKmessy till {app} åt mig.\n\nProgrammet finns på den här datorn (kräver Node.js 18 eller nyare): {dir}\n1. Kör i den mappen: node setup.js --client={id}\n2. Om mappen inte finns, kör först: git clone https://github.com/hugowallsten/askmessy.git och använd den mappen.\n3. Om setup.js inte klarar det, lägg till en MCP-server för hand i {app}: namn \"at\", kommando \"{node}\", argument [\"{server}\", \"--mcp\"].\n\nÄndra inget annat. Säg åt mig att starta om {app} när du är klar. Jag testar sedan genom att skriva: @ säg hej",
+        "config": "Koppla den gratis MCP-servern ASKmessy till {app} åt mig.\n\nLägg till den här posten i objektet \"mcpServers\" i filen {file} (skapa filen om den saknas, behåll alla befintliga poster, gör en säkerhetskopia först):\n\n{json}\n\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
+        "link": "Lägg till en MCP-server i {app}.\nTyp: Streamable HTTP\nNamn: at\nURL: {url}\n\n(ASKmessy måste köra på min dator, vilket den gör just nu.)\nÄndra inget annat. Säg sedan åt mig att starta om {app}. Jag testar genom att skriva: @ säg hej",
+        "chat": "Agera som ASKmessy. När mitt meddelande börjar med @ ska du INTE utföra det än. Skriv i stället om min slarviga text till en utmärkt prompt åt dig själv, med taggarna <role>, <task>, <context>, <constraints>, <steps> (faser om det är ett bygge), <output>. Behåll min avsikt och alla detaljer, rätta stavning och markera allt du antar som antagande. Ställ högst 3 korta frågor bara om något viktigt saknas. Visa den färdiga prompten i ett kodblock och vänta på mitt \"kör\" innan du gör uppgiften."
       },
       "testText": "@ säg hej"
     },
     "howto": {
-      "title": "Så använder du AskBetter",
+      "title": "Så använder du ASKmessy",
       "s1": "Skriv @ före ett slarvigt meddelande i din AI-chatt och skicka det.",
       "s2": "Det här fönstret öppnas med ditt meddelande omskrivet. AI:n väntar, så inga tokens går åt.",
       "s3": "Ändra texten, välj stil och sätt en tokenbudget om du vill.",
@@ -505,6 +507,24 @@
     },
     "lang": {
       "label": "Språk"
+    },
+    "styles": {
+      "title": "Dina stilar",
+      "intro": "Välj hur Messy skriver om ett meddelande genom att börja det med en stil. Exempel:\n@ research: bästa CRM för en liten butik\n@ messy write: mejl till Anna\n@ /bug: inloggningen kraschar på mobilen",
+      "builtin": "Inbyggda",
+      "add": "Lägg till en stil",
+      "name": "Namn",
+      "namePh": "veckorapport",
+      "body": "Instruktioner (skriv {{text}} där ditt meddelande ska stå)",
+      "bodyPh": "Skriv en veckorapport av de här anteckningarna. Max 150 ord.\n\nAnteckningar:\n{{text}}",
+      "save": "Spara stil",
+      "askAi": "Be min AI skriva en",
+      "askCopied": "Kopierat. Klistra in i din AI-chatt och beskriv stilen du vill ha.",
+      "askPrompt": "Skapa en ASKmessy-stil åt mig med verktyget at_style. Skriv instruktionerna som en färdig promptmall och lägg {{text}} där mitt meddelande ska stå. Välj ett kort namn. Stilen jag vill ha:\n\n(beskriv här)",
+      "empty": "Inga egna stilar än.",
+      "delete": "Ta bort",
+      "saved": "Sparat. Använd med: @ {id}: ditt meddelande",
+      "err": "Lägg till ett namn och instruktioner."
     }
   },
   "setup": {
@@ -520,14 +540,14 @@
     "shortcutOnlyWin": "– Genväg skapas bara på Windows. Starta appen med: node server.js --app",
     "shortcutErr": "✗ Genväg: {msg}",
     "done": "Klart. Skriv:  @ din slarviga text",
-    "launching": "Startar AskBetter...",
-    "appHint": "Appen finns nu som \"AskBetter\" på skrivbordet och i Startmenyn.",
-    "promptDesc": "Öppna AskBetter och förfina din prompt innan den körs",
+    "launching": "Startar ASKmessy...",
+    "appHint": "Appen finns nu som \"ASKmessy\" på skrivbordet och i Startmenyn.",
+    "promptDesc": "Öppna ASKmessy och förfina din prompt innan den körs",
     "promptArgText": "Din slarviga text",
     "clientOk": "✓ {name}: \"at\" tillagd i {file} (backup: .bak). Starta om {name}.",
     "clientOkCli": "✓ {name}: \"at\" tillagd. Starta om {name}.",
     "clientMissing": "– {name} hittades inte (hoppar över).",
     "clientErr": "✗ {name}: {msg}",
-    "urlHint": "Andra MCP-klienter: peka dem på kommandot ovan, eller på länken http://127.0.0.1:4747/mcp medan AskBetter körs. Se docs/CONNECT.md."
+    "urlHint": "Andra MCP-klienter: peka dem på kommandot ovan, eller på länken http://127.0.0.1:4747/mcp medan ASKmessy körs. Se docs/CONNECT.md."
   }
 }

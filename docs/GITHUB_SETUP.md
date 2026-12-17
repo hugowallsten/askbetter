@@ -13,7 +13,7 @@ Do this once after the repository exists. Settings that are not in files must be
 
 **Or with the GitHub CLI**
 ```sh
-gh repo edit hugowallsten/askbetter \
+gh repo edit hugowallsten/askmessy \
   --description "Type it messy, your AI gets it right. Free app that makes your message clear before it reaches ChatGPT, Claude, Gemini or any AI." \
   --add-topic mcp --add-topic mcp-server --add-topic model-context-protocol \
   --add-topic prompt-engineering --add-topic prompt-template --add-topic prompt-generator \
@@ -24,4 +24,4 @@ gh repo edit hugowallsten/askbetter \
   --add-topic llama --add-topic ollama --add-topic chatgpt --add-topic mcp-client
 ```
 
-**Going public:** Settings, General, Danger Zone, Change visibility. Then create a release (tag `v1.0.0`) and attach `AskBetter.mcpb`.
+**Going public:** Settings, General, Danger Zone, Change visibility. Then create a release (tag `v1.0.0`) and attach `ASKmessy.mcpb`.

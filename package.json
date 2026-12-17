@@ -1,7 +1,7 @@
 {
-  "name": "askbetter",
+  "name": "askmessy",
   "version": "1.0.0",
-  "description": "AskBetter: a free app that turns your rough message into a clear one before it reaches ChatGPT, Claude, Gemini or any AI. MCP server with token calculator and budget planner.",
+  "description": "ASKmessy: a free app that turns your rough message into a clear one before it reaches ChatGPT, Claude, Gemini or any AI. MCP server with token calculator and budget planner.",
   "license": "MIT",
   "author": "JARVD (Ivrell Wallsten AB, Ravalation AB)",
   "private": true,
@@ -9,7 +9,7 @@
     "node": ">=18"
   },
   "bin": {
-    "askbetter": "server.js"
+    "askmessy": "server.js"
   },
   "scripts": {
     "start": "node server.js --app",
@@ -50,12 +50,12 @@
     "chatgpt",
     "mcp-client"
   ],
-  "homepage": "https://github.com/hugowallsten/askbetter#readme",
+  "homepage": "https://github.com/hugowallsten/askmessy#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hugowallsten/askbetter.git"
+    "url": "git+https://github.com/hugowallsten/askmessy.git"
   },
   "bugs": {
-    "url": "https://github.com/hugowallsten/askbetter/issues"
+    "url": "https://github.com/hugowallsten/askmessy/issues"
   }
 }

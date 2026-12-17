@@ -1,4 +1,4 @@
-/* AskBetter rewrite engine — pure JS, no dependencies, runs in browser and Node.
+/* ASKmessy rewrite engine — pure JS, no dependencies, runs in browser and Node.
  * All human-readable text lives in locales/*.json (add a language = add one file).
  * Takes sloppy text + settings and returns a structured, proven-template prompt.
  * Templates: phased build plan, Anthropic XML, CO-STAR, RISEN, RTF, bugfix, research, chain-of-thought, clean. */
@@ -14,7 +14,7 @@
     template: 'auto', lang: 'auto', detail: 'normal', role: '', tone: '',
     phases: 4, pause: true, askFirst: true, verify: true, sources: false,
     format: 'xml', target: 'claude', extra: '', keepOriginal: true, budget: 0, replyBudget: 0, autoSend: 0, tokModel: 'generic', ctxWindow: 0, priceIn: 0, priceOut: 0,
-    planUnit: 'money', planAmount: 0, planResetDay: 1, planPromptsPerDay: 10, planReplyRatio: 3, planAdjust: 0, autoBudget: false, threadReport: true,
+    planUnit: 'money', planAmount: 0, planResetDay: 1, planPromptsPerDay: 10, planReplyRatio: 3, planAdjust: 0, autoBudget: false, threadReport: true, autoOpen: true,
   };
   const TEMPLATE_IDS = ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'clean'];
   const FALLBACK_LANG = 'en';
@@ -284,9 +284,70 @@
     { id: 'ctxHard', apply: (s) => { s.aiContext = (s.aiContext || '').slice(0, 250); }, when: (s) => (s.aiContext || '').length > 250 },
   ];
 
+  // ---------- styles: `@ research: ...`, `@ messy research ...`, `@ /research ...`, plus your own ----------
+  const STYLE_ALIASES = {
+    auto: 'auto', messy: 'auto', build: 'phased', phased: 'phased', plan: 'phased', steps: 'phased',
+    claude: 'claude', structured: 'claude', write: 'costar', costar: 'costar', email: 'costar', risen: 'risen',
+    quick: 'rtf', rtf: 'rtf', bug: 'bugfix', bugfix: 'bugfix', debug: 'bugfix', research: 'research', sources: 'research',
+    think: 'cot', cot: 'cot', reason: 'cot', clean: 'clean', tidy: 'clean',
+  };
+  const slug = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  function findStyle(word, custom) {
+    const w = slug(word); if (!w) return null;
+    for (const c of custom || []) {
+      if (slug(c.id) === w || slug(c.name) === w || (c.aliases || []).some((a) => slug(a) === w)) return { custom: c };
+    }
+    if (STYLE_ALIASES[w]) return { id: STYLE_ALIASES[w] };
+    return null;
+  }
+  // Only explicit markers count, so ordinary words like "build an app" are never swallowed:
+  //   `messy research ...` | `messy: ...` | `research: ...` | `/research ...` | `#research ...`
+  function parseStyle(raw, custom) {
+    const t = String(raw || '').replace(/^\s*@\s*/, '');
+    let m = t.match(/^\s*messy[ \t]+([A-Za-z0-9_-]+)\b[ \t:,-]*([\s\S]*)$/i);
+    if (m) { const st = findStyle(m[1], custom); if (st) return Object.assign(st, { text: m[2] }); }
+    m = t.match(/^\s*messy\s*:\s*([\s\S]*)$/i);
+    if (m) return { id: 'auto', text: m[1] };
+    m = t.match(/^\s*[\/#]([A-Za-z0-9_-]+)\b[\s:,-]*([\s\S]*)$/);
+    if (m) { const st = findStyle(m[1], custom); if (st) return Object.assign(st, { text: m[2] }); }
+    m = t.match(/^\s*([A-Za-z0-9_-]+)\s*:\s*([\s\S]*)$/);
+    if (m) { const st = findStyle(m[1], custom); if (st) return Object.assign(st, { text: m[2] }); }
+    return null;
+  }
+  function renderCustom(c, raw, s) {
+    const text = clean(raw);
+    const lang = s.lang === 'auto' ? detectLang(text) : s.lang;
+    const ans = (s.answers || []).filter((x) => x && x.a && String(x.a).trim()).map((x) => `- ${x.q} → ${String(x.a).trim()}`).join('\n');
+    const body = String(c.body || '');
+    let out = body.replace(/\{\{\s*text\s*\}\}/gi, () => text).replace(/\{\{\s*extra\s*\}\}/gi, () => (s.extra || '').trim()).replace(/\{\{\s*answers\s*\}\}/gi, () => ans);
+    if (!/\{\{\s*text\s*\}\}/i.test(body) && text) out += '\n\n' + text;
+    if (!/\{\{\s*extra\s*\}\}/i.test(body) && s.extra && s.extra.trim()) out += '\n\n' + s.extra.trim();
+    if (!/\{\{\s*answers\s*\}\}/i.test(body) && ans) out += '\n\n' + ans;
+    out = out.trim();
+    return { prompt: text ? out : '', meta: { lang, intent: detectIntent(text), template: 'custom:' + c.id, style: c.name, chars: out.length, sections: [] }, parsed: parse(text) };
+  }
+  function validStyle(x) {
+    const name = String((x && x.name) || '').trim().slice(0, 40), id = slug((x && x.id) || name);
+    const body = String((x && (x.body || x.instructions)) || '').trim().slice(0, 8000);
+    if (!name || !id || !body) return null;
+    if (STYLE_ALIASES[id] || TEMPLATE_IDS.includes(id) || id === 'messy') return { error: 'reserved', id };
+    const aliases = (Array.isArray(x.aliases) ? x.aliases : []).map(slug).filter((a) => a && a !== id && !STYLE_ALIASES[a]).slice(0, 5);
+    return { id, name, desc: String(x.description || x.desc || '').trim().slice(0, 200), body, aliases };
+  }
+
   function rewrite(raw, settings) {
     const s = Object.assign({}, DEFAULTS, settings || {});
+    const customList = Array.isArray(s.styles) ? s.styles : [];
+    const ps = parseStyle(raw, customList);
+    let via = '';
+    if (ps) { raw = ps.text; via = ps.custom ? ps.custom.name : ps.id; if (ps.custom) s.template = 'custom:' + ps.custom.id; else s.template = ps.id; }
+    if (String(s.template).startsWith('custom:')) {
+      const c = customList.find((x) => 'custom:' + x.id === s.template);
+      if (c) { const r = renderCustom(c, raw, s); r.meta.tokens = estimateTokens(r.prompt, s.tokModel); r.meta.budget = Math.round(+s.budget || 0); r.meta.trimmed = []; r.meta.over = r.meta.budget > 0 && r.meta.tokens > r.meta.budget; if (via) r.meta.via = via; return r; }
+      s.template = 'auto';
+    }
     let r = build(raw, s);
+    if (via) r.meta.via = via;
     const budget = Math.round(+s.budget || 0);
     r.meta.budget = budget; r.meta.trimmed = []; r.meta.tokens = estimateTokens(r.prompt, s.tokModel); r.meta.over = false;
     if (budget > 0 && r.meta.tokens > budget && r.meta.template !== 'clean') {
@@ -305,5 +366,5 @@
     return r;
   }
 
-  return { tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, detectLang, detectIntent, clean, estimateTokens, summarize };
+  return { tokens: TK, DEFAULTS, TEMPLATE_IDS, TEMPLATE_GUIDE, setLocales, localeInfo, codes, t, tSetup, fmt, rewrite, parseStyle, validStyle, slug, STYLE_ALIASES, detectLang, detectIntent, clean, estimateTokens, summarize };
 });

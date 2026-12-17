@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<title>@ AskBetter</title>
+<title>@ ASKmessy</title>
 <style>
 /* Light, faded yellow with a fine grit: easy on the eyes. High text contrast on purpose. */
 :root{--bg:#ece3bf;--panel:#f4edcf;--panel2:#fbf7e4;--line:#d6c993;--text:#2e2819;--mute:#72674a;--acc:#7b5311;--acc2:#a1721e;--ok:#3d7a37;--warn:#a65a05;--bad:#a8281f}
@@ -99,12 +99,13 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 </head>
 <body>
 <header>
-  <div class="logo"><img src="/logo.svg" width="26" height="26" alt=""> AskBetter</div>
+  <div class="logo"><img src="/logo.svg" width="26" height="26" alt=""> ASKmessy</div>
   <span id="pill" class="pill"></span>
   <span class="sp"></span>
   <nav id="nav">
     <button class="tabbtn" data-tab="howto" data-i18n="nav.howto"></button>
     <button class="tabbtn" data-tab="line" data-i18n="nav.line"></button>
+    <button class="tabbtn" data-tab="styles" data-i18n="nav.styles"></button>
     <button class="tabbtn" data-tab="budget" data-i18n="nav.budget"></button>
     <button class="tabbtn" data-tab="connect" data-i18n="nav.connect"></button>
     <button class="tabbtn" data-tab="settings" data-i18n="nav.settings"></button>
@@ -149,7 +150,21 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
     <h3 data-i18n="howto.title"></h3>
     <ol class="steps"><li data-i18n="howto.s1"></li><li data-i18n="howto.s2"></li><li data-i18n="howto.s3"></li><li data-i18n="howto.s4"></li><li data-i18n="howto.s5"></li></ol>
     <div class="hint" data-i18n="howto.tip"></div>
-    <p><a href="https://github.com/hugowallsten/askbetter/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="howto.guide"></a></p>
+    <p><a href="https://github.com/hugowallsten/askmessy/blob/main/docs/HOW_TO.md" target="_blank" rel="noopener" data-i18n="howto.guide"></a></p>
+  </div>
+
+  <div class="panel" data-panel="styles">
+    <h3 data-i18n="styles.title"></h3>
+    <div class="hint" id="styleIntro" style="white-space:pre-line"></div>
+    <div class="hint" id="styleBuiltin"></div>
+    <h4 data-i18n="styles.title"></h4>
+    <div id="styleList"></div>
+    <h4 data-i18n="styles.add"></h4>
+    <label class="f"><span data-i18n="styles.name"></span><input type="text" id="stName" data-i18n-ph="styles.namePh"></label>
+    <label class="f"><span data-i18n="styles.body"></span><textarea id="stBody" rows="7" data-i18n-ph="styles.bodyPh"></textarea></label>
+    <button class="big" id="stSave" data-i18n="styles.save"></button>
+    <button class="big" id="stAsk" data-i18n="styles.askAi"></button>
+    <div class="hint" id="stMsg"></div>
   </div>
 
   <div class="panel" data-panel="line">
@@ -232,6 +247,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
     </div>
     <label class="tog"><input type="checkbox" id="keepOriginal"> <span data-i18n="field.keepOriginal"></span></label>
     <label class="tog"><input type="checkbox" id="autoCopy"> <span data-i18n="field.autoCopy"></span></label>
+    <label class="tog"><input type="checkbox" id="autoOpen"> <span data-i18n="field.autoOpen"></span></label>
     <h4 data-i18n="group.ai"></h4>
     <label class="f"><span data-i18n="field.llm"></span><select id="llm"><option value="off" data-i18n="opt.llmOff"></option><option value="ollama" data-i18n="opt.llmOllama"></option><option value="lmstudio" data-i18n="opt.llmLmstudio"></option><option value="anthropic" data-i18n="opt.llmAnthropic"></option><option value="openai" data-i18n="opt.llmOpenai"></option></select></label>
     <label class="f"><span data-i18n="field.llmModel"></span><input type="text" id="llmModel"></label>
@@ -260,6 +276,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 const $ = (id) => document.getElementById(id);
 const E = window.PMEngine;
 let settings = Object.assign({}, E.DEFAULTS, { uiLang: '', llm: 'off', llmModel: '', autoCopy: false });
+let customStyles = [];
 let uiLang = 'en', session = null, dirty = false, lastAuto = '', aiTimer = null, aiSeq = 0, pillState = 'idle';
 let sx = { questions: [], answers: [] };
 let tplBefore = null, phBefore = null, cdTimer = null, lastMeta = null;
@@ -290,7 +307,7 @@ function buildChips() {
   });
   const sel = document.createElement('select');
   sel.id = 'tplMore'; sel.className = 'chip';
-  sel.innerHTML = `<option value="">${T('tpl.more')}</option>` + E.TEMPLATE_IDS.filter((id) => !MAIN_TPL.includes(id)).map((id) => `<option value="${id}">${T(`tpl.${id}.name`)}</option>`).join('');
+  sel.innerHTML = `<option value="">${T('tpl.more')}</option>` + E.TEMPLATE_IDS.filter((id) => !MAIN_TPL.includes(id)).map((id) => `<option value="${id}">${T(`tpl.${id}.name`)}</option>`).join('') + customStyles.map((c) => `<option value="custom:${esc(c.id)}">${esc(c.name)}</option>`).join('');
   sel.onchange = () => { if (sel.value) { settings.template = sel.value; applySettingsToUi(); changed(); } };
   $('chips').appendChild(sel);
 }
@@ -308,7 +325,7 @@ function applyI18n() {
 }
 
 /* ---------- settings ---------- */
-const BOOLS = ['pause', 'askFirst', 'verify', 'sources', 'keepOriginal', 'autoCopy'];
+const BOOLS = ['pause', 'askFirst', 'verify', 'sources', 'keepOriginal', 'autoCopy', 'autoOpen'];
 const TEXTS = ['lang', 'format', 'target', 'tone', 'role', 'llm', 'llmModel'];
 function applySettingsToUi() {
   BOOLS.forEach((k) => { $(k).checked = !!settings[k]; });
@@ -346,7 +363,7 @@ document.querySelectorAll('#detail button').forEach((b) => { b.onclick = () => {
 function cfg() {
   const useCtx = $('useCtx').checked && $('ctx').value.trim();
   const o = Object.assign({}, settings, { aiContext: useCtx ? $('ctx').value.trim() : '', answers: sx.answers });
-  o.thread = lineForEngine();
+  o.thread = lineForEngine(); o.styles = customStyles;
   if (settings.autoBudget) { const p = curPlan(); if (p && p.promptBudget) { o.budget = p.promptBudget; o.replyBudget = p.replyBudget; } }
   return o;
 }
@@ -360,7 +377,7 @@ function updateMeta() {
   const m = r.meta, showTrim = !dirty;
   if (!$('in').value.trim()) { $('stat').textContent = T('stat.empty'); $('stat').style.color = ''; return; }
   $('stat').textContent = T('stat.line', {
-    tpl: T(`tpl.${m.template}.name`), lang: m.lang.toUpperCase(), tin, tk, bud: m.budget ? ` / ${m.budget}` : '',
+    tpl: String(m.template).startsWith('custom:') ? m.style : T(`tpl.${m.template}.name`), lang: m.lang.toUpperCase(), tin, tk, bud: m.budget ? ` / ${m.budget}` : '',
     trim: showTrim && m.trimmed.length ? T('stat.trim', { list: m.trimmed.map((id) => T('trimStep.' + id)).join(', ') }) : '',
     over: m.over && showTrim ? T('stat.over') : '',
   });
@@ -596,6 +613,7 @@ function openDrawer(tab) {
   if (tab === 'connect') { buildConnect(); refreshClients(); connTimer = setInterval(refreshClients, 3000); }
   if (tab === 'line') renderLine();
   if (tab === 'budget') renderPlan();
+  if (tab === 'styles') renderStyles();
 }
 function closeDrawer() {
   drawerTab = null; clearInterval(connTimer);
@@ -606,6 +624,25 @@ document.querySelectorAll('.tabbtn').forEach((b) => { b.onclick = () => openDraw
 $('dclose').onclick = closeDrawer;
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerTab && !cdTimer) closeDrawer(); });
 
+
+/* ---------- your own styles ---------- */
+async function loadStyles() {
+  try { const j = await (await fetch('/api/styles')).json(); customStyles = j.styles || []; window.__builtinStyles = j.builtin || []; } catch (e) {}
+  renderStyles(); buildChips(); applySettingsToUi(); render();
+}
+function renderStyles() {
+  $('styleIntro').textContent = T('styles.intro');
+  $('styleBuiltin').textContent = T('styles.builtin') + ': ' + (window.__builtinStyles || []).join(', ');
+  $('styleList').innerHTML = customStyles.length ? customStyles.map((c) => `<div class="hint"><b>${esc(c.name)}</b> &nbsp; <code>@ ${esc(c.id)}:</code> <button class="mini" data-del="${esc(c.id)}">${esc(T('styles.delete'))}</button></div>`).join('') : `<div class="hint">${esc(T('styles.empty'))}</div>`;
+  document.querySelectorAll('#styleList [data-del]').forEach((b) => { b.onclick = async () => { await fetch('/api/styles', { method: 'POST', body: JSON.stringify({ delete: b.dataset.del }) }); loadStyles(); }; });
+}
+$('stSave').onclick = async () => {
+  const r = await fetch('/api/styles', { method: 'POST', body: JSON.stringify({ name: $('stName').value, body: $('stBody').value }) });
+  const j = await r.json();
+  if (j.ok) { $('stMsg').textContent = T('styles.saved', { id: j.style.id }); $('stName').value = ''; $('stBody').value = ''; loadStyles(); } else { $('stMsg').textContent = j.error || T('styles.err'); }
+};
+$('stAsk').onclick = async () => { await copyText(T('styles.askPrompt')); toast(T('styles.askCopied')); };
+
 /* ---------- connect an AI: copy-ready prompt ---------- */
 const APPS = [
   { id: 'claude-desktop', name: 'Claude Desktop', kind: 'config' }, { id: 'claude-code', name: 'Claude Code', kind: 'agent' },
@@ -614,7 +651,7 @@ const APPS = [
   { id: 'codex', name: 'Codex CLI', kind: 'agent' }, { id: 'lmstudio', name: 'LM Studio', kind: 'config' },
   { id: 'other', name: null, kind: 'link' }, { id: 'chat', name: null, kind: 'chat' },
 ];
-let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/askbetter/server.js', dir: '/path/to/askbetter', url: location.origin + '/mcp', platform: '' };
+let connApp = 'claude-desktop', connInfo = { node: 'node', server: '/path/to/askmessy/server.js', dir: '/path/to/askmessy', url: location.origin + '/mcp', platform: '' };
 const appName = (a) => a.name || T('connect.app.' + a.id);
 function configFile(id) {
   const win = connInfo.platform === 'win32', mac = connInfo.platform === 'darwin';
@@ -664,7 +701,7 @@ function listen() {
   E.setLocales(await (await fetch('/api/locales')).json());
   try { Object.assign(settings, await (await fetch('/api/settings')).json()); } catch (e) {}
   try { Object.assign(connInfo, await (await fetch('/api/connect')).json()); } catch (e) {}
-  applyI18n(); listen(); loadUsage(); loadThreads(); refreshClients();
+  applyI18n(); listen(); loadStyles(); loadUsage(); loadThreads(); refreshClients();
   try {
     const p = await (await fetch('/api/pending')).json();
     const want = new URLSearchParams(location.search).get('s');

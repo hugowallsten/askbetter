@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/logo-192.png" width="96" alt="AskBetter @ logo"></p>
+<p align="center"><img src="assets/logo-192.png" width="96" alt="Messy, the ASKmessy mascot: a chat bubble with messy hair"></p>
 
-<h1 align="center">AskBetter</h1>
+<h1 align="center">ASKmessy</h1>
 
 <p align="center"><b>Type it messy. Your AI gets it right.</b><br>
 A free app that turns your rough message into a clear one, before it reaches ChatGPT, Claude, Gemini or any other AI.</p>
@@ -13,11 +13,15 @@ A free app that turns your rough message into a clear one, before it reaches Cha
 <img alt="Works offline" src="https://img.shields.io/badge/runs-100%25%20local-lightgrey">
 </p>
 
-<p align="center"><img src="docs/demos/09-send-straight-back.gif" width="760" alt="Type @ in your AI chat, finish the prompt in the AskBetter window, and it goes straight back to your AI"></p>
+<p align="center"><img src="docs/demos/09-send-straight-back.gif" width="760" alt="Type @ in your AI chat, finish the prompt in the ASKmessy window, and it goes straight back to your AI"></p>
+
+## Meet Messy
+
+This is Messy. You write messy, and Messy does not mind. **Messy reads what you wrote, tidies it up, and hands your AI a clear task.** Every time you type `@`, Messy cleans up your sentence and sends it on.
 
 ## What does it do?
 
-Connect AskBetter to your AI once. After that, **you never leave your AI chat**:
+Connect ASKmessy to your AI once. After that, **you never leave your AI chat**:
 
 1. **Write there.** Type `@` in front of a rough message, like *"fix login bug it crashes"*, and send it.
 2. **Finish it here.** A small window opens with a clear, well-organized version. Change anything you like. Your AI **waits and uses no tokens** while you do.
@@ -29,12 +33,12 @@ That is the whole thing. It takes about ten seconds, it is free, it needs no acc
 
 ## Set it up in 3 steps
 
-**Step 1. Get the files.** Click the green **Code** button on this page, then **Download ZIP**, and unzip it anywhere. (Or run `git clone https://github.com/hugowallsten/askbetter.git`.)
+**Step 1. Get the files.** Click the green **Code** button on this page, then **Download ZIP**, and unzip it anywhere. (Or run `git clone https://github.com/hugowallsten/askmessy.git`.)
 
 **Step 2. Install Node.js** (a free helper program) from [nodejs.org](https://nodejs.org): click the big **LTS** button and run the installer. Version 18 or newer. Nothing else to install.
 
 **Step 3. Run the setup.**
-- **Windows:** double-click **`AskBetter.bat`**.
+- **Windows:** double-click **`ASKmessy.bat`**.
 - **Mac / Linux:** open a terminal in the folder and run `node setup.js`.
 
 Then **restart Claude**. Done. Type this in a chat to try it:
@@ -43,21 +47,21 @@ Then **restart Claude**. Done. Type this in a chat to try it:
 @ write a landing page for my coffee shop
 ```
 
-> `AskBetter.bat` adds `@` to Claude Desktop and Claude Code (whichever you have), opens the app, and on Windows also puts a **AskBetter** shortcut with the logo on your desktop and in the Start menu.
+> `ASKmessy.bat` adds `@` to Claude Desktop and Claude Code (whichever you have), opens the app, and on Windows also puts a **ASKmessy** shortcut with the logo on your desktop and in the Start menu.
 
 ### Easiest: use the Connect tab
 
-Open AskBetter, click **Connect**, pick your app (Claude Desktop, Claude Code, Cursor, VS Code, Gemini CLI, LM Studio, ...), press **Copy the prompt**, and paste it into that AI. The prompt already contains the right folder and settings for your computer. The Connect tab shows a green **Connected** when your AI has reached AskBetter. No MCP app? Pick **Chatbot without tools** for a copy-ready instruction that makes any chatbot behave like AskBetter.
+Open ASKmessy, click **Connect**, pick your app (Claude Desktop, Claude Code, Cursor, VS Code, Gemini CLI, LM Studio, ...), press **Copy the prompt**, and paste it into that AI. The prompt already contains the right folder and settings for your computer. The Connect tab shows a green **Connected** when your AI has reached ASKmessy. No MCP app? Pick **Chatbot without tools** for a copy-ready instruction that makes any chatbot behave like ASKmessy.
 
 ### Or let your AI install it for you
 
 Copy this and paste it into **Claude Code**, Cursor, or any AI agent that can run commands on your computer:
 
 ```text
-Please install "@ AskBetter" for me from https://github.com/hugowallsten/askbetter
+Please install "@ ASKmessy" for me from https://github.com/hugowallsten/askmessy
 
 1. Check that Node.js 18 or newer is installed (run `node --version`). If not, tell me how to install it.
-2. Clone the repo: git clone https://github.com/hugowallsten/askbetter.git
+2. Clone the repo: git clone https://github.com/hugowallsten/askmessy.git
 3. Inside the folder, run: node setup.js
    (It registers the MCP server "at" with Claude Desktop and Claude Code.)
 4. Run `npm test` and tell me if everything passes.
@@ -69,13 +73,13 @@ Do not change any other settings on my computer. Tell me what you did.
 
 <details><summary><b>Claude Desktop, one click (.mcpb extension)</b></summary>
 
-Run `npm run pack` in the folder to build `AskBetter.mcpb`, then open that file (or drag it into Claude Desktop, Settings, Extensions).
+Run `npm run pack` in the folder to build `ASKmessy.mcpb`, then open that file (or drag it into Claude Desktop, Settings, Extensions).
 </details>
 
 <details><summary><b>Claude Code (one command)</b></summary>
 
 ```sh
-claude mcp add --scope user at -- node /full/path/to/askbetter/server.js --mcp
+claude mcp add --scope user at -- node /full/path/to/askmessy/server.js --mcp
 ```
 </details>
 
@@ -84,7 +88,7 @@ claude mcp add --scope user at -- node /full/path/to/askbetter/server.js --mcp
 Add this to `claude_desktop_config.json`, then restart Claude:
 
 ```json
-{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/askbetter/server.js", "--mcp"] } } }
+{ "mcpServers": { "at": { "command": "node", "args": ["/full/path/to/askmessy/server.js", "--mcp"] } } }
 ```
 </details>
 
@@ -95,11 +99,29 @@ Add this to `claude_desktop_config.json`, then restart Claude:
 
 If your app does not react to a leading `@`, write "run @ on: ..." instead.
 
+## Pick a style with @
+
+Start your message with a style name and Messy uses that style. All of these work:
+
+```
+@ research: best CRM for a small coffee shop
+@ messy research best CRM for a small coffee shop
+@ /bug login crashes on mobile
+```
+
+Built in: `research`, `build`, `write`, `bug`, `think`, `quick`, `clean`, `claude`, `risen` and `messy` (automatic). Ordinary words are never swallowed: `@ build an app` still means "build an app".
+
+**Make your own style with your AI.** Tell your AI: *"Make an ASKmessy style called weekly report"*. It writes the template and saves it with the `at_style` tool. Then type `@ weekly-report: shipped login, fixed bug 12`. You can also add and delete styles in the **Styles** tab, or write them there by hand: put `{{text}}` where your message should go.
+
+## Review before it pops up
+
+By default the window opens by itself when you type `@`. Prefer to look first? Turn off **Open this window by itself** in **Settings**. Your AI keeps waiting at no cost, and you open ASKmessy from the desktop shortcut when you are ready.
+
 ## What you get
 
 - **Proven templates:** phased build plans, Anthropic-style XML, CO-STAR, RISEN, RTF, debugging, research with sources, step-by-step thinking.
 - **Your AI helps:** it fills in what it already knows about your project and asks the questions it needs answered.
-- **Token calculator and budget:** per-model token estimate, context-window meter, cost, and a maximum for the prompt and the reply; AskBetter trims the least important parts first and tells you what it cut.
+- **Token calculator and budget:** per-model token estimate, context-window meter, cost, and a maximum for the prompt and the reply; ASKmessy trims the least important parts first and tells you what it cut.
 - **Follow-up lines:** it remembers what the AI did in each chat, so short follow-ups build on it.
 - **Monthly budget planner:** enter your budget once; it tracks usage and sizes your prompts so the month lasts.
 - **You stay in control:** edit everything live, pick the language, auto-send after a short countdown.
@@ -108,10 +130,10 @@ If your app does not react to a leading `@`, write "run @ on: ..." instead.
 
 ## Works with any AI
 
-AskBetter is a standard **MCP server**, so it is not tied to Claude. Any app that supports MCP tools can use it, whichever model sits behind it: **Claude, GPT, Gemini, Llama, Mistral, Qwen, DeepSeek** and more. The same window, templates and token budget work everywhere.
+ASKmessy is a standard **MCP server**, so it is not tied to Claude. Any app that supports MCP tools can use it, whichever model sits behind it: **Claude, GPT, Gemini, Llama, Mistral, Qwen, DeepSeek** and more. The same window, templates and token budget work everywhere.
 
 - `node setup.js` adds it to every supported app it finds: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Gemini CLI, LM Studio and Codex CLI.
-- Apps that take a link can use `http://127.0.0.1:4747/mcp` (Streamable HTTP) while AskBetter runs.
+- Apps that take a link can use `http://127.0.0.1:4747/mcp` (Streamable HTTP) while ASKmessy runs.
 - Not using MCP? Copy the finished prompt into any chatbot.
 - Optional deeper rewrite with any model: Ollama, LM Studio, Anthropic, or **any OpenAI-compatible API** (OpenAI, OpenRouter, Groq, Mistral, DeepSeek, Gemini, vLLM ...).
 
@@ -128,24 +150,24 @@ The footer shows, live, how big your prompt is **for the model you pick** (Claud
 - **Prompt ≤** budget trimming uses the same estimate for the chosen model
 - **Count exactly** asks Anthropic's counting endpoint for a true number (needs `ANTHROPIC_API_KEY`; free to call, Claude only)
 
-It is an estimate (typically within 10–15 %), because real tokenizers need large vocabulary files and AskBetter has no dependencies. Treat it as a good guide, and leave a margin when you are close to a limit.
+It is an estimate (typically within 10–15 %), because real tokenizers need large vocabulary files and ASKmessy has no dependencies. Treat it as a good guide, and leave a margin when you are close to a limit.
 
 ## It remembers your project
 
 A **project** is one thread of work, like "Server shop". Every message you send is saved in a project with a **tag** and the **chat** it belongs to, so you can keep several projects going in different chats.
 
 - Pick **New project**, an existing project, or "Don't remember" above your text.
-- When the AI finishes, it calls `at_report` with a 2–5 line summary, so AskBetter knows what was done and what is still open. (Standalone? Paste the AI's answer into the line and AskBetter summarizes it.)
+- When the AI finishes, it calls `at_report` with a 2–5 line summary, so ASKmessy knows what was done and what is still open. (Standalone? Paste the AI's answer into the line and ASKmessy summarizes it.)
 - Your next short follow-up ("add stripe payments") is rewritten **with that summary included**: the AI builds on what exists instead of starting over. A follow-up does not get a fresh "Phase 0", and an automatic template never turns it into a new project.
-- Same chat? The AI passes the chat name and AskBetter **suggests the matching line automatically**.
+- Same chat? The AI passes the chat name and ASKmessy **suggests the matching line automatically**.
 - The earlier-steps summary is trimmed first when you set a token budget.
-- Export a line as Markdown (`Export (.md)`) to keep your prompt history in your repo. Data lives in `~/.askbetter/threads.json`.
+- Export a line as Markdown (`Export (.md)`) to keep your prompt history in your repo. Data lives in `~/.askmessy/threads.json`.
 
 The AI only has to do two small things, and both are told to it in the tool result: call `at_report` when done, and pass the line id on the next `@`.
 
 ## Make your budget last all month
 
-Tell AskBetter your **monthly budget** (in money, using your own prices, or in tokens), when it **resets**, and how many **prompts per day** you expect. It then tracks usage automatically and shows:
+Tell ASKmessy your **monthly budget** (in money, using your own prices, or in tokens), when it **resets**, and how many **prompts per day** you expect. It then tracks usage automatically and shows:
 
 - how much you have used and how much of the period has passed (are you ahead or behind?)
 - your **fair share per day** and what is left today
@@ -153,15 +175,15 @@ Tell AskBetter your **monthly budget** (in money, using your own prices, or in t
 - a status: on track, close, too fast, or used up
 - **per-prompt budgets** (prompt ≤ N tokens, reply ≤ M tokens) that make the budget last the whole month
 
-Tick **Auto-fit** and the prompt and reply budgets follow your plan by themselves, including the automatic trimming. Usage is counted when you press Send or Copy, with the reply estimated (your reply budget, or a multiple of the prompt). It cannot see usage outside AskBetter (other chats, subscription message limits), so add that manually or under "Already used this period". Plans are about token/money budgets (API-style usage), not message-count subscriptions.
+Tick **Auto-fit** and the prompt and reply budgets follow your plan by themselves, including the automatic trimming. Usage is counted when you press Send or Copy, with the reply estimated (your reply budget, or a multiple of the prompt). It cannot see usage outside ASKmessy (other chats, subscription message limits), so add that manually or under "Already used this period". Plans are about token/money budgets (API-style usage), not message-count subscriptions.
 
 ## See it in action
 
-Thirteen short demos, recorded from the real app. (Each also exists as MP4 in `docs/demos/`.)
+Fourteen short demos, recorded from the real app. (Each also exists as MP4 in `docs/demos/`.)
 
 ### 1. Sloppy in, phased build plan out
 ![Demo 1](docs/demos/01-sloppy-to-build-plan.gif)
-Write as it comes. AskBetter recognises a build request and produces a plan with stop points. [MP4](docs/demos/01-sloppy-to-build-plan.mp4)
+Write as it comes. ASKmessy recognises a build request and produces a plan with stop points. [MP4](docs/demos/01-sloppy-to-build-plan.mp4)
 
 ### 2. Not code? It switches template
 ![Demo 2](docs/demos/02-email-costar-templates.gif)
@@ -177,7 +199,7 @@ Several searches, primary sources, links and dates. Switch the output to Markdow
 
 ### 5. Token budget
 ![Demo 5](docs/demos/05-token-budget.gif)
-Set a maximum prompt length. AskBetter drops the least important parts first and tells you what it cut. [MP4](docs/demos/05-token-budget.mp4)
+Set a maximum prompt length. ASKmessy drops the least important parts first and tells you what it cut. [MP4](docs/demos/05-token-budget.mp4)
 
 ### 6. Phases, pauses and detail level
 ![Demo 6](docs/demos/06-phases-and-pause.gif)
@@ -194,6 +216,10 @@ Nothing to fix? Do nothing. Any key or click stops the countdown. [MP4](docs/dem
 ### 9. Type @, finish, and it goes straight back
 ![Demo 9](docs/demos/09-send-straight-back.gif)
 The whole flow: write `@` and a rough message in your AI chat, polish it in the window while your AI waits, press Send. [MP4](docs/demos/09-send-straight-back.mp4)
+
+### 14. Pick a style with `@`
+![Demo 14](docs/demos/14-pick-a-style-with-at.gif)
+Start a message with a style name to choose how Messy rewrites it. [MP4](docs/demos/14-pick-a-style-with-at.mp4)
 
 ### 10. For coding agents, edit by hand, copy anywhere
 ![Demo 10](docs/demos/10-coding-agent-copy.gif)
@@ -235,7 +261,7 @@ Pick your app, copy the ready-made prompt, paste it into that AI. [MP4](docs/dem
 
 1. You write `@ <rough text>`. The AI calls the MCP tool `at`.
 2. Before opening the window, the AI adds what it knows (context, questions, a suggested template).
-3. AskBetter opens its window and holds the call open. The AI does nothing and spends no tokens.
+3. ASKmessy opens its window and holds the call open. The AI does nothing and spends no tokens.
 4. You edit; the prompt is rewritten live. You press Send (or auto-send fires).
 5. The finished prompt is returned as the tool result and the AI starts on it immediately.
 
@@ -259,7 +285,7 @@ Some clients and bridges cut off long tool calls. So the server answers "still w
 
 ## Settings
 
-Template, detail level, phase count, pause between phases, ask first, self-verify, require sources, prompt budget, reply budget, auto-send seconds, interface language, prompt language, XML or Markdown, chat or coding agent, tone, custom role, keep original text, auto-copy. Settings are saved in `~/.askbetter/settings.json`.
+Template, detail level, phase count, pause between phases, ask first, self-verify, require sources, prompt budget, reply budget, auto-send seconds, interface language, prompt language, XML or Markdown, chat or coding agent, tone, custom role, keep original text, auto-copy. Settings are saved in `~/.askmessy/settings.json`.
 
 Optional **AI rewrite** (off by default) can use Ollama or LM Studio locally, or the Anthropic API (`ANTHROPIC_API_KEY`, costs tokens) for a deeper rewrite than the template engine.
 
@@ -278,7 +304,7 @@ The window and API listen on `127.0.0.1` only and refuse requests from other ori
 - The template engine structures and cleans your text, and it does not understand it. The AI's context and the optional AI rewrite add the understanding. Your original text can always be attached.
 - Token counts are per-model estimates (typically within 10–15 %), not exact; "Count exactly" works for Claude only.
 - The reply budget is an instruction to the AI, not a hard limit.
-- Usage tracking only sees prompts that go through AskBetter, and replies are estimated. Treat the plan as a guide.
+- Usage tracking only sees prompts that go through ASKmessy, and replies are estimated. Treat the plan as a guide.
 - Lines depend on the AI calling `at_report`; if it does not, paste the answer into the line.
 - Tested with simulated MCP clients, headless browsers and one live Claude session. Not tested on macOS or Linux desktops.
 - A leading `@` may be treated as a file mention by some clients.

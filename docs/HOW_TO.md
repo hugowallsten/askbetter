@@ -1,12 +1,12 @@
-# How to use AskBetter
+# How to use ASKmessy
 
-AskBetter turns a rough message into a clear prompt **before** it reaches your AI. English is the default language. Change it any time with the language menu in the top bar.
+ASKmessy turns a rough message into a clear prompt **before** it reaches your AI. English is the default language. Change it any time with the language menu in the top bar.
 
 ## 1. Install (once, about 2 minutes)
 
 ```bash
-git clone https://github.com/hugowallsten/askbetter
-cd askbetter
+git clone https://github.com/hugowallsten/askmessy
+cd askmessy
 node setup.js
 ```
 
@@ -31,13 +31,21 @@ No terminal? Open the app, go to the **Connect** tab, pick your AI app and copy 
 | **Connect** | Copy-ready setup prompts for every supported AI app |
 | **Settings** | Rewrite style, optional local AI helper, and language |
 
-## 4. Change the language
+## 4. Pick a style, or make your own
+
+Start a message with a style: `@ research: best CRM`, `@ messy bug login crashes`, `@ /write email to Anna`. To make your own, ask your AI: "Make an ASKmessy style called weekly report". It saves it, and you use it with `@ weekly-report: your notes`. See and edit them in the **Styles** tab.
+
+## 5. Review before the window pops up
+
+Settings has **Open this window by itself**. Turn it off to open ASKmessy yourself from the desktop shortcut, read your prompt first, and then press Send.
+
+## 6. Change the language
 
 Use the language menu in the top bar. Ready now: English and Swedish. To add yours, see [ADDING_A_LANGUAGE.md](ADDING_A_LANGUAGE.md).
 
-## 5. Troubleshooting
+## 7. Troubleshooting
 
 - **The window does not open:** restart your AI app, then type `@` again.
 - **Nothing is connected:** run `node setup.js` again, or use the Connect tab.
-- **Port busy:** AskBetter tries the next free port automatically. Set `PM_PORT` to choose one.
+- **Port busy:** ASKmessy tries the next free port automatically. Set `PM_PORT` to choose one.
 - **Everything stays on your computer.** Nothing is sent anywhere unless you turn on an optional AI helper yourself.

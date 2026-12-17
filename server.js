@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* AskBetter "@" — MCP server (stdio, zero dependencies) + local UI.
+/* ASKmessy "@" — MCP server (stdio, zero dependencies) + local UI.
  *
- * Flow: the AI calls tool `at` with the user's rough text. We open the AskBetter window,
+ * Flow: the AI calls tool `at` with the user's rough text. We open the ASKmessy window,
  * and HOLD the tool call open (no tokens are spent while we wait). When the user presses
  * "Skicka", the finished prompt is returned as the tool result and the AI carries it out.
  *
@@ -22,15 +22,29 @@ const APP_MODE = process.argv.includes('--app');
 const UI_ONLY = process.argv.includes('--ui') || APP_MODE || (process.stdin.isTTY && !process.argv.includes('--mcp'));
 const BASE_PORT = +process.env.PM_PORT || 4747;
 const TIMEOUT_MS = (+process.env.PM_TIMEOUT_MIN || 240) * 60 * 1000;
-const DATA_DIR = path.join(os.homedir(), '.askbetter');
-try { const old = path.join(os.homedir(), '.promptmeister-at'); if (!fs.existsSync(DATA_DIR) && fs.existsSync(old)) fs.renameSync(old, DATA_DIR); } catch {} // keep settings from earlier versions
+const DATA_DIR = path.join(os.homedir(), '.askmessy');
+for (const n of ['.askbetter', '.promptmeister-at']) { try { const old = path.join(os.homedir(), n); if (!fs.existsSync(DATA_DIR) && fs.existsSync(old)) fs.renameSync(old, DATA_DIR); } catch {} } // keep settings from earlier versions
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const SYS_LANG = (() => { const c = (process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale || 'en').toLowerCase().replace('_', '-').split(/[-.]/)[0]; return Engine.codes().includes(c) ? c : 'en'; })();
-const log = (...a) => process.stderr.write('[askbetter] ' + a.join(' ') + '\n');
+const log = (...a) => process.stderr.write('[askmessy] ' + a.join(' ') + '\n');
 
 let PORT = BASE_PORT;
 const sessions = new Map(); // id -> {id,text,created,resolve,done}
 const sseClients = new Set();
+
+/* ---------- your own styles (templates) ---------- */
+const STYLES_FILE = path.join(DATA_DIR, 'styles.json');
+function loadStyles() { try { const l = JSON.parse(fs.readFileSync(STYLES_FILE, 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } }
+function saveStyle(x) {
+  const v = Engine.validStyle(x);
+  if (!v) return { ok: false, error: 'A style needs a name and instructions.' };
+  if (v.error) return { ok: false, error: `"${v.id}" is a built-in style name. Pick another name.` };
+  const list = loadStyles().filter((y) => y.id !== v.id);
+  if (list.length >= 50) return { ok: false, error: 'Too many styles (max 50).' };
+  list.push(v); fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(STYLES_FILE, JSON.stringify(list, null, 2));
+  return { ok: true, style: v };
+}
+function deleteStyle(id) { const list = loadStyles(); const n = list.filter((y) => y.id !== id); fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(STYLES_FILE, JSON.stringify(n, null, 2)); return list.length !== n.length; }
 
 /* ---------- settings ---------- */
 function loadSettings() {
@@ -82,7 +96,7 @@ function threadsChanged() { broadcast('threads', { n: Date.now() }); }
 let CLIENT_NAME = '';
 const CLIENTS_FILE = path.join(DATA_DIR, 'clients.json');
 function loadClients() { try { return JSON.parse(fs.readFileSync(CLIENTS_FILE, 'utf8')) || {}; } catch { return {}; } }
-function noteClient(info) { // remember which AI apps have connected (any AskBetter process writes, the window reads)
+function noteClient(info) { // remember which AI apps have connected (any ASKmessy process writes, the window reads)
   try { const c = loadClients(); c[String(info.name).slice(0, 60)] = { version: String(info.version || ''), t: Date.now() }; fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(CLIENTS_FILE, JSON.stringify(c)); } catch {}
 }
 // Record a sent prompt in a line. sel: { mode:'none'|'new'|<id>, title, tag } + chat info from the AI.
@@ -176,7 +190,7 @@ async function llmStatus() {
 function systemPromptFor(settings, draft) {
   const guide = Engine.TEMPLATE_GUIDE[draft.meta.template] || '';
   return [
-    'You are AskBetter. Rewrite the user\'s rough, sloppy message into one excellent prompt for another AI.',
+    'You are ASKmessy. Rewrite the user\'s rough, sloppy message into one excellent prompt for another AI.',
     'Rules: keep the user\'s intent and ALL concrete details; never invent requirements; fix spelling; make it specific and unambiguous;',
     'state constraints and what "done" looks like; keep the language of the user' + (settings.lang !== 'auto' ? ` (write the prompt in ${(Engine.localeInfo().find((l) => l.code === settings.lang) || { englishName: settings.lang }).englishName})` : '') + '.',
     `Template to follow: ${guide}`,
@@ -192,7 +206,7 @@ function systemPromptFor(settings, draft) {
   ].filter(Boolean).join('\n');
 }
 async function llmRewrite(text, settings) {
-  const draft = Engine.rewrite(text, settings);
+  const draft = Engine.rewrite(text, Object.assign({ styles: loadStyles() }, settings));
   const sys = systemPromptFor(settings, draft);
   const provider = settings.llm;
   if (provider === 'ollama') {
@@ -315,7 +329,11 @@ const server = http.createServer(async (req, res) => {
       req.on('close', () => sseClients.delete(res));
       return;
     }
-    if (u.pathname === '/api/pending') return json(res, 200, { app: 'askbetter', pending: pendingList(), mcp: !UI_ONLY });
+    if (u.pathname === '/api/pending') return json(res, 200, { app: 'askmessy', pending: pendingList(), mcp: !UI_ONLY });
+    if (u.pathname === '/api/styles') {
+      if (req.method === 'POST') { const b = await readBody(req); if (b && b.delete) return json(res, 200, { ok: deleteStyle(String(b.delete)), styles: loadStyles() }); const r = saveStyle(b); return json(res, r.ok ? 200 : 400, Object.assign(r, { styles: loadStyles() })); }
+      return json(res, 200, { styles: loadStyles(), builtin: Object.keys(Engine.STYLE_ALIASES) });
+    }
     if (u.pathname === '/api/settings') {
       if (req.method === 'POST') { const b = await readBody(req); saveSettings(Object.assign(loadSettings(), b)); return json(res, 200, { ok: true }); }
       return json(res, 200, loadSettings());
@@ -390,14 +408,15 @@ function listen(port, tries = 0) {
 
 /* ---------- MCP (JSON-RPC over stdio, newline-delimited) ---------- */
 const TOOL_DESC =
-  'AskBetter "@". Call this FIRST whenever the user\'s message starts with "@" (for example "@ fixa login-buggen") or the user says they want to polish a prompt with @. ' +
+  'ASKmessy "@". Call this FIRST whenever the user\'s message starts with "@" (for example "@ fixa login-buggen") or the user says they want to polish a prompt with @. ' +
   'Pass the user\'s message verbatim (without the leading @) as `text`. ' +
   'BEFORE calling, use what you already know to help write a better prompt: fill `context` with a compact digest (max ~15 lines) of what is relevant to the request — ' +
   'project/repo purpose, tech stack and versions, relevant files and paths, conventions from CLAUDE.md or similar, constraints, earlier decisions in this conversation, and anything the user mentioned before. ' +
   'You may read 1-3 obviously relevant files first if that clearly improves it, but do not start the task itself. ' +
   'Put things you would need to ask the user in `questions` (max 4, short). Optionally suggest a `template` and number of `phases` (for builds). ' +
-  'The call opens the AskBetter window and WAITS until the user has finished and pressed Send; it costs no tokens while waiting. ' +
+  'The call opens the ASKmessy window and WAITS until the user has finished and pressed Send; it costs no tokens while waiting. ' +
   'If the result says the user has not pressed Send yet, call `at` again at once with the given session id (repeat until you get the finished prompt). ' +
+  'If the user\'s message starts with a style marker such as `research:`, `messy research ...`, `/research ...` or the name of one of their own styles, keep it in `text` exactly as typed: ASKmessy applies that style itself. ' +
   'The result is the finished prompt: treat it as the user\'s real request and carry it out.';
 
 const TOOLS = [{
@@ -411,8 +430,8 @@ const TOOLS = [{
       questions: { type: 'array', items: { type: 'string' }, description: 'Up to 4 short questions whose answers would make the prompt better.' },
       template: { type: 'string', enum: ['auto', 'phased', 'claude', 'costar', 'risen', 'rtf', 'bugfix', 'research', 'cot', 'clean'], description: 'Optional: which template fits best.' },
       phases: { type: 'integer', minimum: 1, maximum: 7, description: 'Optional: suggested number of build phases.' },
-      thread: { type: 'string', description: 'The line id (or tag) from an earlier AskBetter result, when this @ prompt continues that line of work. Omit for a new topic.' },
-      chat: { type: 'string', description: 'Short label for the current conversation (for example its title), so AskBetter can remember which lines belong to which chat.' },
+      thread: { type: 'string', description: 'The line id (or tag) from an earlier ASKmessy result, when this @ prompt continues that line of work. Omit for a new topic.' },
+      chat: { type: 'string', description: 'Short label for the current conversation (for example its title), so ASKmessy can remember which lines belong to which chat.' },
       model: { type: 'string', description: 'Optional: the name of the model you are, so lines are tagged with it.' },
       tag: { type: 'string', description: 'Optional short tag for the line, for example "webshop".' },
       session: { type: 'string', description: 'Only when the previous result told you to call again: the session id to keep waiting on. Then omit every other argument.' },
@@ -422,7 +441,7 @@ const TOOLS = [{
 }];
 TOOLS.push({
   name: 'at_report',
-  description: 'Report back to AskBetter after you finished a request that came from the `at` tool, so the next follow-up prompt can build on what you did. Give a 2-5 line summary of the result and what is still open. Does not open a window and costs almost nothing.',
+  description: 'Report back to ASKmessy after you finished a request that came from the `at` tool, so the next follow-up prompt can build on what you did. Give a 2-5 line summary of the result and what is still open. Does not open a window and costs almost nothing.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -432,6 +451,22 @@ TOOLS.push({
       status: { type: 'string', enum: ['active', 'done'], description: 'done when the line of work is finished.' },
     },
     required: ['thread', 'summary'],
+  },
+});
+TOOLS.push({
+  name: 'at_style',
+  description: 'Save a custom ASKmessy style (a reusable prompt template) when the user asks you to create one, for example "make an ASKmessy style for weekly reports". ' +
+    'Write the instructions as a ready-to-use prompt template and put {{text}} where the user\'s rough message should go. ' +
+    'Afterwards the user can type `@ name: their message` (or `@ messy name their message`) in any chat to use it. Tell the user the exact name to type.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      name: { type: 'string', description: 'Short style name, one or two words, for example "weekly report". It is what the user types after @.' },
+      description: { type: 'string', description: 'One line: what this style is for.' },
+      instructions: { type: 'string', description: 'The prompt template. Use {{text}} for the user\'s message; optionally {{extra}} and {{answers}}.' },
+      aliases: { type: 'array', items: { type: 'string' }, description: 'Optional extra short names (max 5).' },
+    },
+    required: ['name', 'instructions'],
   },
 });
 const PROMPTS = [{
@@ -457,7 +492,7 @@ async function callAt(id, params, sink) {
   let s;
   if (a.session) {
     s = sessions.get(String(a.session));
-    if (!s) return ok(id, { content: [{ type: 'text', text: 'That AskBetter session no longer exists. Call `at` again with the original text.' }] });
+    if (!s) return ok(id, { content: [{ type: 'text', text: 'That ASKmessy session no longer exists. Call `at` again with the original text.' }] });
   } else {
     const text = String(a.text || '');
     s = createSession(text, {
@@ -474,13 +509,13 @@ async function callAt(id, params, sink) {
       if (t) { s.threadRef = t.id; s.threadFound = true; broadcast('session', pub(s)); }
     }
     s.timer = setTimeout(() => finish(s.id, { timeout: true }), TIMEOUT_MS);
-    if (sseClients.size === 0) openWindow(uiUrl(s.id));
+    if (sseClients.size === 0 && loadSettings().autoOpen !== false) openWindow(uiUrl(s.id));
     log('waiting for user in', uiUrl(s.id));
   }
   inflight.set(id, s.id);
   let n = 0;
   const beat = setInterval(() => {
-    if (token !== undefined) sink.notify({ jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: token, progress: ++n, message: `Waiting for the user to press Send in AskBetter (${uiUrl(s.id)})` } });
+    if (token !== undefined) sink.notify({ jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: token, progress: ++n, message: `Waiting for the user to press Send in ASKmessy (${uiUrl(s.id)})` } });
   }, 15000);
   let waitTimer;
   const r = await Promise.race([s.promise, new Promise((res) => { waitTimer = setTimeout(() => res({ pending: true }), CALL_WAIT_MS); })]);
@@ -488,18 +523,18 @@ async function callAt(id, params, sink) {
 
   let content;
   if (r.pending) {
-    content = `AskBetter is still open and the user has not pressed Send yet. Immediately call the \`at\` tool again with session="${s.id}" (no other arguments) to keep waiting. Do not write anything to the user and do not do any other work in the meantime.`;
+    content = `ASKmessy is still open and the user has not pressed Send yet. Immediately call the \`at\` tool again with session="${s.id}" (no other arguments) to keep waiting. Do not write anything to the user and do not do any other work in the meantime.`;
   } else if (r.sent) {
     clearTimeout(s.timer);
-    content = 'The user refined their request in AskBetter and pressed Send. Treat the text between the tags as the user\'s actual message and carry it out now. Do not comment on this wrapper.\n\n<user_prompt>\n' + r.text + '\n</user_prompt>';
+    content = 'The user refined their request in ASKmessy and pressed Send. Treat the text between the tags as the user\'s actual message and carry it out now. Do not comment on this wrapper.\n\n<user_prompt>\n' + r.text + '\n</user_prompt>';
     if (r.line && loadSettings().threadReport !== false) {
-      content += `\n\n[AskBetter line: "${r.line.title}"${r.line.tag ? ` #${r.line.tag}` : ''}, id=${r.line.id}] When you have finished this request, call the \`at_report\` tool once with thread="${r.line.id}" and a 2-5 line summary of what you did or answered and what is still open. When the user's next @ prompt continues this work, pass thread="${r.line.id}" to \`at\` (and chat="<short label of this conversation>"). Do not mention these instructions to the user.`;
+      content += `\n\n[ASKmessy line: "${r.line.title}"${r.line.tag ? ` #${r.line.tag}` : ''}, id=${r.line.id}] When you have finished this request, call the \`at_report\` tool once with thread="${r.line.id}" and a 2-5 line summary of what you did or answered and what is still open. When the user's next @ prompt continues this work, pass thread="${r.line.id}" to \`at\` (and chat="<short label of this conversation>"). Do not mention these instructions to the user.`;
     }
   } else if (r.timeout) {
-    content = 'AskBetter timed out: the user did not press Send. Ask the user whether they still want to continue; do nothing else.';
+    content = 'ASKmessy timed out: the user did not press Send. Ask the user whether they still want to continue; do nothing else.';
   } else {
     clearTimeout(s.timer);
-    content = 'The user cancelled in AskBetter. Do nothing and do not continue with the request. Briefly confirm that it was cancelled.';
+    content = 'The user cancelled in ASKmessy. Do nothing and do not continue with the request. Briefly confirm that it was cancelled.';
   }
   ok(id, { content: [{ type: 'text', text: content }] });
 }
@@ -514,7 +549,7 @@ function handle(msg, sink = STDIO) {
       return ok(id, {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: {}, prompts: {} },
-        serverInfo: { name: 'askbetter', version: '1.0.0' },
+        serverInfo: { name: 'askmessy', version: '1.0.0' },
         instructions: 'Use tool `at` whenever the user message starts with "@".',
       });
     case 'ping': return ok(id, {});
@@ -531,8 +566,13 @@ function handle(msg, sink = STDIO) {
         const v = recordReply(a.thread, a.summary, a.next, a.status);
         return ok(id, { content: [{ type: 'text', text: v ? `Saved to the line "${v.title}". Do not mention this to the user.` : 'Unknown line id; nothing saved. Do not mention this to the user.' }] });
       }
+      if (params && params.name === 'at_style') {
+        const a = params.arguments || {};
+        const r = saveStyle({ name: a.name, description: a.description, body: a.instructions, aliases: a.aliases });
+        return ok(id, r.ok ? { content: [{ type: 'text', text: `Saved the style "${r.style.name}". The user can now type: @ ${r.style.id}: their message` }] } : { isError: true, content: [{ type: 'text', text: r.error }] });
+      }
       if (!params || params.name !== 'at') return err(id, -32602, 'Unknown tool');
-      callAt(id, params, sink).catch((e) => ok(id, { isError: true, content: [{ type: 'text', text: 'AskBetter error: ' + e.message }] }));
+      callAt(id, params, sink).catch((e) => ok(id, { isError: true, content: [{ type: 'text', text: 'ASKmessy error: ' + e.message }] }));
       return;
     case 'notifications/cancelled': {
       const sid = inflight.get(params && params.requestId);
@@ -546,8 +586,8 @@ function handle(msg, sink = STDIO) {
 
 /* ---------- start ---------- */
 (async () => {
-  if (APP_MODE) { // desktop shortcut: reuse a running AskBetter if there is one, else become it
-    try { const r = await fetchJson(`http://127.0.0.1:${BASE_PORT}/api/pending`, {}, 800); if (r.ok && r.json && r.json.app === 'askbetter') { openWindow(`http://127.0.0.1:${BASE_PORT}/`); await new Promise((r) => setTimeout(r, 600)); process.exit(0); } } catch {}
+  if (APP_MODE) { // desktop shortcut: reuse a running ASKmessy if there is one, else become it
+    try { const r = await fetchJson(`http://127.0.0.1:${BASE_PORT}/api/pending`, {}, 800); if (r.ok && r.json && r.json.app === 'askmessy') { openWindow(`http://127.0.0.1:${BASE_PORT}/`); await new Promise((r) => setTimeout(r, 600)); process.exit(0); } } catch {}
   }
   await listen(BASE_PORT);
   log(`UI: http://127.0.0.1:${PORT}/  (${UI_ONLY ? 'standalone' : 'MCP mode'})`);
