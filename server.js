@@ -169,7 +169,7 @@ function openWindow(url) {
       for (const b of pf) cand.push(path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe'), path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
       const exe = cand.find((x) => { try { return fs.existsSync(x); } catch { return false; } });
       log('opening the window with', exe || 'the default browser');
-      const c = exe ? spawn(exe, [`--app=${url}`, '--window-size=1200,820'], { detached: true, stdio: 'ignore' })
+      const c = exe ? spawn(exe, [`--app=${url}`, '--window-size=1500,940', '--window-position=80,40', '--user-data-dir=' + path.join(DATA_DIR, 'window'), '--no-first-run', '--no-default-browser-check'], { detached: true, stdio: 'ignore' })
         : spawn('cmd', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true });
       c.on('error', (e) => { log('could not open a window:', e.message, '| open this address in your browser:', url); });
       c.unref();

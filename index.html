@@ -55,9 +55,9 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px
 .meter i{display:block;height:100%;background:var(--acc)}
 .meter.hot i{background:var(--warn)}
 /* side drawer: Line / Budget / Connect / Settings, so the prompt stays visible while you tune it */
-#drawer{display:none;width:400px;max-width:100%;border-left:1px solid var(--line);background:rgba(244,237,207,.96);overflow:auto;padding:12px 16px 20px}
+#drawer{display:none;width:400px;max-width:100%;border-left:1px solid var(--line);background:#f4edcf;overflow:auto;padding:12px 16px 20px}
 #drawer.open{display:block}
-@media(max-width:900px){#drawer.open{position:fixed;inset:48px 0 0 0;width:auto;z-index:50}}
+@media(max-width:1100px){#drawer.open{position:fixed;top:48px;right:0;bottom:0;width:min(420px,100%);z-index:50;box-shadow:-12px 0 30px rgba(0,0,0,.25)}}
 .dhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}.dhead b{font-size:16px;flex:1}
 .panel{display:none}.panel.on{display:block}
 .panel h4{margin:16px 0 6px;font-size:12.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute)}
@@ -835,6 +835,14 @@ function listen() {
   } catch (e) { render(); }
   $('in').focus();
 })();
+/* The app window should open roomy. If it came up small, grow it once (works in app windows). */
+try {
+  if (!sessionStorage.getItem('pmSized') && window.outerWidth < 1250 && screen.availWidth >= 1300) {
+    sessionStorage.setItem('pmSized', '1');
+    const w = Math.min(1500, screen.availWidth - 80), h = Math.min(940, screen.availHeight - 60);
+    window.resizeTo(w, h); window.moveTo(Math.round((screen.availWidth - w) / 2), Math.round((screen.availHeight - h) / 2));
+  }
+} catch (e) {}
 </script>
 <div id="eatFx" aria-hidden="true"><div class="letter" id="eatLetter"></div><div class="msy"><img src="/logo.svg" alt=""></div><div class="lbl" id="eatLbl"></div></div>
 </body>
